@@ -11,7 +11,7 @@
 #include "asm/timer.h"
 
 
-#define TCFG_MAX30102_DEV_ENABLE   1
+#define TCFG_MAX30102_DEV_ENABLE   0
 #define TCFG_MAX30102_USE_IIC_TYPE 0
 
 #if TCFG_MAX30102_DEV_ENABLE

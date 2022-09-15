@@ -8,6 +8,8 @@
 #include "asm/audio_linein.h"
 #include "audio_config.h"
 #include "audio_dec/audio_dec_fm.h"
+#include "linein/linein.h"
+
 #if TCFG_APP_FM_EN
 
 
@@ -79,8 +81,8 @@ int fm_dev_init(void *_data)
 u8 fm_dev_iic_write(u8 w_chip_id, u8 register_address, u8 *buf, u32 data_len)
 {
     u8 ret = 1;
-    iic_start(fm_dev_info->iic_hdl);
-    if (0 == iic_tx_byte(fm_dev_info->iic_hdl, w_chip_id)) {
+    iic_start();
+    if (0 == iic_tx_byte(w_chip_id)) {
         ret = 0;
         log_e("\n fm iic wr err 0\n");
         goto __gcend;
@@ -88,7 +90,7 @@ u8 fm_dev_iic_write(u8 w_chip_id, u8 register_address, u8 *buf, u32 data_len)
 
     delay(fm_dev_info->iic_delay);
 
-    if (0 == iic_tx_byte(fm_dev_info->iic_hdl, register_address)) {
+    if (0 == iic_tx_byte( register_address)) {
         ret = 0;
         log_e("\n fm iic wr err 1\n");
         goto __gcend;
@@ -98,7 +100,7 @@ u8 fm_dev_iic_write(u8 w_chip_id, u8 register_address, u8 *buf, u32 data_len)
     while (data_len--) {
         delay(fm_dev_info->iic_delay);
 
-        if (0 == iic_tx_byte(fm_dev_info->iic_hdl, *pbuf++)) {
+        if (0 == iic_tx_byte( *pbuf++)) {
             ret = 0;
             log_e("\n fm iic wr err 2\n");
             goto __gcend;
@@ -106,7 +108,7 @@ u8 fm_dev_iic_write(u8 w_chip_id, u8 register_address, u8 *buf, u32 data_len)
     }
 
 __gcend:
-    iic_stop(fm_dev_info->iic_hdl);
+    iic_stop();
 
     return ret;
 }
@@ -115,8 +117,8 @@ u8 fm_dev_iic_readn(u8 r_chip_id, u8 register_address, u8 *buf, u8 data_len)
 {
     u8 read_len = 0;
 
-    iic_start(fm_dev_info->iic_hdl);
-    if (0 == iic_tx_byte(fm_dev_info->iic_hdl, (r_chip_id & 0x01) ? (r_chip_id - 1) : (r_chip_id))) {
+    iic_start();
+    if (0 == iic_tx_byte( (r_chip_id & 0x01) ? (r_chip_id - 1) : (r_chip_id))) {
         log_e("\n fm iic rd err 0\n");
         read_len = 0;
         goto __gdend;
@@ -124,15 +126,15 @@ u8 fm_dev_iic_readn(u8 r_chip_id, u8 register_address, u8 *buf, u8 data_len)
 
 
     delay(fm_dev_info->iic_delay);
-    if (0 == iic_tx_byte(fm_dev_info->iic_hdl, register_address)) {
+    if (0 == iic_tx_byte( register_address)) {
         log_e("\n fm iic rd err 1\n");
         read_len = 0;
         goto __gdend;
     }
 
     delay(fm_dev_info->iic_delay);
-    iic_start(fm_dev_info->iic_hdl);
-    if (0 == iic_tx_byte(fm_dev_info->iic_hdl, r_chip_id)) {
+    iic_start();
+    if (0 == iic_tx_byte( r_chip_id)) {
         log_e("\n fm iic rd err 2\n");
         read_len = 0;
         goto __gdend;
@@ -141,15 +143,15 @@ u8 fm_dev_iic_readn(u8 r_chip_id, u8 register_address, u8 *buf, u8 data_len)
     delay(fm_dev_info->iic_delay);
 
     for (; data_len > 1; data_len--) {
-        *buf++ = iic_rx_byte(fm_dev_info->iic_hdl, 1);
+        *buf++ = iic_rx_byte( 1);
         read_len ++;
     }
 
-    *buf = iic_rx_byte(fm_dev_info->iic_hdl, 0);
+    *buf = iic_rx_byte( 0);
 
 __gdend:
 
-    iic_stop(fm_dev_info->iic_hdl);
+    iic_stop();
     delay(fm_dev_info->iic_delay);
 
     return read_len;
@@ -193,12 +195,8 @@ int fm_manage_init()
     }
 
     memset(fm_dev_info, 0x00, sizeof(struct _fm_dev_info));
-
-#if TCHFG_SOFT_I2C_ENABLE
     fm_dev_info->iic_hdl = fm_dev_platform_data->iic_hdl;
     fm_dev_info->iic_delay = fm_dev_platform_data->iic_delay;
-    iic_init(fm_dev_info->iic_hdl);
-#endif
 
     fm_manage_check_online();
     if (!fm_hdl) {
@@ -210,7 +208,7 @@ int fm_manage_init()
     }
 
     if (fm_hdl) {
-        fm_hdl->init((void *)fm_dev_info);
+        fm_hdl->init();
     }
 
     return 0;
@@ -220,19 +218,23 @@ int fm_manage_init()
 
 int fm_manage_start()
 {
-
+    u8 vol;
     if (!fm_hdl || !fm_dev_info) {
         printf("fm_manage could not find dev\n");
-        return -1;
+        //return -1;
     }
     if (memcmp(fm_dev_info->logo, "fm_inside", strlen(fm_dev_info->logo))) {//不开启内部收音开启linein
+
+printf("fm_manage fm_insideRDA5807==========\n");
+
 #if (TCFG_FM_INPUT_WAY != LINEIN_INPUT_WAY_ADC)
         if (!app_audio_get_volume(APP_AUDIO_STATE_MUSIC)) {
             audio_linein_mute(1);    //模拟输出时候，dac为0也有数据
         }
 #endif
 #if (TCFG_FM_INPUT_WAY == LINEIN_INPUT_WAY_ADC)
-        linein_dec_open(TCFG_FMIN_LR_CH, 44100);
+     vol=  linein_dec_open(TCFG_FMIN_LR_CH, 44100);
+		printf("fm_manage fm_insideRDA5807==========%d\n",vol);		
 #else
         if (TCFG_FMIN_LR_CH & (BIT(0) | BIT(1))) {
             audio_linein0_open(TCFG_FMIN_LR_CH, 1);
@@ -262,7 +264,7 @@ bool fm_manage_set_fre(u16 fre)
 {
     if (fm_hdl) {
         cur_fmrx_freq = fre;
-        return fm_hdl->set_fre((void *)fm_dev_info, fre);
+        return fm_hdl->set_fre( fre);
     }
     return 0;
 }
@@ -279,15 +281,14 @@ u16 fm_manage_get_fre()
 
 void fm_manage_close(void)
 {
-
-    if (fm_hdl) {
-        fm_hdl->close((void *)fm_dev_info);
-        fm_hdl = NULL;
-    }
-
     if (fm_dev_info != NULL) {
         free(fm_dev_info);
         fm_dev_info = NULL;
+    }
+
+    if (fm_hdl) {
+        fm_hdl->close();
+        fm_hdl = NULL;
     }
 
     if (t_fm_hdl && memcmp(t_fm_hdl->logo, "fm_inside", strlen(t_fm_hdl->logo))) { //不使用内部收音开启linein
@@ -310,7 +311,7 @@ void fm_manage_close(void)
 void fm_manage_mute(u8 mute)
 {
     if (fm_hdl) {
-        fm_hdl->mute((void *)fm_dev_info, mute);
+        fm_hdl->mute(mute);
     }
 }
 

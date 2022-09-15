@@ -10,7 +10,7 @@
 #include "asm/iic_soft.h"
 #include "asm/timer.h"
 
-#define TCFG_BMP280_DEV_ENABLE    1
+#define TCFG_BMP280_DEV_ENABLE    0
 #define TCFG_BMP280_USER_IIC_TYPE 0
 
 #if TCFG_BMP280_DEV_ENABLE

@@ -154,6 +154,9 @@ void app_main()
 #if (TCFG_USB_CDC_BACKGROUND_RUN && (!TCFG_PC_ENABLE))
     usb_cdc_background_run();
 #endif
+
+    app_curr_task = APP_FM_TASK;
+
     app_task_loop();
 }
 

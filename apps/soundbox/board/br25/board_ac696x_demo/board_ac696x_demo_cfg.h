@@ -24,13 +24,13 @@
 //*********************************************************************************//
 //                                  app 配置                                       //
 //*********************************************************************************//
-#define TCFG_APP_BT_EN			            1
+#define TCFG_APP_BT_EN			            0
 #define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
+#define TCFG_APP_LINEIN_EN					0
 #define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -50,7 +50,7 @@
 //                                 IIC配置                                        //
 //*********************************************************************************//
 /*软件IIC设置*/
-#define TCHFG_SOFT_I2C_ENABLE               DISABLE_THIS_MOUDLE                     //软件IIC使能
+#define TCHFG_SOFT_I2C_ENABLE               ENABLE_THIS_MOUDLE                     //软件IIC使能
 #define TCFG_SW_I2C0_CLK_PORT               IO_PORTB_00                             //软件IIC  CLK脚选择
 #define TCFG_SW_I2C0_DAT_PORT               IO_PORTB_03                             //软件IIC  DAT脚选择
 #define TCFG_SW_I2C0_DELAY_CNT              50                                      //IIC延时参数，影响通讯时钟频率
@@ -69,7 +69,7 @@
 //*********************************************************************************//
 //                                 硬件SPI 配置                                        //
 //*********************************************************************************//
-#define	TCFG_HW_SPI1_ENABLE		ENABLE_THIS_MOUDLE
+#define	TCFG_HW_SPI1_ENABLE		DISABLE_THIS_MOUDLE
 //A组IO:    DI: PB2     DO: PB1     CLK: PB0
 //B组IO:    DI: PC3     DO: PC5     CLK: PC4
 #define TCFG_HW_SPI1_PORT		'A'
@@ -77,7 +77,7 @@
 #define TCFG_HW_SPI1_MODE		SPI_MODE_BIDIR_1BIT
 #define TCFG_HW_SPI1_ROLE		SPI_ROLE_MASTER
 
-#define	TCFG_HW_SPI2_ENABLE		ENABLE_THIS_MOUDLE
+#define	TCFG_HW_SPI2_ENABLE		DISABLE_THIS_MOUDLE
 //A组IO:    DI: PB8     DO: PB10    CLK: PB9
 //B组IO:    DI: PA13    DO: DM      CLK: DP
 #define TCFG_HW_SPI2_PORT		'A'
@@ -97,7 +97,7 @@
 //                                  充电参数配置                                   //
 //*********************************************************************************//
 //是否支持芯片内置充电
-#define TCFG_CHARGE_ENABLE					ENABLE_THIS_MOUDLE
+#define TCFG_CHARGE_ENABLE					DISABLE_THIS_MOUDLE
 //是否支持开机充电
 #define TCFG_CHARGE_POWERON_ENABLE			ENABLE
 //是否支持拔出充电自动开机功能
@@ -142,7 +142,7 @@
 #define TCFG_SD1_DET_IO_LEVEL				0//IO检查，0：低电平检测到卡。 1：高电平(外部电源)检测到卡。 2：高电平(SD卡电源)检测到卡。
 #define TCFG_SD1_CLK						(3000000*2L)
 
-
+#define TCFG_IIC_MULT_WITH_SD               1//sd CLK 和 dat0 复用 IIC CLK和DATA ,SD卡只支持CLK检测
 
 
 #define TCFG_KEEP_CARD_AT_ACTIVE_STATUS      1 //保持卡活跃状态
@@ -157,7 +157,7 @@
 //                                 USB 配置                                        //
 //*********************************************************************************//
 #define TCFG_PC_ENABLE						TCFG_APP_PC_EN//PC模块使能
-#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U盘模块使能
+#define TCFG_UDISK_ENABLE					DISABLE_THIS_MOUDLE//U盘模块使能
 #define TCFG_HOST_AUDIO_ENABLE				DISABLE_THIS_MOUDLE
 #define TCFG_HID_HOST_ENABLE				DISABLE_THIS_MOUDLE
 #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
@@ -454,7 +454,7 @@ DAC硬件上的连接方式,可选的配置：
  *(1)要使能省电容mic,首先要支持该模块:TCFG_SUPPORT_MIC_CAPLESS
  *(2)只有支持该模块，才能使能该模块:TCFG_MIC_CAPLESS_ENABLE
  */
-#define TCFG_SUPPORT_MIC_CAPLESS			ENABLE_THIS_MOUDLE
+#define TCFG_SUPPORT_MIC_CAPLESS			DISABLE_THIS_MOUDLE
 //省电容MIC使能
 #define TCFG_MIC_CAPLESS_ENABLE				DISABLE_THIS_MOUDLE
 //AudioEffects代码链接管理
@@ -505,7 +505,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						DISABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
@@ -557,7 +557,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  EQ配置                                         //
 //*********************************************************************************//
-#define TCFG_EQ_ENABLE                      	1     //支持EQ功能,EQ总使能
+#define TCFG_EQ_ENABLE                      	0     //支持EQ功能,EQ总使能
 #if TCFG_EQ_ENABLE
 #define TCFG_BT_MUSIC_EQ_ENABLE             	1     //支持蓝牙音乐EQ
 #define TCFG_PHONE_EQ_ENABLE                	1     //支持通话近端EQ
@@ -845,8 +845,8 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 #define TCFG_DEC_G729_ENABLE                ENABLE
 #define TCFG_DEC_MP3_ENABLE					ENABLE
-#define TCFG_DEC_WMA_ENABLE					ENABLE
-#define TCFG_DEC_WAV_ENABLE					ENABLE
+#define TCFG_DEC_WMA_ENABLE					DISABLE
+#define TCFG_DEC_WAV_ENABLE					DISABLE
 #define TCFG_DEC_FLAC_ENABLE				DISABLE
 #define TCFG_DEC_APE_ENABLE					DISABLE
 #define TCFG_DEC_M4A_ENABLE					DISABLE
@@ -870,8 +870,8 @@ DAC硬件上的连接方式,可选的配置：
 //                                  fm 配置                                     //
 //*********************************************************************************//
 #define TCFG_FM_ENABLE							TCFG_APP_FM_EN // fm 使能
-#define TCFG_FM_INSIDE_ENABLE					ENABLE
-#define TCFG_FM_RDA5807_ENABLE					DISABLE //需要使能软件IIC模块
+#define TCFG_FM_INSIDE_ENABLE					DISABLE
+#define TCFG_FM_RDA5807_ENABLE					ENABLE //需要使能软件IIC模块
 #define TCFG_FM_BK1080_ENABLE					DISABLE //需要使能软件IIC模块
 #define TCFG_FM_QN8035_ENABLE					DISABLE //需要使能软件IIC模块
 

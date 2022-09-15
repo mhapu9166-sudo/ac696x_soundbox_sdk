@@ -8,7 +8,7 @@
 #include "generic/typedef.h"
 #include "generic/gpio.h"
 
-#define TCFG_MAX30102_DEV_ENABLE  1
+#define TCFG_MAX30102_DEV_ENABLE  0
 #if defined(TCFG_MAX30102_DEV_ENABLE) && TCFG_MAX30102_DEV_ENABLE
 
 #undef LOG_TAG_CONST

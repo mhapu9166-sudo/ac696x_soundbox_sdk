@@ -33,13 +33,14 @@ enum {
 
 
 typedef struct {
-    u8(*init)(void *priv);
-    u8(*close)(void *priv);
-    u8(*set_fre)(void *priv, u16 fre);
-    u8(*mute)(void *priv, u8 flag);
-    u8(*read_id)(void *priv);
+    u8(*init)();
+    u8(*close)();
+    u8(*set_fre)(u16 fre);
+    u8(*mute)( u8 flag);
+    u8(*read_id)();
     u8 logo[20];
 } FM_INTERFACE;
+
 
 
 

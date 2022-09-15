@@ -1,15 +1,17 @@
 #ifndef _RDA_5807_H_
 #define _RDA_5807_H_
 
+#include "asm/iic_hw.h"
+#include "asm/iic_soft.h"
 
 #if(TCFG_FM_RDA5807_ENABLE == ENABLE)
 
 
-u8 rda5807_init(void *priv);
-u8 rda5807_set_fre(void *priv, u16 fre);
-u8 rda5807_powerdown(void *priv);
-u8 rda5807_mute(void *priv, u8 dir);
-u8 rda5807_read_id(void *priv);
+void rda5807_init(void);
+bool rda5807_set_fre(u16 fre);
+void rda5807_powerdown(void);
+void rda5807_mute(u8 dir);
+bool rda5807_read_id(void);
 void rda5807_setch(u8 db);
 
 //extern u8 rda5807_dat[12];
@@ -25,6 +27,16 @@ void rda5807_setch(u8 db);
 #define rda5807_true() (read_dat[2] & (1 << 0))      ///<是否有台
 #define rda5807_rssi() ((read_dat[2] >> 1))          ///<接收信号强度
 
+#define iic_init()                       soft_iic_init()
+#define iic_uninit()                     soft_iic_uninit()
+#define iic_start()                      soft_iic_start()
+#define iic_stop()                       soft_iic_stop()
+#define iic_tx_byte(byte)              soft_iic_tx_byte(byte)
+#define iic_rx_byte(ack)               soft_iic_rx_byte(ack)
+#define app_IIC_readn(chipid,register_address, buf, len)         soft_iic_read_buf(chipid,register_address, buf, len)
+#define app_IIC_write(chipid,register_address, buf, len)        soft_iic_write_buf(chipid,register_address, buf, len)
+#define iic_suspend()                    soft_iic_suspend()
+#define iic_resume()                     soft_iic_resume()
 
 #endif
 #endif
