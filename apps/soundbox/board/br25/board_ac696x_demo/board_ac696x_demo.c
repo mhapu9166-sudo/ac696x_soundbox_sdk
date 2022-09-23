@@ -1056,18 +1056,18 @@ void board_power_init(void)
     charge_check_and_set_pinr(0);
 #endif
 
-#if USER_UART_UPDATE_ENABLE
-        {
-#include "uart_update.h"
-            uart_update_cfg  update_cfg = {
-                .rx = IO_PORTA_02,
-                .tx = IO_PORTA_03,
-                .output_channel = CH1_UT1_TX,
-                .input_channel = INPUT_CH0
-            };
-            uart_update_init(&update_cfg);
-        }
-#endif
+// #if USER_UART_UPDATE_ENABLE
+//         {
+// #include "uart_update.h"
+//             uart_update_cfg  update_cfg = {
+//                 .rx = IO_PORTA_02,
+//                 .tx = IO_PORTA_03,
+//                 .output_channel = CH1_UT1_TX,
+//                 .input_channel = INPUT_CH0
+//             };
+//             uart_update_init(&update_cfg);
+//         }
+// #endif
 }
 
 static void board_power_wakeup_init(void)

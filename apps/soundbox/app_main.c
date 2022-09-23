@@ -112,6 +112,22 @@ void app_task_loop()
     }
 }
 
+static void uart_update_init2(void)
+{
+#if USER_UART_UPDATE_ENABLE
+        {
+#include "uart_update.h"
+            uart_update_cfg  update_cfg = {
+                .rx = IO_PORTA_02,
+                .tx = IO_PORTA_03,
+                .output_channel = CH1_UT1_TX,
+                .input_channel = INPUT_CH0
+            };
+            uart_update_init(&update_cfg);
+        }
+#endif
+}
+
 void app_main()
 {
     log_info("app_main\n");
@@ -154,6 +170,10 @@ void app_main()
 #if (TCFG_USB_CDC_BACKGROUND_RUN && (!TCFG_PC_ENABLE))
     usb_cdc_background_run();
 #endif
+
+    printf("uart_test !!!!!!!!!!!!!!!!!");
+	uart_update_init2();
+
     app_task_loop();
 }
 

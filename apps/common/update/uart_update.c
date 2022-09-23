@@ -74,6 +74,7 @@ enum {
 
 static void uart_update_hdl_register(void (*resume_hdl)(void *priv), int (*sleep_hdl)(void *priv))
 {
+    printf("uart_update_hdl_register");
     uart_update_resume_hdl = resume_hdl;
     uart_update_sleep_hdl  = sleep_hdl;
 }
@@ -135,6 +136,7 @@ static void uart_update_state_cbk(int type, u32 state, void *priv)
 }
 static void uart_update_callback(void *priv, u8 type, u8 cmd)
 {
+    printf("uart_update_callback cmd:%d\n", cmd);
     /* printf("cmd:%x\n", cmd); */
     /* if (cmd == UPDATE_LOADER_OK) { */
     /*     update_mode_api(type, update_baudrate, update_cfg.tx, update_cfg.rx); */
@@ -151,8 +153,8 @@ static void uart_update_callback(void *priv, u8 type, u8 cmd)
 void uart_data_decode(u8 *buf, u16 len)
 {
     u16 crc, crc0, i, ch;
-    /* printf("decode_len:%d\n", len); */
-    /* put_buf(buf, len); */
+    printf("decode_len:%d\n", len); 
+    put_buf(buf, len); 
     for (i = 0; i < len; i++) {
         ch = buf[i];
 __recheck:
@@ -228,6 +230,8 @@ static bool uart_send_packet(u8 *buf, u16 length)
     uart_set_dir(0);//设为输出
     put_buf((u8 *)&protocal_frame, length + SYNC_SIZE);
     uart_update_write((u8 *)&protocal_frame, length + SYNC_SIZE);
+    printf("uart send ~!");
+    put_buf(&protocal_frame,length + SYNC_SIZE);
     uart_set_dir(1);
     return ret;
 }
@@ -283,10 +287,13 @@ void uart_update_recv(u8 cmd, u8 *buf, u32 len)
     switch (cmd) {
     case CMD_UPDATE_START:
         memcpy(&baudrate, buf, 4);
-        g_printf("CMD_UPDATE_START:%d\n", baudrate);
+        log_info("update_baudrate:%d, baudrate:%d\n", update_baudrate, baudrate);
+        // g_printf("CMD_UPDATE_START:%d\n", baudrate);
         if (update_baudrate != baudrate) {
+            log_info("CMD_UPDATE_START-1");
             update_baudrate = baudrate;
             uart_update_set_baud(baudrate);
+            os_time_dly(1);
             uart_update_cmd(CMD_UPDATE_START, &update_baudrate, 4);
         } else {
             update_mode_info_t info = {

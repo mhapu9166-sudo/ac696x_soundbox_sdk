@@ -7,7 +7,7 @@
 
 
 #ifdef CONFIG_RELEASE_ENABLE
-#define LIB_DEBUG    0
+#define LIB_DEBUG    1
 #else
 #define LIB_DEBUG    1
 #endif
@@ -401,7 +401,7 @@
 #endif
 
 #if (defined(CONFIG_CPU_BR23) || defined(CONFIG_CPU_BR25))
-#define USER_UART_UPDATE_ENABLE           0//用于客户开发上位机或者多MCU串口升级方案
+#define USER_UART_UPDATE_ENABLE           1//用于客户开发上位机或者多MCU串口升级方案
 
 #define UART_UPDATE_SLAVE	0
 #define UART_UPDATE_MASTER	1
