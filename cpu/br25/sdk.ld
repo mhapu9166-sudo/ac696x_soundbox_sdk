@@ -1,4 +1,22 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   local_irq_enable_rom = ABSOLUTE(0x117d40);
   local_irq_disable_rom = ABSOLUTE(0x117d44);
   p33_buf = ABSOLUTE(0x117d48);
@@ -190,8 +208,29 @@
   _MASK_MEM_BEGIN = ABSOLUTE(0x31b60);
   _MASK_MEM_SIZE = ABSOLUTE(0x318);
 
+
 EXTERN(
 _start
+
+
+
+
+tws_local_media_sync
+tws_afh_sync
+tws_ci_data
+tws_acl_data_sync
+tws_event_sync
+tws_conn_sync
+tws_lmp_slot_sync
+tws_low_latency
+tws_media_sync
+tws_power_balance
+tws_sync_call
+tws_tx_sync
+tws_link_sync
+
+
+
 
 fat_vfs_ops
 fat_sdfile_fat_ops
@@ -239,18 +278,6 @@ cvsd_encoder
 
 msbc_encoder
 
-
-
-mp3_encoder
-
-
-
-
-
-
-
-adpcm_encoder
-sbc_encoder
 );
 
 UPDATA_SIZE = 0x80;
@@ -277,7 +304,15 @@ RAM_SIZE = RAM_END - RAM_BEGIN;
 MIC_EFFECT_EQ_SECTION = 3;
 
 
-EQ_SECTION_NUM = 20 +MIC_EFFECT_EQ_SECTION;
+
+
+EQ_SECTION_NUM = 10+MIC_EFFECT_EQ_SECTION;
+
+
+
+
+
+
 MEMORY
 {
 
@@ -403,6 +438,23 @@ SECTIONS
   *(.cbuf_code)
   *(.fm_data_code)
   . = ALIGN(4);
+
+
+
+
+
+
+  . = ALIGN(4);
+        *(.gpio_ram)
+  . = ALIGN(4);
+        *(.LED_code)
+
+
+
+
+
+
+
   . = ALIGN(4);
 
         __movable_region_start = .;
@@ -493,7 +545,8 @@ SECTIONS
 
 
         BTSTACK_CODE_TOTAL_SIZE = btstack_code_end - btstack_code_start;
- . = ALIGN(4);
+
+  . = ALIGN(4);
 
 
   . = ALIGN(4);
@@ -667,6 +720,7 @@ SECTIONS
 
         system_code_total_size = system_text_end - system_text_start;
 
+
   . = ALIGN(4);
      update_target_begin = .;
      PROVIDE(update_target_begin = .);
@@ -714,7 +768,8 @@ SECTIONS
         battery_notify_begin = .;
         *(.battery_notify)
         battery_notify_end = .;
- . = ALIGN(4);
+
+  . = ALIGN(4);
 
 
         media_text_start = .;
@@ -954,8 +1009,8 @@ SECTIONS
   *(.audio_eq_const)
   *(.eq_run_code)
 
-  *(.hw_eq_code)
-  *(.hw_eq_const)
+
+
 
   *(.audio_drc_code)
   *(.audio_drc_const)
@@ -1229,8 +1284,8 @@ SECTIONS
      *(.pitchshifter_const)
         *(.pitchshifter_sparse_code)
 
-      *(.vbss_cost)
-  *(.audio_vbass_const)
+
+
 
       *(.vbss_code)
   *(.audio_vbass_code)
@@ -1257,7 +1312,8 @@ SECTIONS
         media_text_end = .;
 
         media_code_total_size = media_text_end - media_text_start;
- . = ALIGN(4);
+
+  . = ALIGN(4);
         *(.wav_dec_sparse_code)
         *(.wav_dec_sparse_const)
         *(.wav_dec_code)
@@ -1374,7 +1430,8 @@ SECTIONS
 
 
         btstack_data_end = .;
- . = ALIGN(4);
+
+        . = ALIGN(4);
 
 
   . = ALIGN(4);
@@ -1485,7 +1542,8 @@ SECTIONS
          __movable_slot_end = .;
 
         system_data_end = .;
- . = ALIGN(4);
+
+  . = ALIGN(4);
 
 
 
@@ -1648,6 +1706,7 @@ SECTIONS
         *(.sur_LRDRIFT_cal_data)
         media_data_end = .;
 
+
         . = ALIGN(4);
   EQ_COEFF_BASE = . ;
   . = EQ_COEFF_BASE + 4 * EQ_SECTION_NUM * 14;
@@ -1682,7 +1741,8 @@ SECTIONS
         BTSTACK_LE_HOST_MESH_BSS_SIZE = ABSOLUTE(. - BTSTACK_LE_HOST_MESH_BSS_START);
 
         btstack_bss_end = .;
- . = ALIGN(4);
+
+        . = ALIGN(4);
 
 
         system_bss_start = .;
@@ -1697,7 +1757,8 @@ SECTIONS
         *(.ECDH_sample_bss)
 
         system_bss_end = .;
- . = ALIGN(4);
+
+        . = ALIGN(4);
 
 
         media_bss_start = .;
@@ -1837,7 +1898,8 @@ SECTIONS
 
 
         media_bss_end = .;
- . = ALIGN(4);
+
+        . = ALIGN(4);
 
 
       *(.wav_bss)
@@ -1892,9 +1954,18 @@ SECTIONS
 
 
         AudioEffects_data_code_begin = .;
+  *(.hw_eq_code)
+  *(.hw_eq_const)
+      *(.vbss_cost)
+
+  *(.audio_vbass_const)
+
+
+
         AudioEffects_data_code_end = .;
         AudioEffects_data_code_size = AudioEffects_data_code_end - AudioEffects_data_code_begin;
         media_data_code_end = .;
+
 
 
       *(.usr_timer_const)
@@ -1902,10 +1973,10 @@ SECTIONS
      *(.cbuf_const)
   *(.fm_data_const)
 
-
-
-
-
+  . = ALIGN(4);
+        *(.LED_const)
+  . = ALIGN(4);
+        *(.gpio_const_ram)
 
   . = ALIGN(4);
 
@@ -1933,16 +2004,6 @@ SECTIONS
         *(.chargebox_code)
 
         *(.fat_data_code)
-  . = ALIGN(4);
-        *(.gpio_const_ram)
-  . = ALIGN(4);
-        *(.gpio_ram)
-  . = ALIGN(4);
-        *(.LED_code)
-  . = ALIGN(4);
-        *(.LED_const)
-
-
   . = ALIGN(4);
         *(.movable.stub.1)
         *(.movable.stub.2)
@@ -1990,7 +2051,7 @@ SECTIONS
             acl_tx_pool = .;
             *(.bredr_tx_bulk)
 
-            acl_tx_pool_end = acl_tx_pool + (2 * 1024);
+            acl_tx_pool_end = acl_tx_pool + (3 * 1024);
 
 
 
@@ -2008,9 +2069,9 @@ SECTIONS
 
             tws_bulk_pool = .;
 
+            tws_bulk_pool_end = tws_bulk_pool + (2 * 1024);
 
 
-            tws_bulk_pool_end = tws_bulk_pool;
 
             . = tws_bulk_pool_end;
 
@@ -2201,6 +2262,7 @@ SECTIONS
 
     UPDATE_CODE_TOTAL_SIZE = update_code_end - update_code_start;
 }
+
 SECTIONS
 {
     .data : ALIGN(4)
@@ -2264,6 +2326,7 @@ SECTIONS
     DRIVER_RAM_TOTAL = (driver_data_end - driver_data_start) + (driver_bss_end - driver_bss_start);
     DRIVER_CODE_TOTAL = (driver_code_end - driver_code_start);
 }
+
 SECTIONS
 {
     .data : ALIGN(4)
@@ -2469,6 +2532,7 @@ SECTIONS
     BTCTLER_RAM_TOTAL = (btctler_data_end - btctler_data_start) + (btctler_bss_end - btctler_bss_start);
     BTCTLER_CODE_TOTAL = (btctler_code_end - btctler_code_start);
 }
+
 
 ASSERT(__movable_region1_size <= (0x3330 + 0x100), "__movable_region1_size > CONFIG_FM_MOVABLE_CODE_SIZE, Please modify CONFIG_FM_MOVABLE_CODE_SIZE");
 

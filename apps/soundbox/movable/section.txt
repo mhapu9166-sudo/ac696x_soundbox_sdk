@@ -1,9 +1,28 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 1:
 
 
-
-
+.gpio_ram
+.LED_code
 
 
 .usr_timer_code
@@ -26,8 +45,8 @@
 
 2:
 
-
-
+.vbss_code
+.audio_vbass_code
 
 
 3:

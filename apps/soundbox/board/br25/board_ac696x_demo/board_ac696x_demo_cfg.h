@@ -28,9 +28,9 @@
 #define TCFG_APP_MUSIC_EN			        1
 #define TCFG_APP_LINEIN_EN					1
 #define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -167,7 +167,7 @@
 
 #define TCFG_USB_PORT_CHARGE            DISABLE
 
-#define TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0       DISABLE
+#define TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0       ENABLE
 
 
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
@@ -491,7 +491,7 @@ DAC硬件上的连接方式,可选的配置：
 //******************************************************************************
 #if TCFG_ADKEY_LED_IO_REUSE
 //打开ADKEY和LED IO复用功能，LED使用ADKEY_IO
-#define TCFG_PWMLED_ENABLE					ENABLE_THIS_MOUDLE			//是否支持PMW LED推灯模块
+#define TCFG_PWMLED_ENABLE					DISABLE_THIS_MOUDLE			//是否支持PMW LED推灯模块
 #define TCFG_PWMLED_IOMODE					LED_ONE_IO_MODE				//LED模式，单IO还是两个IO推灯
 #define TCFG_PWMLED_PIN						TCFG_ADKEY_PORT						//LED使用的IO口
 
@@ -505,9 +505,9 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						DISABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
-#define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
+#define TCFG_UI_LED7_ENABLE 			 	DISABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
 // #define TCFG_LCD_ST7735S_ENABLE	        ENABLE_THIS_MOUDLE
 // #define TCFG_LCD_ST7789VW_ENABLE	        ENABLE_THIS_MOUDLE
@@ -566,13 +566,13 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_MUSIC_MODE_EQ_ENABLE           	1     //支持音乐模式EQ
 #define TCFG_LINEIN_MODE_EQ_ENABLE          	1     //支持linein近端EQ
 #define TCFG_FM_MODE_EQ_ENABLE              	0     //支持fm模式EQ
-#define TCFG_SPDIF_MODE_EQ_ENABLE           	1     //支持SPDIF模式EQ
-#define TCFG_PC_MODE_EQ_ENABLE              	1     //支持pc模式EQ
+#define TCFG_SPDIF_MODE_EQ_ENABLE           	0     //支持SPDIF模式EQ
+#define TCFG_PC_MODE_EQ_ENABLE              	0     //支持pc模式EQ
 #define TCFG_AUDIO_OUT_EQ_ENABLE				0 	  //高低音EQ
 #define TCFG_AUDIO_MIC_EFFECT_POST_EQ_ENABLE	0	  //MIC音效后置EQ使能(includes DRC)
 
 
-#define EQ_SECTION_MAX                      20//eq 段数
+#define EQ_SECTION_MAX                      10//eq 段数
 #define TCFG_DYNAMIC_EQ_ENABLE              0     //动态eq使能，接在eq后，需输入32bit位宽数据
 #endif//TCFG_EQ_ENABLE
 
@@ -583,8 +583,8 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_MUSIC_MODE_DRC_ENABLE          1     //支持音乐模式DRC
 #define TCFG_LINEIN_MODE_DRC_ENABLE         1     //支持LINEIN模式DRC
 #define TCFG_FM_MODE_DRC_ENABLE             0     //支持FM模式DRC
-#define TCFG_SPDIF_MODE_DRC_ENABLE          1     //支持SPDIF模式DRC
-#define TCFG_PC_MODE_DRC_ENABLE             1     //支持PC模式DRC
+#define TCFG_SPDIF_MODE_DRC_ENABLE          0     //支持SPDIF模式DRC
+#define TCFG_PC_MODE_DRC_ENABLE             0     //支持PC模式DRC
 #define TCFG_AUDIO_OUT_DRC_ENABLE			0 	  //高低音EQ后的drc
 #define TCFG_PHONE_DRC_ENABLE               0     //支持通话近端DRC(下行drc)
 #endif//TCFG_DRC_ENABLE
@@ -735,7 +735,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  蓝牙配置                                       //
 //*********************************************************************************//
-#define TCFG_USER_TWS_ENABLE                0   //tws功能使能
+#define TCFG_USER_TWS_ENABLE                1   //tws功能使能
 #define TCFG_USER_BLE_ENABLE                0   //BLE功能使能
 #define TCFG_USER_BT_CLASSIC_ENABLE         1   //经典蓝牙功能使能
 #define TCFG_BT_SUPPORT_AAC                 0   //AAC格式支持
@@ -974,9 +974,9 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 #define TCFG_ENC_CVSD_ENABLE                ENABLE
 #define TCFG_ENC_MSBC_ENABLE                ENABLE
-#define TCFG_ENC_MP3_ENABLE                 ENABLE
-#define TCFG_ENC_ADPCM_ENABLE               ENABLE
-#define TCFG_ENC_SBC_ENABLE                 ENABLE
+#define TCFG_ENC_MP3_ENABLE                 DISABLE
+#define TCFG_ENC_ADPCM_ENABLE               DISABLE
+#define TCFG_ENC_SBC_ENABLE                 DISABLE
 #define TCFG_ENC_OPUS_ENABLE                DISABLE
 #define TCFG_ENC_SPEEX_ENABLE               DISABLE
 
@@ -1014,7 +1014,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 #define AUDIO_SURROUND_CONFIG     0//3d环绕
 
-#define AUDIO_VBASS_CONFIG        0//虚拟低音,虚拟低音不支持四声道
+#define AUDIO_VBASS_CONFIG        1//虚拟低音,虚拟低音不支持四声道
 #define AUDIO_SPECTRUM_CONFIG     0  //频响能量值获取接口
 #define AUDIO_MIDI_CTRL_CONFIG    0  //midi电子琴接口使能
 
@@ -1178,7 +1178,7 @@ DAC硬件上的连接方式,可选的配置：
 #endif
 
 #if TCFG_USER_TWS_ENABLE && (TCFG_EQ_ENABLE && AUDIO_EFFECTS_EQ_AT_RAM) && (!TCFG_MIC_EFFECT_ENABLE)
-#error "对箱不支持eq代码放ram, 需关闭宏AUDIO_EFFECTS_EQ_AT_RAM"
+//#error "对箱不支持eq代码放ram, 需关闭宏AUDIO_EFFECTS_EQ_AT_RAM"
 #endif
 
 #if (CONFIG_CPU_BR25) && TCFG_AUDIO_MDRC_ENABLE

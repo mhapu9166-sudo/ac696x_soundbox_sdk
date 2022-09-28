@@ -1,4 +1,22 @@
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 rem @echo off
 
 @echo *****************************************************************
@@ -46,7 +64,9 @@ remove_tailing_zeros -i wmao.bin -o wma.bin -mark ff
 
 %OBJDUMP% -section-headers -address-mask=0x1ffffff %ELFFILE%
 %OBJDUMP% -t %ELFFILE% > symbol_tbl.txt
-copy .\effect_file\music_base.bin eq_cfg_hw.bin
+copy .\effect_file\music_base_vbass.bin eq_cfg_hw.bin
+
+
 
 
 
