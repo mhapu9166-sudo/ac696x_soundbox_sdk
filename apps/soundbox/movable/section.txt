@@ -55,3 +55,7 @@
 
 
 4:
+
+.drc_run_code
+.sw_drc_code
+.drc_code

@@ -277,6 +277,7 @@ cvsd_encoder
 
 
 msbc_encoder
+sbc_encoder
 
 );
 
@@ -304,15 +305,7 @@ RAM_SIZE = RAM_END - RAM_BEGIN;
 MIC_EFFECT_EQ_SECTION = 3;
 
 
-
-
-EQ_SECTION_NUM = 10+MIC_EFFECT_EQ_SECTION;
-
-
-
-
-
-
+EQ_SECTION_NUM = 20 +MIC_EFFECT_EQ_SECTION;
 MEMORY
 {
 
@@ -1018,8 +1011,8 @@ SECTIONS
   *(.sw_drc_code)
   *(.drc_code)
 
-  *(.sw_drc_const)
-  *(.drc_const)
+
+
 
   *(.crossOver_code)
   *(.crossOver_const)
@@ -1954,6 +1947,8 @@ SECTIONS
 
 
         AudioEffects_data_code_begin = .;
+  *(.sw_drc_const)
+  *(.drc_const)
   *(.hw_eq_code)
   *(.hw_eq_const)
       *(.vbss_cost)

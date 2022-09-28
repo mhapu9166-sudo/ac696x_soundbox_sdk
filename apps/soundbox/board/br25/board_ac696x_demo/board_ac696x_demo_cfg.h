@@ -122,7 +122,7 @@
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
 #define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
-#define TCFG_SD0_PORTS						'D'
+#define TCFG_SD0_PORTS						'A'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
 #define TCFG_SD0_DET_IO 					IO_PORT_DM//当SD_DET_MODE为2时有效
@@ -572,11 +572,11 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_AUDIO_MIC_EFFECT_POST_EQ_ENABLE	0	  //MIC音效后置EQ使能(includes DRC)
 
 
-#define EQ_SECTION_MAX                      10//eq 段数
+#define EQ_SECTION_MAX                      20//eq 段数
 #define TCFG_DYNAMIC_EQ_ENABLE              0     //动态eq使能，接在eq后，需输入32bit位宽数据
 #endif//TCFG_EQ_ENABLE
 
-#define TCFG_DRC_ENABLE						0 	  //DRC 总使能
+#define TCFG_DRC_ENABLE						1 	  //DRC 总使能
 #define TCFG_AUDIO_MDRC_ENABLE              0     //多带drc使能  0:关闭多带drc，  1：使能多带drc  2：使能多带drc 并且 多带drc后再做一次全带的drc
 #if TCFG_DRC_ENABLE
 #define TCFG_BT_MUSIC_DRC_ENABLE            1     //支持蓝牙音乐DRC
@@ -976,7 +976,7 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_ENC_MSBC_ENABLE                ENABLE
 #define TCFG_ENC_MP3_ENABLE                 DISABLE
 #define TCFG_ENC_ADPCM_ENABLE               DISABLE
-#define TCFG_ENC_SBC_ENABLE                 DISABLE
+#define TCFG_ENC_SBC_ENABLE                 ENABLE
 #define TCFG_ENC_OPUS_ENABLE                DISABLE
 #define TCFG_ENC_SPEEX_ENABLE               DISABLE
 
@@ -1170,11 +1170,11 @@ DAC硬件上的连接方式,可选的配置：
 
 
 #if TCFG_USER_TWS_ENABLE && (AUDIO_VBASS_CONFIG && TCFG_DRC_ENABLE)
-#error "对箱不支持开虚拟低音"
+//#error "对箱不支持开虚拟低音"
 #endif
 
 #if TCFG_USER_TWS_ENABLE && (TCFG_DRC_ENABLE && AUDIO_EFFECTS_DRC_AT_RAM) && (!TCFG_MIC_EFFECT_ENABLE)
-#error "对箱不支持drc代码放ram, 需关闭宏AUDIO_EFFECTS_DRC_AT_RAM"
+//#error "对箱不支持drc代码放ram, 需关闭宏AUDIO_EFFECTS_DRC_AT_RAM"
 #endif
 
 #if TCFG_USER_TWS_ENABLE && (TCFG_EQ_ENABLE && AUDIO_EFFECTS_EQ_AT_RAM) && (!TCFG_MIC_EFFECT_ENABLE)
