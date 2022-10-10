@@ -245,4 +245,16 @@ void user_setup_filter_install(struct usb_device_t *usb_device)
 {
     usb_set_setup_hook(usb_device, user_setup_filter);
 }
+
+
+u8 sdx_check_card_cid(u8 *cid_buf, u8 len)
+{
+    y_printf("##########################sdx_check_card_cid\n");
+    put_buf(cid_buf, len);
+    if(len == 16){
+        printf("MID 0x%x",cid_buf[15]);
+        printf("OID 0x%x %x",cid_buf[13],cid_buf[14]);
+    }
+    return 0;
+}
 #endif

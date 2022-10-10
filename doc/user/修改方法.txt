@@ -1,0 +1,5 @@
+库外要重写这个函数：去掉弱定义
+u8 __attribute__((weak)) sdx_check_card_cid(u8 *cid_buf, u8 len)
+{
+    return 0;
+}
