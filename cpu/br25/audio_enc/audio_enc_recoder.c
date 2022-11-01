@@ -24,6 +24,37 @@ struct ladc_mic_demo *ladc_mic = NULL;
 
 extern struct audio_adc_hdl adc_hdl;
 
+//修改打开linein流程
+extern int audio_adc_linein_open_analog(struct audio_adc_ch *adc, int ch, struct audio_adc_hdl *hdl);
+int audio_adc_linein_open_overwrite(struct audio_adc_ch *adc, int ch, struct audio_adc_hdl *hdl){
+    printf("audio_adc_linein_open:%x\n", ch);
+    adc->hdl = hdl;
+    adc->ch = ch;
+    hdl->channel = 1; //linein 使用单路 ADC，BR25 只有一路 ADC，通道选择 LR 这里也是写 1
+    audio_adc_linein_open_analog(adc, ch, hdl);
+    hdl->state = LADC_STATE_START;
+
+    if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+        JL_ANA->ADA_CON0 |= BIT(5);
+    }
+
+    return 0;
+}
+
+//修改打开mic流程
+int audio_adc_mic_open_overwrite(struct adc_mic_ch *mic, int ch, struct audio_adc_hdl *adc){
+    int ret=audio_adc_mic_open(mic,ch,adc);
+
+    extern struct audio_adc_hdl adc_hdl;
+    if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+        if (adc_hdl.pd && (!adc_hdl.pd->mic_bias_inside) && (!adc_hdl.pd->mic_capless)) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+            SFR(JL_ANA->ADA_CON0,  6,  5,  0);
+        }
+    }
+    return ret;
+}
+
 static void adc_mic_demo_output(void *priv, s16 *data, int len)
 {
     struct audio_adc_hdl *hdl = priv;
@@ -49,7 +80,7 @@ void audio_adc_mic_demo(u16 sr)
     r_printf("audio_adc_mic_open:%d\n", sr);
     ladc_mic = zalloc(sizeof(struct ladc_mic_demo));
     if (ladc_mic) {
-        audio_adc_mic_open(&ladc_mic->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+        audio_adc_mic_open_overwrite(&ladc_mic->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
         audio_adc_mic_set_sample_rate(&ladc_mic->mic_ch, sr);
         audio_adc_mic_set_gain(&ladc_mic->mic_ch, 20);
         audio_adc_mic_set_buffs(&ladc_mic->mic_ch, ladc_mic->adc_buf, LADC_MIC_IRQ_POINTS * 2, LADC_MIC_BUF_NUM);
@@ -68,7 +99,7 @@ int audio_adc_mic_init(u16 sr)
     ASSERT(ladc_mic == NULL);
     ladc_mic = zalloc(sizeof(struct ladc_mic_demo));
     if (ladc_mic) {
-        audio_adc_mic_open(&ladc_mic->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+        audio_adc_mic_open_overwrite(&ladc_mic->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
         audio_adc_mic_set_sample_rate(&ladc_mic->mic_ch, sr);
         audio_adc_mic_set_gain(&ladc_mic->mic_ch, 5);
         audio_adc_mic_set_buffs(&ladc_mic->mic_ch, ladc_mic->adc_buf, LADC_MIC_IRQ_POINTS * 2, LADC_MIC_BUF_NUM);
@@ -107,7 +138,7 @@ void audio_adc_linein_demo(void)
     r_printf("audio_adc_linein_demo...");
     ladc_linein = zalloc(sizeof(*ladc_linein));
     if (ladc_linein) {
-        audio_adc_linein_open(&ladc_linein->ch, AUDIO_ADC_LINE0_L, &adc_hdl);
+        audio_adc_linein_open_overwrite(&ladc_linein->ch, AUDIO_ADC_LINE0_L, &adc_hdl);
         audio_adc_linein_set_sample_rate(&ladc_linein->ch, ladc_linein_sr);
         audio_adc_linein_set_gain(&ladc_linein->ch, 5);
         printf("adc_buf_size:%d", sizeof(ladc_linein->adc_buf));
@@ -308,7 +339,7 @@ void *linein_sample_open(u8 source, u16 sample_rate)
     }
 
     if (source != 0xff) {
-        audio_adc_linein_open(&linein->linein_ch, (source << 2), &adc_hdl);
+        audio_adc_linein_open_overwrite(&linein->linein_ch, (source << 2), &adc_hdl);
     }
 
     cbuf_init(&linein->cbuf, linein->store_pcm_buf, ADC_STORE_PCM_SIZE);
@@ -371,11 +402,11 @@ void *fm_sample_open(u8 source, u16 sample_rate)
 
     linein->channel_num = 2;
     if (source == 1) { //line1
-        audio_adc_linein_open(&linein->linein_ch, AUDIO_ADC_LINE1_LR, &adc_hdl);
+        audio_adc_linein_open_overwrite(&linein->linein_ch, AUDIO_ADC_LINE1_LR, &adc_hdl);
     } else if (source == 0) { //linein0
-        audio_adc_linein_open(&linein->linein_ch, AUDIO_ADC_LINE0_LR, &adc_hdl);
+        audio_adc_linein_open_overwrite(&linein->linein_ch, AUDIO_ADC_LINE0_LR, &adc_hdl);
     } else if (source == 2) {
-        audio_adc_linein_open(&linein->linein_ch, AUDIO_ADC_LINE2_LR, &adc_hdl);
+        audio_adc_linein_open_overwrite(&linein->linein_ch, AUDIO_ADC_LINE2_LR, &adc_hdl);
     } else {
         return linein;
     }
@@ -700,7 +731,7 @@ int recorder_encode_start(struct record_file_fmt *f)
     case ENCODE_SOURCE_LINE0_LR:
     case ENCODE_SOURCE_LINE1_LR:
     case ENCODE_SOURCE_LINE2_LR:
-        audio_adc_linein_open(&rec->linein_ch, AUDIO_ADC_LINE0_LR + (rec->source - ENCODE_SOURCE_LINE0_LR), &adc_hdl);
+        audio_adc_linein_open_overwrite(&rec->linein_ch, AUDIO_ADC_LINE0_LR + (rec->source - ENCODE_SOURCE_LINE0_LR), &adc_hdl);
         audio_adc_linein_set_sample_rate(&rec->linein_ch, fmt.sample_rate);
         audio_adc_linein_set_gain(&rec->linein_ch, fmt.gain);
         audio_adc_set_buffs(&rec->linein_ch, rec->adc_buf, ADC_CH_NUM * ADC_IRQ_POINTS * 2, ADC_BUF_NUM);

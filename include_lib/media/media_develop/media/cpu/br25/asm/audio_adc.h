@@ -178,7 +178,7 @@ void audio_adc_del_output_handler(struct audio_adc_hdl *, struct audio_adc_outpu
 
 void audio_adc_irq_handler(struct audio_adc_hdl *adc);
 
-int audio_adc_mic_open(struct adc_mic_ch *mic, int ch, struct audio_adc_hdl *adc);
+int audio_adc_mic_open_overwrite(struct adc_mic_ch *mic, int ch, struct audio_adc_hdl *adc);
 
 int audio_adc_mic_set_sample_rate(struct adc_mic_ch *mic, int sample_rate);
 
@@ -195,7 +195,7 @@ int audio_adc_mic_close(struct adc_mic_ch *mic);
 
 
 
-int audio_adc_linein_open(struct audio_adc_ch *adc, int ch, struct audio_adc_hdl *hdl);
+int audio_adc_linein_open_overwrite(struct audio_adc_ch *adc, int ch, struct audio_adc_hdl *hdl);
 int audio_adc_linein_set_sample_rate(struct audio_adc_ch *ch, int sample_rate);
 int audio_adc_linein_set_gain(struct audio_adc_ch *ch, int gain);
 int audio_adc_set_buffs(struct audio_adc_ch *ch, s16 *bufs, u16 buf_size, u8 buf_num);

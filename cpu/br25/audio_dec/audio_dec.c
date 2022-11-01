@@ -397,6 +397,17 @@ void audio_hw_resample_close(struct audio_src_handle *hdl)
     }
 }
 
+/**
+ * @brief change_after_dac_open
+ * 修改 dac 的打开流程
+ * 在 mixer_event_handler 函数 MIXER_EVENT_OPEN 事件处理 break 前
+ * @param priv 
+ */
+void change_after_dac_open(void *priv){
+    if ((JL_ANA->DAA_CON2 & BIT(20)) == 0) {
+        SFR(JL_ANA->DAA_CON2, 20, 1, 1);
+    }
+}
 
 /*----------------------------------------------------------------------------*/
 /**@brief    mixer事件处理
@@ -422,6 +433,9 @@ static void mixer_event_handler(struct audio_mixer *mixer, int event)
 #endif
         }
 #endif
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x4) {
+            sys_hi_timeout_add(NULL, change_after_dac_open, 1000);
+        }
         break;
     case MIXER_EVENT_CLOSE:
 #if 0

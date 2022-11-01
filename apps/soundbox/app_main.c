@@ -27,6 +27,23 @@
 
 APP_VAR app_var;
 
+/**
+ * @brief soft_poweroff_enter_post
+ * 
+ * 修改软关机后 IO 漏电的问题（方案遇到软关机从 PA2 或与 DAC 邦定的 IO 漏电才需要按此修改）
+ * 当 PA2 做普通 IO 使用或者 DAC 输出引脚与其他 IO 邦定在一起，软关机后，当 PA2 或 DAC 有电压的
+ * 时候，引脚内部会有通路漏电流到地，量级是几十 uA。若需要在软关机后保持上述引脚高电平，为防止漏电，
+ * 需要在打了漏电补丁 《关于 AC696N、AC695N 软关机功耗异常问题修改说明》 后。将下面函数复制到
+ * app_main 函数前面，再重新编译一下 SDK。
+ * 
+ */
+void soft_poweroff_enter_post(void){
+    if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+        JL_ANA->ADA_CON0 |= BIT(5);
+        SFR(JL_ANA->ADA_CON0, 6, 5, 0);
+    }
+    JL_ANA->DAA_CON2 |= BIT(14);
+}
 
 void app_entry_idle()
 {

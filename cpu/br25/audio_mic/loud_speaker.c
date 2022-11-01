@@ -377,7 +377,7 @@ void start_loud_speaker(struct audio_fmt *fmt)
     reverb->p_pitch_hdl = open_pitch(NULL);
 #endif
 #if 0
-    audio_adc_mic_open(&reverb->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+    audio_adc_mic_open_overwrite(&reverb->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
     audio_adc_mic_set_sample_rate(&reverb->mic_ch, f.sample_rate);
     audio_adc_mic_set_gain(&reverb->mic_ch, reverb->mic_gain);
     audio_adc_mic_set_buffs(&reverb->mic_ch, reverb->adc_buf, ADC_IRQ_POINTS * 2, ADC_BUF_NUM);
