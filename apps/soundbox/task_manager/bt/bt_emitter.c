@@ -832,7 +832,7 @@ int bt_emitter_mic_open(void)
     audio_sbc_enc_reset_buf(1);
 
     fmt.sample_rate = audio_sbc_enc_get_rate();//44100;
-    audio_adc_mic_open(&bt_emitter_mic->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+    audio_adc_mic_open_overwrite(&bt_emitter_mic->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
     audio_adc_mic_set_sample_rate(&bt_emitter_mic->mic_ch, fmt.sample_rate);
     audio_adc_mic_set_gain(&bt_emitter_mic->mic_ch, app_var.aec_mic_gain);
     audio_adc_mic_set_buffs(&bt_emitter_mic->mic_ch, bt_emitter_mic->adc_buf,
@@ -964,7 +964,7 @@ int bt_emitter_mic_dec_start()
     audio_sbc_enc_reset_buf(1);
 
     // 打开mic驱动
-    audio_adc_mic_open(&dec->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+    audio_adc_mic_open_overwrite(&dec->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
     audio_adc_mic_set_sample_rate(&dec->mic_ch, dec->pcm_dec.sample_rate);
     audio_adc_mic_set_gain(&dec->mic_ch, app_var.aec_mic_gain);
     audio_adc_mic_set_buffs(&dec->mic_ch, dec->adc_buf,

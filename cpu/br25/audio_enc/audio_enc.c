@@ -190,7 +190,7 @@ int esco_enc_open(u32 coding_type, u8 frame_len)
 
     printf("esco sample_rate: %d,mic_gain:%d\n", fmt.sample_rate, app_var.aec_mic_gain);
 #if 0
-    audio_adc_mic_open(&esco_enc->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+    audio_adc_mic_open_overwrite(&esco_enc->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
     audio_adc_mic_set_sample_rate(&esco_enc->mic_ch, fmt.sample_rate);
     audio_adc_mic_set_gain(&esco_enc->mic_ch, app_var.aec_mic_gain);
     audio_adc_mic_set_buffs(&esco_enc->mic_ch, esco_enc->adc_buf,
@@ -345,7 +345,7 @@ int audio_mic_open(struct adc_mic_ch *mic, u16 sample_rate, u8 gain)
     }
     if (mic_var.states == 0) {
         atomic_inc_return(&mic_var.used);
-        audio_adc_mic_open(mic, AUDIO_ADC_MIC_CH, &adc_hdl);
+        audio_adc_mic_open_overwrite(mic, AUDIO_ADC_MIC_CH, &adc_hdl);
         audio_adc_mic_set_sample_rate(mic, sample_rate);
         audio_adc_mic_set_gain(mic, gain);
         audio_adc_mic_set_buffs(mic, mic_var.adc_buf,

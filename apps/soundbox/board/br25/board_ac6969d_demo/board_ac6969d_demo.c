@@ -756,8 +756,12 @@ void board_init()
 	gpio_set_direction(IO_PORTA_04,1);
 	gpio_set_die(IO_PORTA_04,0);
 
+
     board_power_init();
     adc_vbg_init();
+
+    P33_CON_SET(P3_ANA_CON2, 1, 1, 1);
+
     adc_init();
     cfg_file_parse(0);
 
@@ -850,7 +854,11 @@ void board_set_soft_poweroff(void)
 	sdpg_config(0);
 #endif
 
+   
     //dac_power_off();
+
+    P33_CON_SET(P3_ANA_CON2, 1, 1, 0);
+
 }
 
 #define     APP_IO_DEBUG_0(i,x)       //{JL_PORT##i->DIR &= ~BIT(x), JL_PORT##i->OUT &= ~BIT(x);}
