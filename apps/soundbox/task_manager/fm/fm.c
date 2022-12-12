@@ -40,6 +40,36 @@
 
 **************************************************************/
 
+static u8 sys_target=0;
+static u16 fm_digital_Fade_in_id=0;
+
+void fm_digital_Fade_in_end(void){
+    if(fm_digital_Fade_in_id){
+        sys_timer_del(fm_digital_Fade_in_id);
+        fm_digital_Fade_in_id=0;
+    }
+    // app_audio_set_volume(APP_AUDIO_STATE_MUSIC, sys_target, 1);
+    sys_target=0;
+}
+
+void fm_digital_Fade_in(void *priv){
+    u8 vol=app_audio_get_volume(APP_AUDIO_STATE_MUSIC);
+    if(sys_target>vol){
+        app_audio_set_volume(APP_AUDIO_STATE_MUSIC, vol+1, 1);
+    }else{
+        fm_digital_Fade_in_end();
+    }
+    vol=app_audio_get_volume(APP_AUDIO_STATE_MUSIC);
+    printf("------fm %d",vol);
+}
+
+void fm_digital_Fade_in_start(void){
+    if(fm_digital_Fade_in_id){
+        fm_digital_Fade_in_end();
+    }
+    fm_digital_Fade_in_id=sys_timer_add(NULL,fm_digital_Fade_in,200);
+}
+
 
 
 #if TCFG_APP_FM_EN
@@ -115,10 +145,21 @@ static int fm_key_event_opr(struct sys_event *event)
         fm_next_freq();
         break;
     case KEY_VOL_UP:
-        fm_volume_up();
+        if(sys_target){
+            sys_target=(app_audio_get_volume(APP_AUDIO_STATE_MUSIC)+1)%(get_max_sys_vol()+1);
+            
+        }else{            
+            fm_volume_up();
+        }
         break;
     case KEY_VOL_DOWN:
-        fm_volume_down();
+        if(sys_target){
+            if(app_audio_get_volume(APP_AUDIO_STATE_MUSIC)){
+                sys_target=app_audio_get_volume(APP_AUDIO_STATE_MUSIC)-1;
+            }
+        }else{
+            fm_volume_down();
+        }
         break;
     case KEY_FM_DEL_STATION:
         extern u16 fm_get_cur_fre(void);
@@ -257,8 +298,6 @@ static void fm_app_uninit(void)
     }
 #endif
 }
-
-
 static void  fm_tone_play_end_callback(void *priv, int flag)
 {
     u32 index = (u32)priv;
@@ -270,8 +309,15 @@ static void  fm_tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_FM:
+        // APP_AUDIO_STATE_MUSIC
         ///提示音播放结束， 启动播放器播放
         fm_app_start();
+        extern void fm_digital_Fade_in_start(void);
+        sys_target=app_audio_get_volume(APP_AUDIO_STATE_MUSIC);
+        printf("+++++++++++++++++++++{%d %d}",sys_target,app_audio_get_volume(APP_AUDIO_CURRENT_STATE));
+        app_audio_set_volume(APP_AUDIO_STATE_MUSIC, 0, 0);
+        // app_audio_set_volume(APP_AUDIO_STATE_MUSIC, 30, 1);
+        fm_digital_Fade_in_start();
         break;
     default:
         break;
@@ -337,6 +383,7 @@ void app_fm_task()
         }
 
         if (app_task_exitting()) {
+            fm_digital_Fade_in_end();
             fm_app_uninit();
             return;
         }

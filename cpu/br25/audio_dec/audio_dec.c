@@ -1049,7 +1049,6 @@ u16 __attribute__((weak)) get_ch_digvol_start(char *logo)
     return get_max_sys_vol();
 }
 
-
 /*******************************************************
 * Function name	: sys_digvol_group_ch_open
 * Description	: 解码通道数字音量打开且加入分组管理
@@ -1079,6 +1078,9 @@ void *sys_digvol_group_ch_open(char *logo, int vol_start, audio_dig_vol_param *p
         .vol_list = NULL,
     };
 
+    if (!strcmp(logo, "music_fm")){
+        temp_digvol_param.fade_points_step=1;
+    }
 
     if (parm == NULL) {
         parm = &temp_digvol_param;

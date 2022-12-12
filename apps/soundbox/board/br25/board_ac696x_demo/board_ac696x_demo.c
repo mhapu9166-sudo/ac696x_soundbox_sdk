@@ -263,20 +263,20 @@ const struct iokey_port iokey_list[] = {
     {
         .connect_way = TCFG_IOKEY_POWER_CONNECT_WAY,          //IO按键的连接方式
         .key_type.one_io.port = TCFG_IOKEY_POWER_ONE_PORT,    //IO按键对应的引脚
-        .key_value = 0,                                       //按键值
+        .key_value = 3,                                       //按键值
     },
 
-    {
-        .connect_way = TCFG_IOKEY_PREV_CONNECT_WAY,
-        .key_type.one_io.port = TCFG_IOKEY_PREV_ONE_PORT,
-        .key_value = 1,
-    },
+    // {
+    //     .connect_way = TCFG_IOKEY_PREV_CONNECT_WAY,
+    //     .key_type.one_io.port = TCFG_IOKEY_PREV_ONE_PORT,
+    //     .key_value = 1,
+    // },
 
-    {
-        .connect_way = TCFG_IOKEY_NEXT_CONNECT_WAY,
-        .key_type.one_io.port = TCFG_IOKEY_NEXT_ONE_PORT,
-        .key_value = 2,
-    },
+    // {
+    //     .connect_way = TCFG_IOKEY_NEXT_CONNECT_WAY,
+    //     .key_type.one_io.port = TCFG_IOKEY_NEXT_ONE_PORT,
+    //     .key_value = 2,
+    // },
 };
 const struct iokey_platform_data iokey_data = {
     .enable = TCFG_IOKEY_ENABLE,                              //是否使能IO按键
