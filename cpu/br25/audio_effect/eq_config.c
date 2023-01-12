@@ -8,10 +8,13 @@
 #include "media/audio_eq_drc_apply.h"
 #include "config/config_interface.h"
 #include "audio_eff_default_parm.h"
+#include "media/eq_config.h"
+#include "audio_effect/audio_eff_default_parm.h"
+
 
 
 //eq_cfg_hw.bin中播歌eq曲线，当作用户自定义模式，参与效果切换.
-#define EQ_FILE_CP_TO_CUSTOM  0
+#define EQ_FILE_CP_TO_CUSTOM  1
 
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE
 
@@ -175,6 +178,7 @@ int eq_mode_sw(void)
 //指定设置某个eq效果表
 int eq_mode_set(EQ_MODE mode)
 {
+    eq_mode = mode;
 
     if (mode >= ARRAY_SIZE(eq_type_tab)) {
         log_e("mode err %d\n", mode);
@@ -196,9 +200,10 @@ int eq_mode_set(EQ_MODE mode)
         memcpy(music_mode[nor_label].eq_parm.seg, seg, sizeof(struct eq_seg_info)*nsection);
     }
     //music eq运行时，直接设置更新
+    u32 design = 1;//0:覆盖 music_mode.eq_parm中的数据 1：不覆盖 music_mode.eq_parm中的数据
     cur_eq_set_global_gain(AEID_MUSIC_EQ, global_gain_tab[eq_mode]);
     for (int i = 0; i < nsection; i++) {
-        cur_eq_set_update(AEID_MUSIC_EQ, &seg[i], nsection, 0);
+        cur_eq_set_update(AEID_MUSIC_EQ, &seg[i], nsection, design);
     }
 
     return 0;
@@ -309,6 +314,7 @@ void cp_eq_file_seg_to_custom_tab()
     }
     global_gain_tab[EQ_MODE_CUSTOM] = music_mode[nor_label].eq_parm.global_gain;
     memcpy(seg, music_mode[nor_label].eq_parm.seg, sizeof(struct eq_seg_info)*nsection);
+    eq_mode=EQ_MODE_CUSTOM;
 #endif
 }
 
@@ -357,6 +363,25 @@ int eq_init(void)
     return 0;
 }
 __initcall(eq_init);
+
+
+void user_eq_change(void)
+{
+    u8 eq_table_file[][64]={
+        [0]={"mnt/sdfile/res/eq_cfg_hw.bin"},
+        [1]={"mnt/sdfile/res/eq_cfg_hw1.bin"},
+        [2]={"mnt/sdfile/res/eq_cfg_hw2.bin"},
+    };
+
+    static u8 mode=0;
+    mode=(mode+1)%(sizeof(eq_table_file)/sizeof(eq_table_file[0]));
+    printf("user_eq_change %d mode == %d\n",mode,eq_mode_get_cur());
+    u8 path[128];
+    sprintf(path,"%s",eq_table_file[mode]);
+    printf("eq file path xx=%s||||||\r\n",path);
+
+    eff_file_switch(path);
+}
 
 
 #endif

@@ -6,8 +6,11 @@ copy ..\..\script.ver .
 copy ..\..\uboot.boot .
 copy ..\..\ota.bin .
 copy ..\..\eq_cfg_hw.bin .
+copy ..\..\eq_cfg_hw1.bin .
+copy ..\..\eq_cfg_hw2.bin .
 
-..\..\isd_download.exe -tonorflash -dev br25 -boot 0x12000 -div8 -wait 300 -uboot uboot.boot -app app.bin -res tone.cfg cfg_tool.bin eq_cfg_hw.bin -uboot_compress
+SET "EQ_CFG= eq_cfg_hw.bin  eq_cfg_hw1.bin  eq_cfg_hw2.bin "
+..\..\isd_download.exe -tonorflash -dev br25 -boot 0x12000 -div8 -wait 300 -uboot uboot.boot -app app.bin -res tone.cfg %EQ_CFG% cfg_tool.bin  -uboot_compress
 :: -format all
 ::-reboot 2500
 

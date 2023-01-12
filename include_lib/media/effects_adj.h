@@ -468,7 +468,8 @@ void set_list_nsection(u8 tar, u8 index, u8 nsection);
  *path:效果文件路径
  * */
 void eff_file_switch(u8 *path);
-
+// void music_eff_analyze_data(void);
+// void phone_eff_analyze_data(void);
 
 struct cmd_interface {
     u32 cmd;

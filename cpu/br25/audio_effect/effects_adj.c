@@ -10,6 +10,9 @@
 #include "audio_mic/effect_parm.h"
 
 
+#define PARM_DEBUG  1
+
+
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE
 #define LOG_TAG     "[EFFECT]"
 #define LOG_ERROR_ENABLE
@@ -24,7 +27,9 @@
 #pragma code_seg(".audio_effect_adj_code")
 #endif
 
-u8 EFF_CFG_FILE_NAME[64] = SDFILE_RES_ROOT_PATH"eq_cfg_hw.bin";
+// u8 EFF_CFG_FILE_NAME[64] = SDFILE_RES_ROOT_PATH"eq_cfg_hw.bin";
+u8 EFF_CFG_FILE_NAME[64] =	SDFILE_RES_ROOT_PATH"eq_cfg_hw.bin";
+
 const u8 eff_sdk_name[16] 		= "AC696N";
 const u8 eff_eq_ver[4] 			= {1, 0, 0, 0};
 
@@ -1394,6 +1399,7 @@ int eff_file_analyze(u32 mode_id, u16 group_id, void *data_buf, u32 buf_len)
     int ret = 0;
     u8 *crc_buf = NULL;
     FILE *file = NULL;
+    printf("------eq file path=%s\r\n",EFF_CFG_FILE_NAME);
     file = fopen((const char *)EFF_CFG_FILE_NAME, "r");
     if (!file) {
         log_error("eff file open err\n");
@@ -2214,6 +2220,40 @@ void eff_file_parm_init()
         }
     }
 }
+
+
+/*
+ *效果文件切换
+ *path:效果文件路径
+ * */
+void eff_file_switch_1(u8 *path)
+{
+    //更新效果文件路径
+    memcpy(EFF_CFG_FILE_NAME, path, strlen(path));
+    //重新解析效果文件
+    phone_eff_analyze_data();
+    music_eff_analyze_data();
+#if (TCFG_EQ_ENABLE != 0)
+    cp_eq_file_seg_to_custom_tab();
+#endif
+#if defined(LINEIN_MODE_SOLE_EQ_EN) && LINEIN_MODE_SOLE_EQ_EN
+    linein_eff_analyze_data();
+#endif
+
+#if defined(TCFG_MIC_EFFECT_ENABLE) && TCFG_MIC_EFFECT_ENABLE
+    for (int i = 0 ; i < EFFECT_REVERB_PARM_MAX; i++) {
+        mic_eff_analyze_data(i);
+    }
+#endif
+
+    //设置需要更新的模块
+    //cur_eq_update(AEID_MUSIC_EQ);
+    //cur_drc_update(AEID_MUSIC_DRC);
+    eq_mode_set(EQ_MODE_CUSTOM);
+}
+
+
+
 /*
  *效果文件切换
  *path:效果文件路径
@@ -2221,9 +2261,18 @@ void eff_file_parm_init()
 void eff_file_switch(u8 *path)
 {
     //更换效果文件名
+    memset((void *)EFF_CFG_FILE_NAME,0,sizeof(EFF_CFG_FILE_NAME));
+    printf("eq file path leng=%d\r\n",strlen(path));
     memcpy((void *)EFF_CFG_FILE_NAME, (const void *)path, strlen(path));
     //重新解析效果文件
     eff_file_parm_init();
+
+
+#if (TCFG_EQ_ENABLE != 0)
+    cp_eq_file_seg_to_custom_tab();
+#endif
+    eq_mode_set(EQ_MODE_CUSTOM);
+    return;
 
     //设置需要立即更新的框图模块
 #if defined(TCFG_EQ_ENABLE) && TCFG_EQ_ENABLE
@@ -2299,4 +2348,36 @@ int eff_init(void)
     return 0;
 }
 __initcall(eff_init);
+
+
+
+/*
+ *设置eq更新标志，eq运行时会重新调用系数回调，获取系数
+ * */
+static void cur_eq_update(u32 eq_name)
+{
+    struct audio_eq *eq = get_cur_eq_hdl_by_name(eq_name);
+    local_irq_disable();
+    if (eq) {
+        eq->mask[0] = (u32)-1;
+        eq->mask[1] = (u32)-1;
+        eq->updata = 1;
+    }
+    local_irq_enable();
+}
+/*
+ *设置drc更新标志，drc运行时会重新调用系数回调，获取系数
+ * */
+static void cur_drc_update(u32 drc_name)
+{
+    struct audio_drc *drc = get_cur_drc_hdl_by_name(drc_name);
+    local_irq_disable();
+    if (drc) {
+        drc->updata = 1;
+    }
+    local_irq_enable();
+
+}
+
+
 #endif

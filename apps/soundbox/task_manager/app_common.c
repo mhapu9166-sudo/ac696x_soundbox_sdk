@@ -48,6 +48,8 @@
 #include "debug.h"
 
 
+extern void user_eq_change(void);
+
 int JL_rcsp_event_handler(struct rcsp_event *rcsp);
 int bt_background_event_handler(struct sys_event *event);
 extern u32 timer_get_ms(void);
@@ -166,6 +168,11 @@ int app_common_key_msg_deal(struct sys_event *event)
     case KEY_IR_NUM_8:
     case KEY_IR_NUM_9:
         input_number_deal(key_event - KEY_IR_NUM_0);
+        break;
+
+    case KEY_EQ_MODE1:
+        printf("KEY_EQ_MODE\n");
+        user_eq_change();
         break;
 
     case KEY_CHANGE_MODE:

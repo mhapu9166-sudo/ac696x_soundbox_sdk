@@ -206,6 +206,7 @@ struct audio_eq *music_eq_open(u32 sample_rate, u8 ch_num)
 
 
     struct audio_eq *eq = audio_dec_eq_open(&parm);
+    eq_mode_set(eq_mode_get_cur());
     clock_add(EQ_CLK);
     return eq;
 #endif //TCFG_EQ_ENABLE
