@@ -9,6 +9,7 @@
 #include "chgbox_ctrl.h"
 #include "update_loader_download.h"
 
+#include "u_head.h"
 
 extern void setup_arch();
 extern int audio_dec_init();
@@ -95,7 +96,11 @@ static void app_init()
     do_early_initcall();
     do_platform_initcall();
 
+    u_info_init();
+
     board_init();
+
+    u_preprocessing();
 
     do_initcall();
 

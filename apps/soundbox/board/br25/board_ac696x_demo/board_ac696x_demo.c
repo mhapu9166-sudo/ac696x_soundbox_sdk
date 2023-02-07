@@ -585,7 +585,7 @@ const struct hw_iic_config hw_iic_cfg[] = {
 
 
 #if	TCFG_HW_SPI1_ENABLE
-const struct spi_platform_data spi1_p_data = {
+struct spi_platform_data spi1_p_data = {
 	.port = TCFG_HW_SPI1_PORT,
 	.mode = TCFG_HW_SPI1_MODE,
 	.clk  = TCFG_HW_SPI1_BAUD,
@@ -594,7 +594,7 @@ const struct spi_platform_data spi1_p_data = {
 #endif
 
 #if	TCFG_HW_SPI2_ENABLE
-const struct spi_platform_data spi2_p_data = {
+struct spi_platform_data spi2_p_data = {
 	.port = TCFG_HW_SPI2_PORT,
 	.mode = TCFG_HW_SPI2_MODE,
 	.clk  = TCFG_HW_SPI2_BAUD,

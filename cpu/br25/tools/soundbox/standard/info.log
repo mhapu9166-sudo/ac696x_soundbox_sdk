@@ -1,0 +1,15 @@
+时间:20230207180914
+作者:SQ
+项目名:master 
+主控:AC696N 
+蓝牙名:jl_soundbox_test 
+SDK版本:1.7.0 
+GIT分支:master 
+GIT远端地址:http://192.168.1.245/soundbox/ac696x_soundbox_sdk.git 
+APP GIT分支:master 
+APP SHA:aef7252ccea9254c6ebf39eb4fce6cc084b25ee1 
+APP GIT远端地址:http://192.168.1.245/soundbox/application.git 
+本地地址:I:\TEMP\AMW\696SDK\ac696x_soundbox_sdk
+更新内容:
+1.case_rgb_add_application
+
