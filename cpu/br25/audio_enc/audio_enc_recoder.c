@@ -30,6 +30,13 @@ int audio_adc_mic_init(u16 sr)
     ladc_mic = zalloc(sizeof(ladc_mic_t));
     if (ladc_mic) {
         audio_adc_mic_open(&ladc_mic->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+        extern struct adc_platform_data adc_data;
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+            if ((!adc_data.mic_bias_inside) && (!adc_data.mic_capless)) {
+                JL_ANA->ADA_CON0 |= BIT(5);
+                SFR(JL_ANA->ADA_CON0, 6, 5, 0);
+            }
+        }
         audio_adc_mic_set_sample_rate(&ladc_mic->mic_ch, sr);
         audio_adc_mic_set_gain(&ladc_mic->mic_ch, 5);
         audio_adc_mic_set_buffs(&ladc_mic->mic_ch, ladc_mic->adc_buf, LADC_MIC_IRQ_POINTS * 2, LADC_MIC_BUF_NUM);
@@ -83,6 +90,9 @@ void audio_adc_linein_demo(void)
     ladc_linein = zalloc(sizeof(*ladc_linein));
     if (ladc_linein) {
         audio_adc_linein_open(&ladc_linein->ch, AUDIO_ADC_LINE0_L, &adc_hdl);
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+        }
         audio_adc_linein_set_sample_rate(&ladc_linein->ch, ladc_linein_sr);
         audio_adc_linein_set_gain(&ladc_linein->ch, 5);
         printf("adc_buf_size:%d", sizeof(ladc_linein->adc_buf));
@@ -271,6 +281,9 @@ void *linein_sample_open(u8 source, u16 sample_rate)
 
     if (source != 0xff) {
         audio_adc_linein_open(&linein->linein_ch, (source << 2), &adc_hdl);
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+        }
     }
 
     cbuf_init(&linein->cbuf, linein->store_pcm_buf, ADC_LINEIN_STORE_PCM_SIZE);
@@ -339,10 +352,19 @@ void *fm_sample_open(u8 source, u16 sample_rate)
     linein->channel_num = 2;
     if (source == 1) { //line1
         audio_adc_linein_open(&linein->linein_ch, AUDIO_ADC_LINE1_LR, &adc_hdl);
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+        }
     } else if (source == 0) { //linein0
         audio_adc_linein_open(&linein->linein_ch, AUDIO_ADC_LINE0_LR, &adc_hdl);
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+        }
     } else if (source == 2) {
         audio_adc_linein_open(&linein->linein_ch, AUDIO_ADC_LINE2_LR, &adc_hdl);
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+        }
     } else {
         return linein;
     }
