@@ -187,7 +187,7 @@ void setup_arch()
 
     wdt_init(WDT_8S);
     /* wdt_close(); */
-
+    port_init();
     u8 mode = TCFG_CLOCK_MODE;
     if (TCFG_LOWPOWER_POWER_SEL == PWR_DCDC15) {
         mode = CLOCK_MODE_USR;

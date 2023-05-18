@@ -1107,6 +1107,13 @@ int bt_emitter_mic_dec_start()
 #endif
     // 打开mic驱动
     audio_adc_mic_open(&dec->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+    extern struct adc_platform_data adc_data;
+    if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+        if ((!adc_data.mic_bias_inside) && (!adc_data.mic_capless)) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+            SFR(JL_ANA->ADA_CON0, 6, 5, 0);
+        }
+    }
     audio_adc_mic_set_sample_rate(&dec->mic_ch, dec->pcm_dec.sample_rate);
     audio_adc_mic_set_gain(&dec->mic_ch, app_var.aec_mic_gain);
     audio_adc_mic_set_buffs(&dec->mic_ch, dec->adc_buf,

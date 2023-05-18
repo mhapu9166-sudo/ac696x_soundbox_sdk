@@ -513,6 +513,12 @@ void audio_hw_resample_close(struct audio_src_handle *hdl)
     }
 }
 
+void change_after_dac_open(void *priv)
+{
+    if ((JL_ANA->DAA_CON2 & BIT(20)) == 0) {
+        SFR(JL_ANA->DAA_CON2, 20, 1, 1);
+    }
+}
 
 /*----------------------------------------------------------------------------*/
 /**@brief    mixer事件处理
@@ -528,6 +534,9 @@ static void mixer_event_handler(struct audio_mixer *mixer, int event)
     case MIXER_EVENT_OPEN:
         if (audio_mixer_get_ch_num(mixer) >= 1) {
             clock_add_set(DEC_MIX_CLK);
+        }
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x4) {
+            sys_hi_timeout_add(NULL, change_after_dac_open, 1000);
         }
         break;
     case MIXER_EVENT_CLOSE:

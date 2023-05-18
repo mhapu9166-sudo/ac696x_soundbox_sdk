@@ -321,6 +321,13 @@ int usb_audio_mic_open(void *_info)
 #else
 #if 0
     audio_adc_mic_open(&usb_mic_hdl->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+    extern struct adc_platform_data adc_data;
+    if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+        if ((!adc_data.mic_bias_inside) && (!adc_data.mic_capless)) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+            SFR(JL_ANA->ADA_CON0, 6, 5, 0);
+        }
+    }
     audio_adc_mic_set_sample_rate(&usb_mic_hdl->mic_ch, sample_rate);
     audio_adc_mic_set_gain(&usb_mic_hdl->mic_ch, app_var.usb_mic_gain);
     audio_adc_mic_set_buffs(&usb_mic_hdl->mic_ch, usb_mic_hdl->adc_buf, USB_MIC_IRQ_POINTS * 2, USB_MIC_BUF_NUM);
