@@ -51,6 +51,9 @@ const int FATFS_RENAME_ENABLE = 0;
 const int FATFS_FGET_PATH_ENABLE = 0;
 const int FATFS_SAVE_FAT_TABLE_ENABLE = 1;
 
+const int FATFS_WRITE = 1; // 控制fatfs写功能开关。
+const int FILT_0SIZE_ENABLE = 1; //是否过滤0大小文件
+
 //================================================//
 //                  dev使用异步读使能             //
 //================================================//

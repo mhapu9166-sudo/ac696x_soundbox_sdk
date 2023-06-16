@@ -611,8 +611,8 @@ NORFLASH_DEV_PLATFORM_DATA_BEGIN(norflash_fat_dev_data)
 #elif (TCFG_FLASH_DEV_SPI_HW_NUM == 2)
     .spi_pdata      = &spi2_p_data,
 #endif
-    .start_addr     = 0,
-    .size           = 1*1024*1024,
+    .start_addr     = 2*1024*1024,
+    .size           = 2*1024*1024,
 NORFLASH_DEV_PLATFORM_DATA_END()
 #endif
 
@@ -640,7 +640,7 @@ NORFLASH_DEV_PLATFORM_DATA_BEGIN(norflash_norfs_rec_dev_data)
 #elif (TCFG_FLASH_DEV_SPI_HW_NUM == 2)
     .spi_pdata      = &spi2_p_data,
 #endif
-    .start_addr     = 2*1024*1024,
+    .start_addr     = 4*1024*1024,
     .size           = 2*1024*1024,
 NORFLASH_DEV_PLATFORM_DATA_END()
 #endif
