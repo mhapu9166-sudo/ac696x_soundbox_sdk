@@ -283,6 +283,7 @@ int app_protocol_set_volume(u8 vol)
 u8 app_protocal_get_bat_by_type(u8 type)
 {
     u8 value = 0;
+    y_printf("app_protocal_get_bat_by_type %d\n",type);
     u8 sibling_val = get_tws_sibling_bat_persent();
 #if TCFG_CHARGESTORE_ENABLE
     if (sibling_val == 0xff) {

@@ -27,11 +27,11 @@
 #define DMA_PRODUCT_INFO_TEST       1
 
 #if DMA_PRODUCT_INFO_TEST
-static const char *dma_product_id  = "asoYwYghv0fy6HFexl6bTIZUHjyZGnEH";
-static const char *dma_triad_id    = "0004BcJb0000000200000006";
-static const char *dma_secret      = "c2485845b6f3640a";
+static const char *dma_product_id  = "6iD7MPgt6TrKIbSe6yPDdyKTkxlZlSSu";//C7 F4 27 E6 2F DC
+static const char *dma_triad_id    = "0022FaAB0000001700000008";
+static const char *dma_secret      = "d615f5f4194b95b5";
 #endif
-static const char *dma_product_key = "Yg5Xb2NOK01bgB9csSUHAAgG4lUjMXXZ";
+static const char *dma_product_key = "2iEvVOsQ5ceeQcpQEoUliS6iaexDG7uj"; //
 
 #define DMA_PRODUCT_ID_LEN      65
 #define DMA_PRODUCT_KEY_LEN     65

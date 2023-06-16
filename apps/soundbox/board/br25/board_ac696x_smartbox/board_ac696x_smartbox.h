@@ -95,7 +95,7 @@
 //                                  充电参数配置                                   //
 //*********************************************************************************//
 //是否支持芯片内置充电
-#define TCFG_CHARGE_ENABLE					ENABLE_THIS_MOUDLE
+#define TCFG_CHARGE_ENABLE					0//ENABLE_THIS_MOUDLE
 //是否支持开机充电
 #define TCFG_CHARGE_POWERON_ENABLE			ENABLE
 //是否支持拔出充电自动开机功能
@@ -723,7 +723,7 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_LFN_EN					 1
 #define TCFG_BS_DEV_PATH_EN			 1
 #else
-#define CONFIG_DOUBLE_BANK_ENABLE    1
+#define CONFIG_DOUBLE_BANK_ENABLE    0
 #define OTA_TWS_SAME_TIME_ENABLE     0
 #define RCSP_UPDATE_EN               0
 #define UPDATE_MD5_ENABLE            0     //升级是否支持MD5校验
@@ -741,7 +741,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  蓝牙配置                                       //
 //*********************************************************************************//
-#define TCFG_USER_TWS_ENABLE                 1   //tws功能使能
+#define TCFG_USER_TWS_ENABLE                 0   //tws功能使能
 #if TCFG_USER_TWS_ENABLE
 #undef CONFIG_DOUBLE_BANK_ENABLE
 #define CONFIG_DOUBLE_BANK_ENABLE    0
@@ -760,8 +760,8 @@ DAC硬件上的连接方式,可选的配置：
 #define USER_SUPPORT_PROFILE_HFP    1
 #define USER_SUPPORT_PROFILE_A2DP   1
 #define USER_SUPPORT_PROFILE_AVCTP  1
-#define USER_SUPPORT_PROFILE_HID    0
-#define USER_SUPPORT_PROFILE_PNP    1
+#define USER_SUPPORT_PROFILE_HID    1
+#define USER_SUPPORT_PROFILE_PNP    0
 #define USER_SUPPORT_PROFILE_PBAP   0
 
 //蓝牙多连接

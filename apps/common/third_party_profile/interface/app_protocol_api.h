@@ -22,7 +22,7 @@
 #define APP_PROTOCOL_MMA_CODE       0
 
 #define APP_PROTOCOL_SPEECH_EN      1 //语音助手功能，若无此功能则关掉
-#define APP_PROTOCOL_READ_CFG_EN    1 //从custom.dat中读取配置信息，若无此功能则关掉
+#define APP_PROTOCOL_READ_CFG_EN    0 //从custom.dat中读取配置信息，若无此功能则关掉
 
 #define DEMO_HANDLER_ID   0x300     /*作为一个使用的例子，同时也可作为客户自己添加协议的ID*/
 #define GMA_HANDLER_ID    0x400     /*阿里天猫协议接口ID*/
