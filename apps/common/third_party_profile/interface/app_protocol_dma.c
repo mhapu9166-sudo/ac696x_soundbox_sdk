@@ -40,6 +40,24 @@ static const char *dma_product_key = "2iEvVOsQ5ceeQcpQEoUliS6iaexDG7uj"; //
 
 #define DMA_LEGAL_CHAR(c)       ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
 
+
+// void user_change_dma_dev_info(DeviceInformation *device_info)
+// {
+//     y_printf("更新小度信息\n");
+//     device_info->software_version = "1.1.1";
+// }
+
+void user_change_some_dma_info(char *name,
+                                char *manufacturer,
+                                char *model,
+                                char *firmware_version,
+                                char *software_version,
+                                char *device_type)
+{
+    y_printf("更新小度信息\n");
+    software_version = "1.2.3";
+}
+
 static u16 dma_get_one_info(const u8 *in, u8 *out)
 {
     int read_len = 0;
