@@ -544,7 +544,32 @@ int bt_tws_sync_phone_num(void *priv)
 }
 
 
-static void bt_tws_delete_pair_timer()
+void user_tws_debug(){
+    u8 mac_addr[6];
+    u8 *mac_addr1;
+    y_printf("**********************************\n");
+    if (tws_api_get_role() == TWS_ROLE_MASTER) {
+        y_printf("TWS_ROLE_MASTER\n");
+    }else{
+        y_printf("TWS_ROLE_SLAVE\n");
+    }
+    y_printf("**********************************\n");
+
+    extern u8 tws_auto_role_switch;
+    y_printf("tws_auto_role_switch %d\n",tws_auto_role_switch);
+
+    y_printf("tws_api_get_local_addr\n");
+    tws_api_get_local_addr(mac_addr);
+    put_buf(mac_addr,6);
+    y_printf("tws_api_get_sibling_addr\n");
+    tws_api_get_sibling_addr(mac_addr);
+    put_buf(mac_addr,6);
+
+
+    y_printf("local_channel %d-%d %d %d\n\n",tws_api_get_local_channel(),'L','R','U');
+}
+
+void bt_tws_delete_pair_timer()
 {
     if (gtws.pair_timer) {
         sys_timeout_del(gtws.pair_timer);
@@ -3139,4 +3164,25 @@ int bt_tws_connction_status_event_handler(struct bt_event *evt)
 
 
 #endif
+
+
+#ifdef USER_TWS_DATA_SEND_TEST
+//回调函数
+static void bt_tws_user_info_sync(void *_data, u16 len, bool rx)
+{
+    printf("bt_tws_user_info_sync %d\n",rx);
+    if (rx/*&& len==2*/) {
+        put_buf(_data,len);
+
+    }
+}
+
+//注册TWS同步信息
+REGISTER_TWS_FUNC_STUB(app_tws_sync_stub) = //注册 app_tws_sync_stub 类
+{
+    .func_id = USER_TWS_FUNC_ID_USER_INFO_SYNC,//自定义ID号
+    .func    = bt_tws_user_info_sync,//回调函数
+};
+#endif //USER_TWS_DATA_SEND_TEST
+
 #endif

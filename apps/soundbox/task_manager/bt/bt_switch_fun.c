@@ -638,7 +638,9 @@ static u8 bt_nobackground_exit()
 #endif
 #endif
 #if TCFG_USER_TWS_ENABLE
-    bt_tws_poweroff();
+    if (tws_api_get_role() == TWS_ROLE_SLAVE){
+        bt_tws_poweroff();
+    }
 #endif
     app_protocol_exit(0);
     user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_DISABLE, 0, NULL);
@@ -647,6 +649,11 @@ static u8 bt_nobackground_exit()
     user_send_cmd_prepare(USER_CTRL_CONNECTION_CANCEL, 0, NULL);
     user_send_cmd_prepare(USER_CTRL_POWER_OFF, 0, NULL);
 
+#if TCFG_USER_TWS_ENABLE
+    if (tws_api_get_role() == TWS_ROLE_MASTER){
+        bt_tws_poweroff();
+    }
+#endif
     if (__this->timer == 0) {
         __this->tmr_cnt = 0;
         __this->timer = sys_timer_add(NULL, bt_no_background_exit_check, 10);
@@ -767,6 +774,10 @@ int bt_app_exit(void)
 
     log_info("bt_app_exit");
 #if TCFG_USER_TWS_ENABLE
+    if (tws_api_get_role() == TWS_ROLE_MASTER){
+        user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL);
+        os_time_dly(10);
+    }
 #if AI_APP_PROTOCOL
     //告知APP要进行主从切换，特别是苹果app会自动重连
     extern void app_protocal_update_tws_state_to_lib(int state);

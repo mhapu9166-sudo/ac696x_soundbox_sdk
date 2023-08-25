@@ -7,7 +7,7 @@
 
 
 #ifdef CONFIG_RELEASE_ENABLE
-#define LIB_DEBUG    0
+#define LIB_DEBUG    1
 #else
 #define LIB_DEBUG    1
 #endif
@@ -170,8 +170,8 @@
 #define CONFIG_TWS_USE_COMMMON_ADDR             0      /* tws 使用公共地址 */
 #define CONFIG_TWS_COMMON_ADDR_SELECT           CONFIG_TWS_COMMON_ADDR_USED_LEFT
 #else
-#define CONFIG_TWS_USE_COMMMON_ADDR             1      /* tws 使用公共地址 */
-#define CONFIG_TWS_COMMON_ADDR_SELECT           CONFIG_TWS_COMMON_ADDR_AUTO
+#define CONFIG_TWS_USE_COMMMON_ADDR             0      /* tws 使用公共地址 */
+#define CONFIG_TWS_COMMON_ADDR_SELECT           CONFIG_TWS_COMMON_ADDR_USED_LEFT
 #endif
 //*********************************************************************************//
 //                                 对耳配置方式配置                                    //
@@ -189,7 +189,7 @@
 #define CONFIG_TWS_PAIR_BY_FAST_CONN        2      /* 开机快速连接,连接速度比自动配对快,不支持取消配对操作 */
 #define CONFIG_TWS_PAIR_MODE                CONFIG_TWS_PAIR_BY_CLICK
 
-#define CONFIG_TWS_PAIR_ALL_WAY             0      /* tws 任何时候 链接搜索  */
+#define CONFIG_TWS_PAIR_ALL_WAY             1      /* tws 任何时候 链接搜索  */
 
 #define CONFIG_TWS_PAIR_BY_BOTH_SIDES       0      /* tws 要两边同时按下才能进行配对 */
 #define CONFIG_TWS_DISCONN_NO_RECONN        0      /* 按键断开tws 不会回连 调用  tws_api_detach(TWS_DETACH_BY_REMOVE_NO_RECONN);*/

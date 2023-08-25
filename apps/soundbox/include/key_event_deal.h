@@ -180,6 +180,9 @@ enum {
     //不会出现在按键主流程，用于不重要得其他操作
     KEY_MINOR_OPT,
     KEY_TONE_PLAY,
+    KEY_USER_TWS_SEARCH_REMOVE_PAIR,//断开对箱、发起对箱配对
+    KEY_USER_CONN_OR_DISCONN,//断开手机、发起回连手机
+    KEY_USER_DATA_SEND,//TWS之间数据通信
 
     KEY_NULL = 0xFFFF,
 

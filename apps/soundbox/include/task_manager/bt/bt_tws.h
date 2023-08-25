@@ -18,6 +18,9 @@
 #define TWS_FUNC_ID_ETCH_SYNC		TWS_FUNC_ID('E', 'T', 'C', 'H')
 #define TWS_FUNC_ID_TONE_SYNC  		TWS_FUNC_ID('T', 'O', 'N', 'E')
 #define TWS_FUNC_ID_REVERB_SYNC     TWS_FUNC_ID('R', 'E', 'V', 'E')
+#ifdef USER_TWS_DATA_SEND_TEST
+#define USER_TWS_FUNC_ID_USER_INFO_SYNC   TWS_FUNC_ID('U', 'S', 'E', 'R') //自定义ID号   
+#endif
 
 enum {
     DEBUG_LINK_PAGE_STATE = 0,

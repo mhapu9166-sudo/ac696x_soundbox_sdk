@@ -136,7 +136,8 @@ void app_poweron_task()
     /* if (err) { //提示音没有,播放失败，直接init流程 */
     /* power_on_init(); */
     /* } */
-
+    // extern void user_tws_debug();
+    // sys_timer_add(NULL,user_tws_debug,15000);
 
     while (1) {
         app_task_get_msg(msg, ARRAY_SIZE(msg), 1);

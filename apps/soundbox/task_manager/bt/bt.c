@@ -370,7 +370,7 @@ static void ble_client_config_init(void)
 /*----------------------------------------------------------------------------*/
 void bt_function_select_init()
 {
-    /* set_idle_period_slot(1600); */
+    set_idle_period_slot(USER_TWS_IDLE_PERIOD_SLOT_TEST);
     ////设置协议栈支持设备数
     __set_user_ctrl_conn_num(TCFG_BD_NUM);
     ////msbc功能使能
@@ -580,6 +580,7 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
         bt_status_last_call_type_change(bt);
         break;
     case BT_STATUS_CONN_A2DP_CH:
+        log_info("BT_STATUS_CONN_A2DP_CH\n");
         bt_status_conn_a2dp_ch(bt);
     /* break; */
     case BT_STATUS_CONN_HFP_CH:
@@ -1012,6 +1013,14 @@ int bt_key_event_handler(struct sys_event *event)
 #if (TCFG_DEC2TWS_ENABLE)
         ret = false;
 #else
+#ifdef USER_TWS_CHANGE_MODE_CTL_TEST
+        if ((u32)event->arg == KEY_EVENT_FROM_TWS) {
+            
+        }else{
+            ret = false;
+            break;
+        }
+#else
         if (tws_api_get_tws_state() & TWS_STA_SIBLING_CONNECTED) {
             if (tws_api_get_role() == TWS_ROLE_MASTER) {
                 bt_tws_api_push_cmd(SYNC_CMD_MODE_CHANGE, 400);
@@ -1020,7 +1029,7 @@ int bt_key_event_handler(struct sys_event *event)
             ret = false;
             break;
         }
-
+#endif  //USER_TWS_CHANGE_MODE_CTL_TEST
 #endif
         break;
 #endif

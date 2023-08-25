@@ -310,6 +310,64 @@ int app_common_key_msg_deal(struct sys_event *event)
         /* linein_tone_play(IDEX_TONE_NORMAL,1);//模拟linein模式下播提示音的时候要用这个接口,播正弦波 */
         /* linein_tone_play(IDEX_TONE_BT_CONN,1);//模拟linein模式下播提示音的时候要用这个接口,播提示音文件 */
         break;
+#ifdef USER_TWS_DISCONNECTED_TEST
+    case KEY_USER_CONN_OR_DISCONN:
+        g_printf("KEY_USER_CONN_OR_DISCONN %d",tws_api_get_role());
+        if(!(tws_api_get_role() == TWS_ROLE_SLAVE) ){
+            if ((BT_STATUS_CONNECTING == get_bt_connect_status())   ||
+                (BT_STATUS_TAKEING_PHONE == get_bt_connect_status()) ||
+                (BT_STATUS_PLAYING_MUSIC == get_bt_connect_status())) { /*连接状态*/
+                puts("------------0-------------bt_disconnect\n");/*手动断开连接*/
+                user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL);
+            }else{
+                puts("------------1-------------bt_connect\n");/*手动连接*/
+                extern void bt_tws_delete_pair_timer(void);
+                bt_tws_delete_pair_timer();
+                bt_close_tws_wait_pair();
+                bt_close_phone_wait_pair();
+                bt_close_tws_conn();
+                user_send_cmd_prepare(USER_CTRL_START_CONNEC_VIA_ADDR_MANUALLY, 0, NULL);
+            }
+
+        }
+        break;
+
+    case KEY_USER_TWS_SEARCH_REMOVE_PAIR:
+        g_printf("KEY_USER_TWS_SEARCH_REMOVE_PAIR");
+
+        if((tws_api_get_tws_state() &TWS_STA_ESCO_OPEN)||
+            (tws_api_get_tws_state() &TWS_STA_ESCO_OPEN_LINK)
+        ){
+            printf("TWS STA OPEN\n");
+            break;
+        }
+
+        if(!(tws_api_get_role() == TWS_ROLE_SLAVE) ){
+            if(tws_api_get_tws_state() & TWS_STA_SIBLING_DISCONNECTED){
+                printf("    KEY TWS SEARCH PAIR \n");
+                bt_tws_start_search_and_pair();
+            }else if(tws_api_get_tws_state() & TWS_STA_SIBLING_CONNECTED){
+                bt_tws_remove_tws_pair();
+            }
+        }
+        break;
+#endif
+#ifdef USER_TWS_DATA_SEND_TEST
+    case KEY_USER_DATA_SEND://TWS之间数据通信
+        printf("TWS STA KEY_USER_DATA_SEND\n");
+
+        if ((u32)event->arg == KEY_EVENT_FROM_TWS) {
+            break;
+        }
+
+        u8 data[2];
+        if(tws_api_get_tws_state() & TWS_STA_SIBLING_CONNECTED)
+        {
+            memset(data, 0, sizeof(data));
+            tws_api_send_data_to_sibling(data, 2, USER_TWS_FUNC_ID_USER_INFO_SYNC);
+        }
+        break;
+#endif
 
     default:
         ui_key_msg_post(key_event);
