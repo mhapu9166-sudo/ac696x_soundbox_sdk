@@ -82,6 +82,13 @@ void audio_adc_open_demo(void)
     ladc = zalloc(sizeof(struct ladc_demo));
     if (ladc) {
         audio_adc_mic_open(&ladc->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+        extern struct adc_platform_data adc_data;
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+            if ((!adc_data.mic_bias_inside) && (!adc_data.mic_capless)) {
+                JL_ANA->ADA_CON0 |= BIT(5);
+                SFR(JL_ANA->ADA_CON0, 6, 5, 0);
+            }
+        }
         audio_adc_mic_set_sample_rate(&ladc->mic_ch, sr);
         audio_adc_mic_set_gain(&ladc->mic_ch, gain);
         audio_adc_mic_set_buffs(&ladc->mic_ch, ladc->adc_buf, LADC_IRQ_POINTS * 2, LADC_BUF_NUM);
@@ -197,6 +204,9 @@ void audio_linein_open_demo(void)
     ladc_linein_hdl = zalloc(sizeof(struct ladc_linein_demo));
     if (ladc_linein_hdl) {
         audio_adc_linein_open(&ladc_linein_hdl->linein_ch, AUDIO_ADC_LINE0_LR, &adc_hdl);
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+        }
         audio_adc_linein_set_sample_rate(&ladc_linein_hdl->linein_ch, sr);
         audio_adc_linein_set_gain(&ladc_linein_hdl->linein_ch, gain);
         audio_adc_set_buffs(&ladc_linein_hdl->linein_ch, ladc_linein_hdl->adc_buf, LADC_LINEIN_IRQ_POINTS * 2, LADC_LINEIN_BUF_NUM);

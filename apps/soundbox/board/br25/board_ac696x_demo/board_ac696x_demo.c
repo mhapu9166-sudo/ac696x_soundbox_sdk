@@ -964,24 +964,49 @@ extern void dac_sniff_power_off(void);
 void board_set_soft_poweroff(void)
 {
     u32 porta_value = 0xffff;
-    u32 portb_value = 0xfffe;
-
+    u32 portb_value = 0xffff;
+    u32 portc_value = 0xffff;
+    u32 portd_value = 0xffff;
+    u32 spi_get_port(void);
+    u8 port = spi_get_port();
+    extern u8 get_sfc_bit_mode();
+    if(port == 0){
+        portd_value &= ~(BIT(4)|BIT(3)|BIT(0)|BIT(1)|BIT(2));
+        if(get_sfc_bit_mode() == 4){
+            portb_value &= ~(BIT(4));
+            portc_value &= ~(BIT(4));
+        }
+    }else{
+        portc_value &= ~(BIT(1)|BIT(2));
+        portd_value &= ~(BIT(4)|BIT(0)|BIT(1));
+        if(get_sfc_bit_mode() == 4){
+            portc_value &= ~(BIT(3)|BIT(4));
+        }
+    } 
     gpio_write(MIC_HW_IO, 0);
-
     key_wakeup_enable();
     gpio_dir(GPIOA, 0, 16, porta_value, GPIO_OR);
     gpio_set_pu(GPIOA, 0, 16, ~porta_value, GPIO_AND);
     gpio_set_pd(GPIOA, 0, 16, ~porta_value, GPIO_AND);
     gpio_die(GPIOA, 0, 16, ~porta_value, GPIO_AND);
     gpio_dieh(GPIOA, 0, 16, ~porta_value, GPIO_AND);
-
-    //保留长按Reset Pin - PB1
-    gpio_dir(GPIOB, 1, 15, portb_value, GPIO_OR);
-    gpio_set_pu(GPIOB, 1, 15, ~portb_value, GPIO_AND);
-    gpio_set_pd(GPIOB, 1, 15, ~portb_value, GPIO_AND);
-    gpio_die(GPIOB, 1, 15, ~portb_value, GPIO_AND);
-    gpio_dieh(GPIOB, 1, 15, ~portb_value, GPIO_AND);
-
+    //保留长按 Reset Pin - PB1
+    portb_value &= ~BIT(1);
+    gpio_dir(GPIOB, 0, 16, portb_value, GPIO_OR);
+    gpio_set_pu(GPIOB, 0, 16, ~portb_value, GPIO_AND);
+    gpio_set_pd(GPIOB, 0, 16, ~portb_value, GPIO_AND);
+    gpio_die(GPIOB, 0, 16, ~portb_value, GPIO_AND);
+    gpio_dieh(GPIOB, 0, 16, ~portb_value, GPIO_AND);
+    gpio_dir(GPIOC, 0, 16, portc_value, GPIO_OR);
+    gpio_set_pu(GPIOC, 0, 16, ~portc_value, GPIO_AND);
+    gpio_set_pd(GPIOC, 0, 16, ~portc_value, GPIO_AND);
+    gpio_die(GPIOC, 0, 16, ~portc_value, GPIO_AND);
+    gpio_dieh(GPIOC, 0, 16, ~portc_value, GPIO_AND);
+    gpio_dir(GPIOD, 0, 16, portd_value, GPIO_OR);
+    gpio_set_pu(GPIOD, 0, 16, ~portd_value, GPIO_AND);
+    gpio_set_pd(GPIOD, 0, 16, ~portd_value, GPIO_AND);
+    gpio_die(GPIOD, 0, 16, ~portd_value, GPIO_AND);
+    gpio_dieh(GPIOD, 0, 16, ~portd_value, GPIO_AND);
     gpio_set_pull_up(IO_PORT_DP, 0);
     gpio_set_pull_down(IO_PORT_DP, 0);
     gpio_set_direction(IO_PORT_DP, 1);
@@ -1044,7 +1069,7 @@ void board_power_init(void)
 {
     log_info("Power init : %s", __FILE__);
 
-    power_init(&power_param);
+    // power_init(&power_param);
 
     power_set_callback(TCFG_LOWPOWER_LOWPOWER_SEL, sleep_enter_callback, sleep_exit_callback, board_set_soft_poweroff);
 
@@ -1069,10 +1094,60 @@ void board_power_init(void)
         }
 #endif
 }
+static u8 debug_io_dir = 0;
+static u8 debug_io_die = 0;
+static u8 debug_io_dieh = 0;
+static u8 debug_io_pu = 0;
+static u8 debug_io_pd = 0;
+static const u32 gpio_regs[] = {
+	(u32) JL_PORTA,
+	(u32) JL_PORTB,
+	(u32) JL_PORTC,
+	(u32) JL_PORTD,
+};
 
+int debug_io_status_save(u32 gpio)
+{
+	if(gpio > IO_PORT_MAX){
+		return -EINVAL;
+	}
+	struct gpio_reg *g;
+	u32 mask;
+	if(gpio >= IO_MAX_NUM){
+		gpio = gpio - USB_IO_OFFSET - IO_MAX_NUM;
+		debug_io_dir = (JL_USB_IO->CON0 & BIT(gpio + 2));
+		debug_io_pd = (JL_USB_IO->CON0 & BIT(gpio + 4));
+		debug_io_pu = (JL_USB_IO->CON0 & BIT(gpio + 6));
+		debug_io_die = (JL_USB_IO->CON0 & BIT(gpio + 9));
+		debug_io_dieh = (JL_USB_IO->CON0 & BIT(gpio + 13));
+		return 0;
+	}
+	g = (struct gpio_reg *)gpio_regs[gpio / IO_GROUP_NUM]; 
+	if (!g) {
+		return -EINVAL; 
+	}
+	mask = BIT((gpio) % IO_GROUP_NUM);
+	debug_io_dir = (g->dir & mask);
+	debug_io_die = (g->die & mask);
+	debug_io_dieh = (g->dieh & mask);
+	debug_io_pu = (g->pu & mask);
+	debug_io_pd = (g->pd & mask); 
+	return 0;
+}
+void debug_io_status_post(u32 gpio) 
+{
+	gpio_set_direction(gpio, debug_io_dir);
+	gpio_set_die(gpio, debug_io_die); 
+	gpio_set_dieh(gpio, debug_io_dieh); 
+	gpio_set_pull_up(gpio, debug_io_pu);
+	gpio_set_pull_down(gpio, debug_io_pd);
+}
 static void board_power_wakeup_init(void)
 {
+    power_init(&power_param);
+    debug_io_status_save(TCFG_UART0_TX_PORT);
     power_wakeup_init(&wk_param);
+	debug_io_status_post(TCFG_UART0_TX_PORT);
     key_wakeup_disable();
 #if TCFG_POWER_ON_NEED_KEY
     extern u8 power_reset_src;

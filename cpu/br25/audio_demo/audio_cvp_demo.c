@@ -116,6 +116,13 @@ static void mic_open(int sr, u8 gain)
     CVP_LOG("mic_open: %d, %d\n", sr, gain);
     if (cvp_demo) {
         audio_adc_mic_open(&cvp_demo->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+        extern struct adc_platform_data adc_data;
+        if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+            if ((!adc_data.mic_bias_inside) && (!adc_data.mic_capless)) {
+                JL_ANA->ADA_CON0 |= BIT(5);
+                SFR(JL_ANA->ADA_CON0, 6, 5, 0);
+            }
+        }
         audio_adc_mic_set_sample_rate(&cvp_demo->mic_ch, sr);
         audio_adc_mic_set_gain(&cvp_demo->mic_ch, gain);
         audio_adc_mic_set_buffs(&cvp_demo->mic_ch, cvp_demo->mic_buf, MIC_IRQ_POINTS * 2, MIC_BUF_NUM);

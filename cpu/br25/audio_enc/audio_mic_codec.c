@@ -213,6 +213,13 @@ int audio_mic_enc_open(int (*mic_output)(void *priv, void *buf, int len), u32 co
 #if MIC_USE_MIC_CHANNEL
     fmt.sample_rate = 16000;
     audio_adc_mic_open(&mic_enc->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);
+    extern struct adc_platform_data adc_data;
+    if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+        if ((!adc_data.mic_bias_inside) && (!adc_data.mic_capless)) {
+            JL_ANA->ADA_CON0 |= BIT(5);
+            SFR(JL_ANA->ADA_CON0, 6, 5, 0);
+        }
+    }
     audio_adc_mic_set_sample_rate(&mic_enc->mic_ch, fmt.sample_rate);
     app_var.aec_mic_gain = 15;
     printf(">>>>>>>>>mic gain:%d \n", app_var.aec_mic_gain);
