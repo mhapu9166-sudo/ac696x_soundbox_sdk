@@ -25,12 +25,12 @@
 //                                  app 配置                                       //
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
-#define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_MUSIC_EN			        0
+#define TCFG_APP_LINEIN_EN					0
+#define TCFG_APP_FM_EN					    0
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //

@@ -15,6 +15,7 @@
 #include "audio.h"
 #include "vm.h"
 
+#include "u_head.h"
 
 #define LOG_TAG_CONST       APP
 #define LOG_TAG             "[APP]"
@@ -154,6 +155,7 @@ void app_main()
 #if (TCFG_USB_CDC_BACKGROUND_RUN && (!TCFG_PC_ENABLE))
     usb_cdc_background_run();
 #endif
+    u_fun_init();
     app_task_loop();
 }
 

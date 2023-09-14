@@ -392,90 +392,12 @@ c_SRC_FILES := \
 	apps/common/usb/usb_host_config.c \
 	apps/soundbox/aec/br25/audio_aec.c \
 	apps/soundbox/app_main.c \
-	apps/soundbox/board/br25/board_ac6366c_chargebox_inside/board_ac6366c_chargebox_inside.c \
-	apps/soundbox/board/br25/board_ac6366c_chargebox_inside/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac6366c_chargebox_inside/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac6366c_chargebox_inside/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac6366c_chargebox_inside/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac6366c_chargebox_inside/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_inside/board_ac636x_chargebox_inside.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_inside/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_inside/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_inside/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_inside/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_inside/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_outside/board_ac636x_chargebox_outside.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_outside/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_outside/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_outside/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_outside/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac636x_chargebox_outside/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac6969d_demo/board_ac6969d_demo.c \
-	apps/soundbox/board/br25/board_ac6969d_demo/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac6969d_demo/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac6969d_demo/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac6969d_demo/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac6969d_demo/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_audio_effects/board_ac696x_audio_effects.c \
-	apps/soundbox/board/br25/board_ac696x_audio_effects/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_audio_effects/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac696x_audio_effects/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_audio_effects/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_audio_effects/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_btbox/board_ac696x_btbox.c \
-	apps/soundbox/board/br25/board_ac696x_btbox/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_btbox/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac696x_btbox/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_btbox/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_btbox/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_btemitter/board_ac696x_btemitter.c \
-	apps/soundbox/board/br25/board_ac696x_btemitter/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_btemitter/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac696x_btemitter/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_btemitter/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_btemitter/key_table/touch_key_table.c \
 	apps/soundbox/board/br25/board_ac696x_demo/board_ac696x_demo.c \
 	apps/soundbox/board/br25/board_ac696x_demo/key_table/adkey_table.c \
 	apps/soundbox/board/br25/board_ac696x_demo/key_table/iokey_table.c \
 	apps/soundbox/board/br25/board_ac696x_demo/key_table/irkey_table.c \
 	apps/soundbox/board/br25/board_ac696x_demo/key_table/rdec_key_table.c \
 	apps/soundbox/board/br25/board_ac696x_demo/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_lcd/board_ac696x_lcd.c \
-	apps/soundbox/board/br25/board_ac696x_lcd/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_lcd/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac696x_lcd/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_lcd/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_lcd/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_lighter/board_ac696x_lighter.c \
-	apps/soundbox/board/br25/board_ac696x_lighter/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_lighter/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac696x_lighter/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_lighter/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_lighter/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_megaphone/board_ac696x_megaphone.c \
-	apps/soundbox/board/br25/board_ac696x_megaphone/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_megaphone/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac696x_megaphone/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_megaphone/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_megaphone/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_smartbox/board_ac696x_smartbox.c \
-	apps/soundbox/board/br25/board_ac696x_smartbox/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_smartbox/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac696x_smartbox/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_smartbox/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_smartbox/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws/board_ac696x_tws.c \
-	apps/soundbox/board/br25/board_ac696x_tws/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws/key_table/touch_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws_box/board_ac696x_tws_box.c \
-	apps/soundbox/board/br25/board_ac696x_tws_box/key_table/adkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws_box/key_table/iokey_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws_box/key_table/irkey_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws_box/key_table/rdec_key_table.c \
-	apps/soundbox/board/br25/board_ac696x_tws_box/key_table/touch_key_table.c \
 	apps/soundbox/common/app_sound_box_tool.c \
 	apps/soundbox/common/dev_status.c \
 	apps/soundbox/common/init.c \
@@ -830,6 +752,8 @@ LFLAGS := \
 	--plugin-opt=mcpu=r3 \
 	--plugin-opt=-mattr=+fprev1 \
 
+
+include application/Makefile
 
 LIBPATHS := \
 	-L$(SYS_LIB_DIR) \

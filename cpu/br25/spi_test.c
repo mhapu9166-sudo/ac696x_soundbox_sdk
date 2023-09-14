@@ -103,21 +103,21 @@ static void spi2_isr()
 }
 
 #if 1  //仅用于spi demo，正式工程请放到board_xxx.c文件中
-/* const struct spi_platform_data spi0_p_data = { */
+/* struct spi_platform_data spi0_p_data = { */
 /* .port = 'A', */
 /* .mode = SPI_MODE_BIDIR_1BIT, */
 /* .clk = 1000000, */
 /* .role = SPI_ROLE_MASTER, */
 /* }; */
 
-const struct spi_platform_data spi1_p_data = {
+struct spi_platform_data spi1_p_data = {
     .port = 'A',
     .mode = SPI_MODE_BIDIR_1BIT,
     .clk = 1000000,
     .role = SPI_ROLE_MASTER,
 };
 
-const struct spi_platform_data spi2_p_data = {
+struct spi_platform_data spi2_p_data = {
     .port = 'A',
     .mode = SPI_MODE_BIDIR_1BIT,
     .clk = 1000000,
