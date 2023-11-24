@@ -167,7 +167,14 @@ int app_common_key_msg_deal(struct sys_event *event)
     case KEY_IR_NUM_9:
         input_number_deal(key_event - KEY_IR_NUM_0);
         break;
-
+    case KEY_TEST_ENGINE_OPEN:
+        printf("KEY_TEST_ENGINE\n");
+        engine_test_demo_open();
+    break;
+    case KEY_TEST_ENGINE_PP:
+        printf("KEY_TEST_ENGINE_PP\n");
+        engine_test_demo_pp();
+        break;
     case KEY_CHANGE_MODE:
 #if (TCFG_DEC2TWS_ENABLE)
         if (!key->init) {
@@ -193,7 +200,7 @@ int app_common_key_msg_deal(struct sys_event *event)
         if (app_audio_get_volume(APP_AUDIO_CURRENT_STATE) == app_audio_get_max_volume()) {
             if (tone_get_status() == 0) {
 #if TCFG_MAX_VOL_PROMPT
-                tone_play_by_path(tone_table[IDEX_TONE_MAX_VOL], 0);
+                tone_play_by_path(tone_table[IDEX_TONE_BT_DISCONN], 0);
 #endif
             }
         }

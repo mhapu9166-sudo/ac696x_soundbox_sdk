@@ -219,6 +219,7 @@ INCLUDES := \
 	-Iapps/common/third_party_profile/tuya_protocol/port \
 	-Iapps/common/third_party_profile/tuya_protocol/sdk/include \
 	-Iapps/common/third_party_profile/tuya_protocol/sdk/lib \
+	-Icpu/br25/engine_sound \
 	-I$(SYS_INC_DIR) \
 
 
@@ -699,7 +700,8 @@ c_SRC_FILES := \
 	cpu/br25/ui_driver/led7/led7_driver.c \
 	cpu/br25/ui_driver/led7_timer.c \
 	cpu/br25/ui_driver/ui_common.c \
-
+	cpu/br25/engine_sound/engine_sound_effect.c \
+	cpu/br25/engine_sound/engine_sound_stream.c \
 
 # 需要编译的 .S 文件
 S_SRC_FILES := \

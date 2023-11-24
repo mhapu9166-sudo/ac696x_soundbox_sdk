@@ -11,7 +11,7 @@
 #define TCFG_AUDIO_DECODER_OCCUPY_TRACE		1
 
 #if BT_SUPPORT_MUSIC_VOL_SYNC
-#define TCFG_MAX_VOL_PROMPT						 0
+#define TCFG_MAX_VOL_PROMPT						 1
 #else
 #define TCFG_MAX_VOL_PROMPT						 1
 #endif

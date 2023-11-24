@@ -428,7 +428,7 @@ DAC硬件上的连接方式,可选的配置：
 //每个解码通道都开启数字音量管理,音量类型为VOL_TYPE_DIGGROUP时要使能
 #define SYS_DIGVOL_GROUP_EN     DISABLE
 
-#define SYS_VOL_TYPE            VOL_TYPE_ANALOG
+#define SYS_VOL_TYPE            VOL_TYPE_DIGGROUP
 
 #if  (SYS_VOL_TYPE == VOL_TYPE_DIGGROUP)
 #undef SYS_DIGVOL_GROUP_EN
@@ -652,6 +652,10 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_MIC_VOICE_CHANGER_ENABLE         DISABLE  //变声模块使能
 #define TCFG_MIC_AUTOTUNE_ENABLE              DISABLE//电音模块使能
 #define TCFG_MIC_TUNNING_EQ_ENABLE            DISABLE//混响高低音使能
+
+
+#define TCFG_ENGING_SOUND_CONFIG            ENABLE_THIS_MOUDLE//模拟引擎声
+
 /***********************************非用户配置区***********************************/
 #if TCFG_MIC_EFFECT_ENABLE
 #undef EQ_SECTION_MAX

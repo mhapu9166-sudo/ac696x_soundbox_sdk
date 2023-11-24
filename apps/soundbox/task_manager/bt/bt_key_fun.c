@@ -170,7 +170,7 @@ void volume_up(void)
 #endif
         {
 #if TCFG_MAX_VOL_PROMPT
-            tone_play_by_path(tone_table[IDEX_TONE_MAX_VOL], 0);
+            tone_play_by_path(tone_table[IDEX_TONE_BT_DISCONN], 0);
 #endif
         }
 

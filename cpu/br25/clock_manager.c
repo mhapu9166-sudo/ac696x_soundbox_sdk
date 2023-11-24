@@ -40,7 +40,7 @@ void clock_remove_set(u32 type)
 #if (TCFG_MIC_EFFECT_ENABLE)
 #define CLOCK_FIX   192
 #else
-#define CLOCK_FIX   0
+#define CLOCK_FIX   192
 #endif
 #if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_FRONT_LR_REAR_LR) && TCFG_EQ_DIVIDE_ENABLE
 #define  EQ4_CLK  (24)
@@ -170,6 +170,7 @@ const struct clock_type  clock_enum[] = {
 
     {AI_SPEECH_CLK, (120),	"AI_SPEECH_CLK"   },
     {SMARTBOX_ACTION_CLK, (160),	"SMARTBOX_ACTION_CLK"   },
+    {ENGINE_SOUND_CLK, (60),   "ENGINE_SOUND_CLK"   },
 
 #ifdef CONFIG_ADAPTER_ENABLE
     {ADAPTER_PROCESS_CLK, (64),	"ADAPTER_PROCESS_CLK"   },

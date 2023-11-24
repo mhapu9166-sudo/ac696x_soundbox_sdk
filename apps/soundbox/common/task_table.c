@@ -83,6 +83,10 @@ const struct task_info task_info_table[] = {
     {"user_deal",           7,     512,   512   },//定义线程 tuya任务调度
     {"dw_update",           2,     256,   128  },
 #endif
+#if defined(TCFG_ENGING_SOUND_CONFIG) && TCFG_ENGING_SOUND_CONFIG
+    {"eng_s",          3,     512,   128 },
+#endif
+
     {0, 0},
 };
 

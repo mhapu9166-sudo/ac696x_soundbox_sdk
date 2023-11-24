@@ -173,6 +173,8 @@ enum {
     KEY_IR_NUM_9,//中间不允许插入
     //在这里增加元素
     //
+    KEY_TEST_ENGINE_OPEN,
+    KEY_TEST_ENGINE_PP,
     KEY_HID_MODE_SWITCH,
     KEY_HID_TAKE_PICTURE,
     KEY_LINEIN_START,
