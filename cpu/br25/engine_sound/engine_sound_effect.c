@@ -112,7 +112,7 @@ struct carengine *engine_sound_open(void *path)
 
     c_eng->ops->open(c_eng->workbuf, &c_eng->dec_io);
     c_eng->sample_rate = c_eng->ops->get_sr(c_eng->workbuf);
-
+    printf("---------- sample_rate = %d",c_eng->sample_rate);
     c_eng->entry.data_process_len = engine_sound_data_process_len;
 
 
@@ -149,6 +149,9 @@ int engine_sound_run(void *priv)
 void engine_sound_close(struct carengine *c_eng)
 {
     if (c_eng) {
+        if(c_eng->file) {
+            fclose(c_eng->file);
+        }
         if (c_eng->workbuf) {
             free(c_eng->workbuf);
             c_eng->workbuf = NULL;
@@ -357,6 +360,7 @@ void audio_engine_sound_close(struct engine_sound_eff **engine)
         }
 #endif
     struct engine_sound_eff * _engine = *engine;
+        line_inf
         if (_engine->eng_stream) {
             if (_engine->eng_stream->timer) {
                 sys_s_hi_timer_del(_engine->eng_stream->timer);
@@ -365,6 +369,7 @@ void audio_engine_sound_close(struct engine_sound_eff **engine)
             engine_sound_stream_destroy(_engine->eng_stream);
             _engine->eng_stream = NULL;
         }
+        line_inf
         if (_engine->c_eng) {
             engine_sound_close(_engine->c_eng);
             _engine->c_eng = NULL;
@@ -372,17 +377,20 @@ void audio_engine_sound_close(struct engine_sound_eff **engine)
 #if ENGINE_ADD_TO_MIXER
         audio_mixer_ch_close(&_engine->mix_ch);
 #else
-        if (engine->dac) {
-            audio_stream_del_entry(&engine->dac->entry);
-            audio_dac_free_channel(engine->dac);
-            free(engine->dac);
-            engine->dac = NULL;
+line_inf
+        if (_engine->dac) {
+            audio_stream_del_entry(&_engine->dac->entry);
+            audio_dac_free_channel(_engine->dac);
+            free(_engine->dac);
+            _engine->dac = NULL;
         }
 #endif
+line_inf
         if (_engine->stream) {
             audio_stream_close(_engine->stream);
             _engine->stream = NULL;
         }
+        line_inf
         free(_engine);
         clock_remove(ENGINE_SOUND_CLK);
     }
@@ -417,28 +425,34 @@ void engine_test_demo_close()
 void engine_test_demo_pp()
 {
     if(engine) {
-        if(&engine->mix_ch) {
             static bool gEngine_pp_flag = false;
             if(gEngine_onoff_flag) {
                 if(!gEngine_pp_flag) {
                     gEngine_pp_flag = true;
                     #if ENGINE_ADD_TO_MIXER
-                    audio_mixer_ch_pause(&engine->mix_ch,gEngine_pp_flag);
-                    audio_engine_sound_fileon(engine, 0);
+                    if(&engine->mix_ch) {
+                        audio_mixer_ch_pause(&engine->mix_ch,gEngine_pp_flag);
+                        audio_engine_sound_fileon(engine, 0);
+                    }
                     #else
-                    audio_dac_channel_set_pause(engine->dac,gEngine_pp_flag);
+                    if(engine->dac) {
+                        audio_dac_channel_set_pause(engine->dac,gEngine_pp_flag);
+                    }
                     #endif
                 } else {
-                    #if ENGINE_ADD_TO_MIXER
                     gEngine_pp_flag = false;
-                    audio_engine_sound_fileon(engine, 1);
-                    audio_mixer_ch_pause(&engine->mix_ch,gEngine_pp_flag);
+                    #if ENGINE_ADD_TO_MIXER
+                    if(&engine->mix_ch) {
+                        audio_engine_sound_fileon(engine, 1);
+                        audio_mixer_ch_pause(&engine->mix_ch,gEngine_pp_flag);
+                    }
                     #else
-                    audio_dac_channel_set_pause(engine->dac,gEngine_pp_flag);
+                    if(engine->dac) {
+                        audio_dac_channel_set_pause(engine->dac,gEngine_pp_flag);
+                    }
                     #endif
                 }
             }
-        }
     }
 }
 

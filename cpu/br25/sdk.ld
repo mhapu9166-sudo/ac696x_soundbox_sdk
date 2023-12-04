@@ -405,6 +405,23 @@ SECTIONS
   *(.cbuf_code)
   *(.fm_data_code)
   . = ALIGN(4);
+
+
+
+
+
+
+  . = ALIGN(4);
+        *(.gpio_ram)
+  . = ALIGN(4);
+        *(.LED_code)
+
+
+
+
+
+
+
   . = ALIGN(4);
 
         __movable_region_start = .;
@@ -1915,10 +1932,10 @@ SECTIONS
      *(.cbuf_const)
   *(.fm_data_const)
 
-
-
-
-
+  . = ALIGN(4);
+        *(.LED_const)
+  . = ALIGN(4);
+        *(.gpio_const_ram)
 
   . = ALIGN(4);
 
@@ -1946,16 +1963,6 @@ SECTIONS
         *(.chargebox_code)
 
         *(.fat_data_code)
-  . = ALIGN(4);
-        *(.gpio_const_ram)
-  . = ALIGN(4);
-        *(.gpio_ram)
-  . = ALIGN(4);
-        *(.LED_code)
-  . = ALIGN(4);
-        *(.LED_const)
-
-
   . = ALIGN(4);
         *(.movable.stub.1)
         *(.movable.stub.2)

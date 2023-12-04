@@ -169,7 +169,12 @@ int app_common_key_msg_deal(struct sys_event *event)
         break;
     case KEY_TEST_ENGINE_OPEN:
         printf("KEY_TEST_ENGINE\n");
-        engine_test_demo_open();
+        static u8 _temp_flag = 0;
+        if(!_temp_flag) {
+            engine_test_demo_open();
+        } else {
+            engine_test_demo_close();
+        }
     break;
     case KEY_TEST_ENGINE_PP:
         printf("KEY_TEST_ENGINE_PP\n");

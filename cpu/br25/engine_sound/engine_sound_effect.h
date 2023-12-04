@@ -11,7 +11,7 @@
 
 extern struct audio_dac_hdl dac_hdl;
 
-#define ENGINE_ADD_TO_MIXER     1
+#define ENGINE_ADD_TO_MIXER     0
 
 struct engine_sound_eff {
     struct audio_stream *stream;		// 音频流
