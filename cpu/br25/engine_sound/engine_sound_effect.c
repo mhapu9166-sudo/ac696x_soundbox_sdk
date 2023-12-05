@@ -360,7 +360,7 @@ void audio_engine_sound_close(struct engine_sound_eff **engine)
         }
 #endif
     struct engine_sound_eff * _engine = *engine;
-        line_inf
+line_inf
         if (_engine->eng_stream) {
             if (_engine->eng_stream->timer) {
                 sys_s_hi_timer_del(_engine->eng_stream->timer);
@@ -369,10 +369,12 @@ void audio_engine_sound_close(struct engine_sound_eff **engine)
             engine_sound_stream_destroy(_engine->eng_stream);
             _engine->eng_stream = NULL;
         }
-        line_inf
-        if (_engine->c_eng) {
-            engine_sound_close(_engine->c_eng);
-            _engine->c_eng = NULL;
+line_inf
+        if(_engine->c_eng) {
+            if(&_engine->c_eng->entry) {
+                printf("engine->c_eng->entry = %x\n",_engine->c_eng->entry);
+                audio_stream_del_entry(&_engine->c_eng->entry);
+            }
         }
 #if ENGINE_ADD_TO_MIXER
         audio_mixer_ch_close(&_engine->mix_ch);
@@ -386,11 +388,17 @@ line_inf
         }
 #endif
 line_inf
+        if (_engine->c_eng) {
+            engine_sound_close(_engine->c_eng);
+            _engine->c_eng = NULL;
+        }
+
+line_inf
         if (_engine->stream) {
             audio_stream_close(_engine->stream);
             _engine->stream = NULL;
         }
-        line_inf
+line_inf
         free(_engine);
         clock_remove(ENGINE_SOUND_CLK);
     }

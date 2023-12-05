@@ -175,6 +175,7 @@ int app_common_key_msg_deal(struct sys_event *event)
         } else {
             engine_test_demo_close();
         }
+        _temp_flag = !_temp_flag;
     break;
     case KEY_TEST_ENGINE_PP:
         printf("KEY_TEST_ENGINE_PP\n");

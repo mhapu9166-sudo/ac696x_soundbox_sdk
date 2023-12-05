@@ -190,7 +190,6 @@
   _MASK_MEM_BEGIN = ABSOLUTE(0x31b60);
   _MASK_MEM_SIZE = ABSOLUTE(0x318);
 
-
 EXTERN(
 _start
 
@@ -252,7 +251,6 @@ mp3_encoder
 
 adpcm_encoder
 sbc_encoder
-
 );
 
 UPDATA_SIZE = 0x80;
@@ -512,8 +510,7 @@ SECTIONS
 
 
         BTSTACK_CODE_TOTAL_SIZE = btstack_code_end - btstack_code_start;
-
-  . = ALIGN(4);
+ . = ALIGN(4);
 
 
   . = ALIGN(4);
@@ -687,7 +684,6 @@ SECTIONS
 
         system_code_total_size = system_text_end - system_text_start;
 
-
   . = ALIGN(4);
      update_target_begin = .;
      PROVIDE(update_target_begin = .);
@@ -735,8 +731,7 @@ SECTIONS
         battery_notify_begin = .;
         *(.battery_notify)
         battery_notify_end = .;
-
-  . = ALIGN(4);
+ . = ALIGN(4);
 
 
         media_text_start = .;
@@ -1279,8 +1274,7 @@ SECTIONS
         media_text_end = .;
 
         media_code_total_size = media_text_end - media_text_start;
-
-  . = ALIGN(4);
+ . = ALIGN(4);
         *(.wav_dec_sparse_code)
         *(.wav_dec_sparse_const)
         *(.wav_dec_code)
@@ -1397,8 +1391,7 @@ SECTIONS
 
 
         btstack_data_end = .;
-
-        . = ALIGN(4);
+ . = ALIGN(4);
 
 
   . = ALIGN(4);
@@ -1509,8 +1502,7 @@ SECTIONS
          __movable_slot_end = .;
 
         system_data_end = .;
-
-  . = ALIGN(4);
+ . = ALIGN(4);
 
 
 
@@ -1673,7 +1665,6 @@ SECTIONS
         *(.sur_LRDRIFT_cal_data)
         media_data_end = .;
 
-
         . = ALIGN(4);
   EQ_COEFF_BASE = . ;
   . = EQ_COEFF_BASE + 4 * EQ_SECTION_NUM * 14;
@@ -1708,8 +1699,7 @@ SECTIONS
         BTSTACK_LE_HOST_MESH_BSS_SIZE = ABSOLUTE(. - BTSTACK_LE_HOST_MESH_BSS_START);
 
         btstack_bss_end = .;
-
-        . = ALIGN(4);
+ . = ALIGN(4);
 
 
         system_bss_start = .;
@@ -1724,8 +1714,7 @@ SECTIONS
         *(.ECDH_sample_bss)
 
         system_bss_end = .;
-
-        . = ALIGN(4);
+ . = ALIGN(4);
 
 
         media_bss_start = .;
@@ -1865,8 +1854,7 @@ SECTIONS
 
 
         media_bss_end = .;
-
-        . = ALIGN(4);
+ . = ALIGN(4);
 
 
       *(.wav_bss)
@@ -1924,7 +1912,6 @@ SECTIONS
         AudioEffects_data_code_end = .;
         AudioEffects_data_code_size = AudioEffects_data_code_end - AudioEffects_data_code_begin;
         media_data_code_end = .;
-
 
 
       *(.usr_timer_const)
@@ -2221,7 +2208,6 @@ SECTIONS
 
     UPDATE_CODE_TOTAL_SIZE = update_code_end - update_code_start;
 }
-
 SECTIONS
 {
     .data : ALIGN(4)
@@ -2285,7 +2271,6 @@ SECTIONS
     DRIVER_RAM_TOTAL = (driver_data_end - driver_data_start) + (driver_bss_end - driver_bss_start);
     DRIVER_CODE_TOTAL = (driver_code_end - driver_code_start);
 }
-
 SECTIONS
 {
     .data : ALIGN(4)
@@ -2491,7 +2476,6 @@ SECTIONS
     BTCTLER_RAM_TOTAL = (btctler_data_end - btctler_data_start) + (btctler_bss_end - btctler_bss_start);
     BTCTLER_CODE_TOTAL = (btctler_code_end - btctler_code_start);
 }
-
 
 ASSERT(__movable_region1_size <= (0x3330 + 0x100), "__movable_region1_size > CONFIG_FM_MOVABLE_CODE_SIZE, Please modify CONFIG_FM_MOVABLE_CODE_SIZE");
 

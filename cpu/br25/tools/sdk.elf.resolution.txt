@@ -3557,6 +3557,7 @@ objs/apps/soundbox/task_manager/app_common.c.o
 -r=objs/apps/soundbox/task_manager/app_common.c.o,power_off_deal,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,printf,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,engine_test_demo_open,l
+-r=objs/apps/soundbox/task_manager/app_common.c.o,engine_test_demo_close,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,engine_test_demo_pp,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,timer_get_ms,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,app_task_switch_next,l
@@ -4789,7 +4790,6 @@ objs/cpu/br25/audio_dec/audio_dec.c.o
 -r=objs/cpu/br25/audio_dec/audio_dec.c.o,get_t_fixed_dac_output_rate16k,pl
 -r=objs/cpu/br25/audio_dec/audio_dec.c.o,audio_output_nor_rate,pl
 -r=objs/cpu/br25/audio_dec/audio_dec.c.o,audio_output_rate,pl
--r=objs/cpu/br25/audio_dec/audio_dec.c.o,app_audio_output_samplerate_select,l
 -r=objs/cpu/br25/audio_dec/audio_dec.c.o,audio_output_channel_num,pl
 -r=objs/cpu/br25/audio_dec/audio_dec.c.o,app_audio_output_mode_get,l
 -r=objs/cpu/br25/audio_dec/audio_dec.c.o,audio_output_channel_type,pl
