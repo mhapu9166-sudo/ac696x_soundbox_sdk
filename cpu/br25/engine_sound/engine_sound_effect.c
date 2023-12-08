@@ -5,7 +5,7 @@
 /*
  *注册adc 采样值，驱动引擎声,默认使用pa10，注意与adkey 按键冲突
  * */
-#define ADC_ENGINE_TEST_EN    0
+#define ADC_ENGINE_TEST_EN    1
 #define ENGINE_DRIVER_IO     IO_PORTA_04
 #define ENGINE_DRIVER_IO_CH  AD_CH_PA4
 
@@ -181,33 +181,33 @@ u16 timer_tt = 0;
 void *audio_engine_sound_open(u8 *path)
 {
 
-#if ADC_ENGINE_TEST_EN
-    if (engine_test) {
-        audio_engine_sound_close(engine_test);
-        engine_test = NULL;
-    }
-#endif
+// #if ADC_ENGINE_TEST_EN
+//     if (engine_test) {
+//         audio_engine_sound_close(engine_test);
+//         engine_test = NULL;
+//     }
+// #endif
     struct engine_sound_eff *engine = zalloc(sizeof(struct engine_sound_eff));
     if (!engine) {
         return NULL;
     }
-#if ADC_ENGINE_TEST_EN
+// #if ADC_ENGINE_TEST_EN
 
-    static u8 tar = 0;
-    u8 *patht = SDFILE_RES_ROOT_PATH"carEgine.Sound";
-    if (tar == 1) {
-        patht = SDFILE_RES_ROOT_PATH"ET.Sound";
-    } else if (tar == 2) {
-        patht = SDFILE_RES_ROOT_PATH"Char.Sound";
-    } else if (tar == 3) {
-        patht = SDFILE_RES_ROOT_PATH"P4S3.Sound";
-    }
-    tar++;
-    if (tar > 3) {
-        tar = 0;
-    }
-	path =patht;
-	#endif
+//     static u8 tar = 0;
+//     u8 *patht = SDFILE_RES_ROOT_PATH"carEgine.Sound";
+//     if (tar == 1) {
+//         patht = SDFILE_RES_ROOT_PATH"ET.Sound";
+//     } else if (tar == 2) {
+//         patht = SDFILE_RES_ROOT_PATH"Char.Sound";
+//     } else if (tar == 3) {
+//         patht = SDFILE_RES_ROOT_PATH"P4S3.Sound";
+//     }
+//     tar++;
+//     if (tar > 3) {
+//         tar = 0;
+//     }
+// 	path =patht;
+// 	#endif
 
     log_d("=====path %s\n", path);
     engine->c_eng = engine_sound_open(path);
@@ -284,10 +284,10 @@ void *audio_engine_sound_open(u8 *path)
     adc_add_sample_ch(ENGINE_DRIVER_IO_CH);
     adc_set_sample_freq(AD_CH_LDOREF, 2);
 
-    audio_engine_sound_fileon(engine, 1);//点火
+    // audio_engine_sound_fileon(engine, 1);//点火
     timer_tt = sys_timer_add(engine, test_adc_engine, 10);//加减油门检测
 
-    engine_test = engine;
+    // engine_test = engine;
 #endif
     log_d("engine open succ\n");
     clock_add_set(ENGINE_SOUND_CLK);
