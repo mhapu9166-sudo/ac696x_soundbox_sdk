@@ -134,6 +134,17 @@ void bt_var_init()
     memset((u8 *)&bt_user_priv_var, 0, sizeof(BT_USER_PRIV_VAR));
 }
 
+u8 *bt_get_sdk_ver_info(u8 *len)
+{
+    y_printf("获取版本号\n");
+    const char *p = sdk_version_info_get();
+    if (len) {
+        *len = strlen(p);
+    }
+
+    log_info("sdk_ver:%s %x\n", p, *len);
+    return (u8 *)p;
+}
 
 /*----------------------------------------------------------------------------*/
 /**@brief    蓝牙模式协议栈回调函数
@@ -176,6 +187,7 @@ void bredr_handle_register()
     ////获取歌曲信息回调
     /* bt_music_info_handle_register(user_get_bt_music_info); */
 
+    bt_testbox_ex_info_get_handle_register(TESTBOX_INFO_SDK_VERSION,user_bt_get_sdk_ver_info);
     BT_BREDR_HANDLE_REG();
 }
 
