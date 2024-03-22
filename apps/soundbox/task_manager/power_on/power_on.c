@@ -137,6 +137,7 @@ void app_poweron_task()
     /* power_on_init(); */
     /* } */
 
+    uart_set_lrc("  开机  ");
 
     while (1) {
         app_task_get_msg(msg, ARRAY_SIZE(msg), 1);

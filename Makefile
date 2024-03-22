@@ -857,6 +857,13 @@ DEP_FILES := $(OBJS:%.o=%.d)
 OBJS      := $(addprefix $(BUILD_DIR)/, $(OBJS))
 DEP_FILES := $(addprefix $(BUILD_DIR)/, $(DEP_FILES))
 
+#如果是上位机请定义 UPPER_COMPUTER
+DEFINES += -DUPPER_COMPUTER
+#源文件目录
+LED_PATH_NAME :=led_drive
+LED_DRIVE	:= ../$(LED_PATH_NAME)
+#加载Makefile
+include $(LED_DRIVE)/Makefile
 
 VERBOSE ?= 0
 ifeq ($(VERBOSE), 1)

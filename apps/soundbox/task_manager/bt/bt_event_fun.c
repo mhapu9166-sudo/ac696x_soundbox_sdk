@@ -534,6 +534,12 @@ void user_get_bt_music_info(u8 type, u32 time, u8 *info, u16 len)
     if ((info != NULL) && (len != 0)) {
         log_debug(" %s \n", info);
     }
+    if (type == 1)
+    {
+        printf("buf_len:%d  len:%d   %d",strlen(info),len,(u8)len);
+        extern void uart_send_lrc_info(u8 *lrc,u8 lrc_len);
+        uart_send_lrc_info(info,(u8)len);
+    }
     if (time != 0) {
         min = time / 1000 / 60;
         sec = time / 1000 - (min * 60);

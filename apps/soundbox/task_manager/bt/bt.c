@@ -174,7 +174,7 @@ void bredr_handle_register()
     read_remote_name_handle_register(bt_read_remote_name);
 
     ////获取歌曲信息回调
-    /* bt_music_info_handle_register(user_get_bt_music_info); */
+    bt_music_info_handle_register(user_get_bt_music_info);
 
     BT_BREDR_HANDLE_REG();
 }
@@ -1171,7 +1171,7 @@ void app_bt_task()
         }
     }
 #endif
-
+    uart_set_lrc("蓝牙模式");
     while (1) {
         app_task_get_msg(msg, ARRAY_SIZE(msg), 1);
 

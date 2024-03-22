@@ -566,6 +566,7 @@ void music_player_err_deal(int err)
    @note
 */
 /*----------------------------------------------------------------------------*/
+u16 user_lyrics_timer_id=0;
 static int music_key_event_opr(struct sys_event *event)
 {
     int ret = true;
@@ -624,6 +625,11 @@ static int music_key_event_opr(struct sys_event *event)
     case KEY_MUSIC_PLAYER_QUIT:
         log_i("KEY_MUSIC_PLAYER_QUIT !!\n");
         app_task_switch_next();
+        if (user_lyrics_timer_id)
+        {
+            sys_timer_del(user_lyrics_timer_id);
+            user_lyrics_timer_id = 0;
+        }
         break;
     ///结束消息处理
     case KEY_MUSIC_PLAYER_END:
@@ -944,6 +950,12 @@ static void music_task_start()
     __this->file_play_direct = 0;
     __this->scandisk_break = 0;
     memset(__this->device_tone_dev, 0, sizeof(__this->device_tone_dev));
+
+    if (user_lyrics_timer_id == 0)
+    {
+        extern void user_music_lyrics_get_timer();
+        user_lyrics_timer_id = sys_timer_add(NULL,user_music_lyrics_get_timer,500);
+    }
 }
 //*----------------------------------------------------------------------------*/
 /**@brief    music 模式退出处理

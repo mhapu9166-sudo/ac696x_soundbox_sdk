@@ -154,6 +154,8 @@ void app_main()
 #if (TCFG_USB_CDC_BACKGROUND_RUN && (!TCFG_PC_ENABLE))
     usb_cdc_background_run();
 #endif
+    extern u8 uart_dev_test_main();
+    uart_dev_test_main();
     app_task_loop();
 }
 
