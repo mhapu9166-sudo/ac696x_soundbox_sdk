@@ -15,6 +15,7 @@
 #endif
 #endif
 
+#define ENGINE_MAX_LEVEL    255
 
 struct carengine {
     carEngine_synframe_context *ops;//44.1k采样率时，约56~60M mips消耗
@@ -79,6 +80,7 @@ static int c_engine_output(void *priv, void *data, int len)
  * */
 struct carengine *engine_sound_open(void *path)
 {
+    int ret = 0;
     struct carengine *c_eng = zalloc(sizeof(struct carengine));
     if (!c_eng) {
         return NULL;
@@ -109,8 +111,8 @@ struct carengine *engine_sound_open(void *path)
     c_eng->dec_io.priv = c_eng;
     c_eng->dec_io.input = c_engine_input;
     c_eng->dec_io.output = c_engine_output;
-
     c_eng->ops->open(c_eng->workbuf, &c_eng->dec_io);
+    c_eng->ops->set_maxlevel(c_eng->workbuf, ENGINE_MAX_LEVEL);//open 之前设置最大的等级
     c_eng->sample_rate = c_eng->ops->get_sr(c_eng->workbuf);
     printf("---------- sample_rate = %d",c_eng->sample_rate);
     c_eng->entry.data_process_len = engine_sound_data_process_len;
@@ -129,7 +131,7 @@ int engine_sound_run(void *priv)
     if (!c_eng || !c_eng->workbuf) {
         return -1;
     }
-    putchar('w');
+    // putchar('w');
     c_eng->ops->run(c_eng->workbuf);
 
     if (c_eng->update & ENGINE_SOUND_FILEON) {
@@ -192,7 +194,6 @@ void *audio_engine_sound_open(u8 *path)
         return NULL;
     }
 // #if ADC_ENGINE_TEST_EN
-
 //     static u8 tar = 0;
 //     u8 *patht = SDFILE_RES_ROOT_PATH"carEgine.Sound";
 //     if (tar == 1) {
@@ -310,7 +311,7 @@ void test_adc_engine(void *p)
         level = 0;
     }
 #else
-    level = adc_get_value(ENGINE_DRIVER_IO_CH) / 25; //分40级
+    level = adc_get_value(ENGINE_DRIVER_IO_CH) / ENGINE_MAX_LEVEL; //等级由ENGINE_MAX_LEVEL决定
     /* printf("level %d\n", level); */
     if (level != pre_level) {
         audio_engine_sound_setlevel(engine, level);
@@ -464,11 +465,16 @@ void engine_test_demo_pp()
     }
 }
 
-void user_set_engine_test(int level)
+void user_set_engine_test(void)
 {
     if (engine){
-        printf("user_set_engine_test\n");
-        audio_engine_sound_setlevel(engine, level);
+        static int Engine_level = 0;
+        audio_engine_sound_setlevel(engine, Engine_level);
+        Engine_level++;
+        if(Engine_level > ENGINE_MAX_LEVEL) {
+            Engine_level = 0;
+        }
+        printf("Engine_level = %d\n",Engine_level);
     }
 }
 

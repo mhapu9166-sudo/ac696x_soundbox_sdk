@@ -42,7 +42,7 @@ void audio_engine_sound_close(struct engine_sound_eff **engine);
 
 void engine_test_demo_open();
 void engine_test_demo_close();
-void user_set_engine_test(int level);
+void user_set_engine_test();
 void engine_test_demo_pp();
 
 #define ENGINE_SOUND_FILEON    BIT(0)
