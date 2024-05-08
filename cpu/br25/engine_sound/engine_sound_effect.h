@@ -44,6 +44,7 @@ void engine_test_demo_open();
 void engine_test_demo_close();
 void user_set_engine_test();
 void engine_test_demo_pp();
+void engine_test_demo_speed(void);
 
 #define ENGINE_SOUND_FILEON    BIT(0)
 #define ENGINE_SOUND_SET_LEVEL BIT(1)

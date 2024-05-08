@@ -112,7 +112,7 @@ struct carengine *engine_sound_open(void *path)
     c_eng->dec_io.input = c_engine_input;
     c_eng->dec_io.output = c_engine_output;
     c_eng->ops->open(c_eng->workbuf, &c_eng->dec_io);
-    c_eng->ops->set_maxlevel(c_eng->workbuf, ENGINE_MAX_LEVEL);//open 之前设置最大的等级
+    c_eng->ops->set_maxlevel(c_eng->workbuf, ENGINE_MAX_LEVEL);//open 后设置最大的等级
     c_eng->sample_rate = c_eng->ops->get_sr(c_eng->workbuf);
     printf("---------- sample_rate = %d",c_eng->sample_rate);
     c_eng->entry.data_process_len = engine_sound_data_process_len;
@@ -349,6 +349,23 @@ void audio_engine_sound_setlevel(struct engine_sound_eff *engine, int levelval)
 
 
 /*
+ *油门level更新过度速度调整
+ * */
+static void audio_engine_sound_setlevel_speed(struct engine_sound_eff *engine, int speed)
+{
+    //0是最慢，最快的话，有效范围是0到(maxlevel+3),超过最大值效果就等于最大值
+    if(!engine) {
+        return ;
+    }
+    struct carengine *c_eng = engine->c_eng;
+    if (c_eng) {
+        printf("set speed = %d",speed);
+        c_eng->ops->set_level_speedup(c_eng->workbuf,speed);
+    }
+}
+
+
+/*
  *引擎关闭
  * */
 void audio_engine_sound_close(struct engine_sound_eff **engine)
@@ -361,7 +378,6 @@ void audio_engine_sound_close(struct engine_sound_eff **engine)
         }
 #endif
     struct engine_sound_eff * _engine = *engine;
-line_inf
         if (_engine->eng_stream) {
             if (_engine->eng_stream->timer) {
                 sys_s_hi_timer_del(_engine->eng_stream->timer);
@@ -370,7 +386,7 @@ line_inf
             engine_sound_stream_destroy(_engine->eng_stream);
             _engine->eng_stream = NULL;
         }
-line_inf
+
         if(_engine->c_eng) {
             if(&_engine->c_eng->entry) {
                 printf("engine->c_eng->entry = %x\n",_engine->c_eng->entry);
@@ -380,7 +396,7 @@ line_inf
 #if ENGINE_ADD_TO_MIXER
         audio_mixer_ch_close(&_engine->mix_ch);
 #else
-line_inf
+
         if (_engine->dac) {
             audio_stream_del_entry(&_engine->dac->entry);
             audio_dac_free_channel(_engine->dac);
@@ -388,18 +404,18 @@ line_inf
             _engine->dac = NULL;
         }
 #endif
-line_inf
+
         if (_engine->c_eng) {
             engine_sound_close(_engine->c_eng);
             _engine->c_eng = NULL;
         }
 
-line_inf
+
         if (_engine->stream) {
             audio_stream_close(_engine->stream);
             _engine->stream = NULL;
         }
-line_inf
+
         free(_engine);
         clock_remove(ENGINE_SOUND_CLK);
     }
@@ -467,6 +483,7 @@ void engine_test_demo_pp()
 
 void user_set_engine_test(void)
 {
+    #if 0
     if (engine){
         static int Engine_level = 0;
         audio_engine_sound_setlevel(engine, Engine_level);
@@ -475,6 +492,36 @@ void user_set_engine_test(void)
             Engine_level = 0;
         }
         printf("Engine_level = %d\n",Engine_level);
+    }
+    #else
+    if (engine) {
+        static bool flag = false;
+        if(!flag) {
+            audio_engine_sound_setlevel(engine, 0);
+            printf("Engine_level = 0\n");
+        } else {
+            audio_engine_sound_setlevel(engine, ENGINE_MAX_LEVEL);
+            printf("Engine_level = ENGINE_MAX_LEVEL\n");
+        }
+        flag = !flag;
+    }
+    #endif
+}
+
+
+void engine_test_demo_speed(void)
+{
+    if (engine) {
+        //ENGINE_MAX_LEVEL
+        static bool flag = false;
+        if(!flag) {
+            audio_engine_sound_setlevel_speed(engine,0);
+            printf("Engine_speed = 0\n");
+        } else {
+            audio_engine_sound_setlevel_speed(engine,ENGINE_MAX_LEVEL+3);
+            printf("Engine_speed = max\n");
+        }
+        flag = !flag;
     }
 }
 

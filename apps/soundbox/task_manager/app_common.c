@@ -185,6 +185,10 @@ int app_common_key_msg_deal(struct sys_event *event)
         printf("KEY_TEST_ENGINE_LEVEL\n");
         user_set_engine_test();
         break;
+    case KEY_TEST_ENGINE_SPEED:
+        printf("KEY_TEST_ENGINE_SPEED\n");
+        engine_test_demo_speed();
+        break;
     case KEY_CHANGE_MODE:
 #if (TCFG_DEC2TWS_ENABLE)
         if (!key->init) {
