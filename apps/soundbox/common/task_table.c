@@ -84,7 +84,7 @@ const struct task_info task_info_table[] = {
     {"dw_update",           2,     256,   128  },
 #endif
 #if defined(TCFG_ENGING_SOUND_CONFIG) && TCFG_ENGING_SOUND_CONFIG
-    {"eng_s",          3,     512,   128 },
+    {"eng_s",          5,     512,   128 },
 #endif
 
     {0, 0},

@@ -5,7 +5,7 @@
 /*
  *注册adc 采样值，驱动引擎声,默认使用pa10，注意与adkey 按键冲突
  * */
-#define ADC_ENGINE_TEST_EN    1
+#define ADC_ENGINE_TEST_EN    0
 #define ENGINE_DRIVER_IO     IO_PORTA_04
 #define ENGINE_DRIVER_IO_CH  AD_CH_PA4
 
@@ -131,7 +131,7 @@ int engine_sound_run(void *priv)
     if (!c_eng || !c_eng->workbuf) {
         return -1;
     }
-    // putchar('w');
+    // putchar('1');
     c_eng->ops->run(c_eng->workbuf);
 
     if (c_eng->update & ENGINE_SOUND_FILEON) {
@@ -273,7 +273,7 @@ void *audio_engine_sound_open(u8 *path)
     }
     u8 active_step_ms = (320 * 1000 / engine->c_eng->sample_rate) - 1; //解码每次输出320对点
     log_d("active_step_ms %d\n", active_step_ms);
-
+    active_step_ms = 1;//引擎解码的激活时间加快，避免出现卡顿问题
     engine->eng_stream->timer = sys_s_hi_timer_add(engine->eng_stream, engine_sound_stream_driver, active_step_ms);
 
 #if ADC_ENGINE_TEST_EN
