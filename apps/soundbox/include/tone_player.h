@@ -16,7 +16,7 @@
 #include "audio_config.h"
 #include "sine_make.h"
 
-#if TCFG_NOR_FS && (TCFG_VIRFAT_FLASH_ENABLE == 0)
+#if 0//TCFG_NOR_FS && (TCFG_VIRFAT_FLASH_ENABLE == 0)
 #define NOR_FLASH_RES_ROOT_PATH	 "storage/res_nor/C/"
 #define TONE_RES_ROOT_PATH		 NOR_FLASH_RES_ROOT_PATH    //内置flash提示音根路径
 #else

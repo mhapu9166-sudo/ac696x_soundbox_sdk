@@ -199,6 +199,19 @@ fat_sdfile_fat_ops
 
 
 sdfile_vfs_ops
+
+
+
+nor_fs_vfs_ops
+nor_sdfile_vfs_ops
+nor_rec_fs_vfs_ops
+
+
+
+
+
+
+
 sbc_decoder
 
 

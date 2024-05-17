@@ -72,8 +72,8 @@
 #define	TCFG_HW_SPI1_ENABLE		ENABLE_THIS_MOUDLE
 //A组IO:    DI: PB2     DO: PB1     CLK: PB0
 //B组IO:    DI: PC3     DO: PC5     CLK: PC4
-#define TCFG_HW_SPI1_PORT		'A'
-#define TCFG_HW_SPI1_BAUD		4000000L
+#define TCFG_HW_SPI1_PORT		'B'
+#define TCFG_HW_SPI1_BAUD		24000000L
 #define TCFG_HW_SPI1_MODE		SPI_MODE_BIDIR_1BIT
 #define TCFG_HW_SPI1_ROLE		SPI_ROLE_MASTER
 
@@ -88,10 +88,15 @@
 //*********************************************************************************//
 //                                 FLASH 配置                                      //
 //*********************************************************************************//
-#define TCFG_NORFLASH_DEV_ENABLE		    DISABLE_THIS_MOUDLE //需要关闭SD0
+#define TCFG_NORFLASH_DEV_ENABLE		    ENABLE_THIS_MOUDLE //需要关闭SD0
 #define TCFG_FLASH_DEV_SPI_HW_NUM			1// 1: SPI1    2: SPI2
-#define TCFG_FLASH_DEV_SPI_CS_PORT	    	IO_PORTA_03
+#define TCFG_FLASH_DEV_SPI_CS_PORT	    	IO_PORTC_02
 
+#define TCFG_EX_FLASH_EN                    ENABLE_THIS_MOUDLE
+// #define TCFG_EX_FLASH_POWER_IO           IO_PORTC_08 // 外置flash电源脚
+// #define CONFIG_EX_FLASH_POWER_IO			PC08 // NULL // 外置flash电源脚。不接IO时填NULL或者屏蔽掉该宏定义
+#define TCFG_EX_FLASH_POWER_IO				NO_CONFIG_PORT//IO_PORTC_08 // 外置flash电源脚
+#define CONFIG_EX_FLASH_POWER_IO		    NULL//	PC08 // NULL // 外置flash电源脚。不接IO时填NULL或者屏蔽掉该宏定义
 
 //*********************************************************************************//
 //                                  充电参数配置                                   //
@@ -121,7 +126,7 @@
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						DISABLE_THIS_MOUDLE
 #define TCFG_SD0_PORTS						'D'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
@@ -199,8 +204,8 @@
 #define FLASH_INSIDE_REC_ENABLE             0
 
 #if  TCFG_NORFLASH_DEV_ENABLE
-#define TCFG_NOR_FAT                    0//ENABLE
-#define TCFG_NOR_FS                     1//ENABLE
+#define TCFG_NOR_FAT                    1//ENABLE
+#define TCFG_NOR_FS                     0//ENABLE
 #define TCFG_NOR_REC                    0//ENABLE
 #else
 #define TCFG_NOR_FAT                    0//ENABLE
@@ -256,7 +261,7 @@
 #define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY 和 LED SPI IO复用
 #define TCFG_ADKEY_PORT                     IO_PORTA_06         //AD按键端口(需要注意选择的IO口是否支持AD功能)
 #define TCFG_ADKEY_AD_CHANNEL               AD_CH_PA6
-#define TCFG_ADKEY_EXTERN_UP_ENABLE         ENABLE_THIS_MOUDLE //是否使用外部上拉
+#define TCFG_ADKEY_EXTERN_UP_ENABLE         0//ENABLE_THIS_MOUDLE //是否使用外部上拉
 
 #if TCFG_ADKEY_EXTERN_UP_ENABLE
 #define R_UP    220                 //22K，外部上拉阻值在此自行设置
@@ -730,7 +735,7 @@ DAC硬件上的连接方式,可选的配置：
 //                                  系统配置                                         //
 //*********************************************************************************//
 #define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
-#define TCFG_SYS_LVD_EN						1   //电量检测使能
+#define TCFG_SYS_LVD_EN						0   //电量检测使能
 #define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
 #define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 

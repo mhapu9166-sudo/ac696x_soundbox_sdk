@@ -6,8 +6,19 @@ copy ..\..\script.ver .
 copy ..\..\uboot.boot .
 copy ..\..\ota.bin .
 copy ..\..\eq_cfg_hw.bin .
+@REM 加入的资源文件名字不能超过11个字节长
+@REM ..\..\packres.exe -n res -o res.bin 1.Sound 0 -normal
+..\..\packres.exe -n res -o res.bin fat.img 0 -normal
 
-..\..\isd_download.exe -tonorflash -dev br25 -boot 0x12000 -div8 -wait 300 -uboot uboot.boot -app app.bin -res tone.cfg carEgine.Sound cfg_tool.bin eq_cfg_hw.bin -uboot_compress
+@REM ..\..\fat_comm.exe -pad-backup2 -force-align-fat -out new_res.bin -image-size 16 -filelist aaa -remove-empty -address 0
+
+::-remove-bpb
+::ET.sound Char.sound P4S3.sound
+@REM 3.Sound 4.Sound
+
+@REM ..\..\packres.exe -n res -o res.bin new_res.bin 0 -normal
+
+..\..\isd_download.exe -tonorflash -dev br25 -boot 0x12000 -div8 -wait 300 -uboot uboot.boot -app app.bin -res tone.cfg cfg_tool.bin eq_cfg_hw.bin -uboot_compress -ex_flash res.bin
 :: -format all
 ::-reboot 2500
 

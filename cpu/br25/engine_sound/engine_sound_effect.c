@@ -99,6 +99,7 @@ struct carengine *engine_sound_open(void *path)
     if (!c_eng->file) {
         free(c_eng->workbuf);
         free(c_eng);
+        r_f_printf("--------------------open error");
         return NULL;
     }
 
@@ -193,23 +194,6 @@ void *audio_engine_sound_open(u8 *path)
     if (!engine) {
         return NULL;
     }
-// #if ADC_ENGINE_TEST_EN
-//     static u8 tar = 0;
-//     u8 *patht = SDFILE_RES_ROOT_PATH"carEgine.Sound";
-//     if (tar == 1) {
-//         patht = SDFILE_RES_ROOT_PATH"ET.Sound";
-//     } else if (tar == 2) {
-//         patht = SDFILE_RES_ROOT_PATH"Char.Sound";
-//     } else if (tar == 3) {
-//         patht = SDFILE_RES_ROOT_PATH"P4S3.Sound";
-//     }
-//     tar++;
-//     if (tar > 3) {
-//         tar = 0;
-//     }
-// 	path =patht;
-// 	#endif
-
     log_d("=====path %s\n", path);
     engine->c_eng = engine_sound_open(path);
     if (!engine->c_eng) {
@@ -429,7 +413,46 @@ bool gEngine_onoff_flag = false;
 void engine_test_demo_open()
 {
     if(!gEngine_onoff_flag) {
-        engine = audio_engine_sound_open(SDFILE_RES_ROOT_PATH"carEgine.Sound");
+        u8 *file_path = NULL;
+        #if TCFG_NORFLASH_DEV_ENABLE
+            // file_path =  "storage/res_nor/C/carEgine.Sound";
+            file_path =  "storage/fat_nor/C/1.so";
+        #else
+            file_path =  SDFILE_RES_ROOT_PATH"carEgine.Sound";
+        #endif
+
+#if 0//for test
+    static u8 tar = 0;
+    file_path = "storage/res_nor/C/carEgine.Sound";//无法打开长名
+    if (tar == 1) {
+        file_path = "storage/res_nor/C/ET.Sound";
+    } else if (tar == 2) {
+        file_path = "storage/res_nor/C/Char.Sound";
+    } else if (tar == 3) {
+        file_path = "storage/res_nor/C/P4S3.Sound";
+    }
+    tar++;
+    if (tar > 3) {
+        tar = 0;
+    }
+#endif
+
+#if 1//for test
+    static u8 tar = 0;
+    file_path = "storage/fat_nor/C/1.so";//无法打开长名
+    if (tar == 1) {
+        file_path = "storage/fat_nor/C/2.so";
+    } else if (tar == 2) {
+        file_path = "storage/fat_nor/C/3.so";
+    } else if (tar == 3) {
+        file_path = "storage/fat_nor/C/4.so";
+    }
+    tar++;
+    if (tar > 3) {
+        tar = 0;
+    }
+#endif
+        engine = audio_engine_sound_open(file_path);
         //点火
         if (engine){
             audio_engine_sound_fileon(engine, 1);
