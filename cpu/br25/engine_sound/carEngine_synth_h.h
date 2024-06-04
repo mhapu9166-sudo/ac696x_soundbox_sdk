@@ -31,7 +31,8 @@ typedef struct _carEngine_synframe_context {
     u32(*FireON)(void *work_buf);
     u32 (*set_maxlevel)(void* work_buf, int maxlevel);
 	void (*set_level_speedup)(void* work_buf, int levelspeedup);
-} carEngine_synframe_context;
+	u32(*FireOff)(void* work_buf);
+}carEngine_synframe_context;
 
 
 extern carEngine_synframe_context *get_carE_obj();

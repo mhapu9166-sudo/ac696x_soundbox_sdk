@@ -88,7 +88,7 @@
 //*********************************************************************************//
 //                                 FLASH 配置                                      //
 //*********************************************************************************//
-#define TCFG_NORFLASH_DEV_ENABLE		    ENABLE_THIS_MOUDLE //需要关闭SD0
+#define TCFG_NORFLASH_DEV_ENABLE		    0//ENABLE_THIS_MOUDLE //需要关闭SD0
 #define TCFG_FLASH_DEV_SPI_HW_NUM			1// 1: SPI1    2: SPI2
 #define TCFG_FLASH_DEV_SPI_CS_PORT	    	IO_PORTC_02
 

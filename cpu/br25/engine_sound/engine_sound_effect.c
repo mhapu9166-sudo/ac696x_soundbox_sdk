@@ -135,14 +135,22 @@ int engine_sound_run(void *priv)
     // putchar('1');
     c_eng->ops->run(c_eng->workbuf);
 
-    if (c_eng->update & ENGINE_SOUND_FILEON) {
-        c_eng->update &= ~ENGINE_SOUND_FILEON;
-        c_eng->ops->FireON(c_eng->workbuf);
-    }
     if (c_eng->update & ENGINE_SOUND_SET_LEVEL) {
         c_eng->update &= ~ENGINE_SOUND_SET_LEVEL;
         c_eng->ops->setLevel(c_eng->workbuf, c_eng->levelval);
     }
+
+    if (c_eng->update & ENGINE_SOUND_FILEON) {
+        c_eng->update &= ~ENGINE_SOUND_FILEON;
+        c_eng->ops->FireON(c_eng->workbuf);
+    }
+    
+    if (c_eng->update & ENGINE_SOUND_FILEOFF) {
+        c_eng->update &= ~ENGINE_SOUND_FILEOFF;
+        c_eng->ops->FireOff(c_eng->workbuf);
+    }
+
+
 
     return 0;
 }
@@ -317,7 +325,20 @@ void audio_engine_sound_fileon(struct engine_sound_eff *engine, u8 fileset)
     }
 }
 /*
- *加减油门, levelval: 1~40
+ * 熄火
+ * */
+void audio_engine_sound_fileoff(struct engine_sound_eff *engine, u8 fileset)
+{
+    if (!engine) {
+        return;
+    }
+    struct carengine *c_eng = engine->c_eng;
+    if (c_eng) {
+        c_eng->update |= ENGINE_SOUND_FILEOFF;
+    }
+}
+/*
+ *加减油门, levelval:
  * */
 void audio_engine_sound_setlevel(struct engine_sound_eff *engine, int levelval)
 {
@@ -418,7 +439,7 @@ void engine_test_demo_open()
             // file_path =  "storage/res_nor/C/carEgine.Sound";
             file_path =  "storage/fat_nor/C/1.so";
         #else
-            file_path =  SDFILE_RES_ROOT_PATH"carEgine.Sound";
+            file_path =  SDFILE_RES_ROOT_PATH"out.Sound";
         #endif
 
 #if 0//for test
@@ -437,7 +458,7 @@ void engine_test_demo_open()
     }
 #endif
 
-#if 1//for test
+#if TCFG_NORFLASH_DEV_ENABLE//for test
     static u8 tar = 0;
     file_path = "storage/fat_nor/C/1.so";//无法打开长名
     if (tar == 1) {
@@ -469,6 +490,15 @@ void engine_test_demo_close()
         gEngine_onoff_flag = false;
     }
 }
+
+void engine_test_demo_engine_off()
+{
+    if (engine){
+        audio_engine_sound_setlevel(engine, 0);
+        audio_engine_sound_fileoff(engine,1);
+    }
+}
+
 
 void engine_test_demo_pp()
 {
