@@ -86,7 +86,7 @@ const struct clock_type  clock_enum[] = {
     { AEC8K_SPX_CLK	, (10), "AEC8K_SPX_CLK	 " },
     { AEC16K_SPX_CLK, (10), "AEC16K_SPX_CLK " },
 
-    { DEC_TONE_CLK	, (24 + 32), "DEC_TONE_CLK	 " },
+    { DEC_TONE_CLK	, (24 + 64), "DEC_TONE_CLK	 " },
     { DEC_G729_CLK	, (24), "DEC_G729_CLK	 " },
     { DEC_PCM_CLK	, (24), "DEC_PCM_CLK	 " },
 #ifndef CONFIG_SOUNDBOX_FLASH_256K

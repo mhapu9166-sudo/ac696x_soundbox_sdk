@@ -667,6 +667,7 @@ void app_chargestore_data_deal(u8 *buf, u8 len)
 
     case CMD_BOX_UPDATE:
         if (UPDATE_MODULE_IS_SUPPORT(UPDATE_UART_EN)) {
+            printf("CMD_BOX_UPDATE!!!!!!!!!!!!");
             __this->testbox_status = 1;
             if (buf[13] == get_jl_chip_id() || buf[13] == get_jl_chip_id2()) {
                 chargestore_set_update_ram();
@@ -678,6 +679,7 @@ void app_chargestore_data_deal(u8 *buf, u8 len)
         }
         break;
     case CMD_BOX_TWS_CHANNEL_SEL:
+    printf("CMD_BOX_TWS_CHANNEL_SEL!!!!!!!!!!!!");
         __this->testbox_status = 1;
 #endif
 #if TCFG_CHARGESTORE_ENABLE
@@ -968,6 +970,7 @@ void chargestore_clear_connect_status(void)
 
 u8 chargestore_get_testbox_status(void)
 {
+    printf("status = %d",__this->testbox_status);
     return __this->testbox_status;
 }
 

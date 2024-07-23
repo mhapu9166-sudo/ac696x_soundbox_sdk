@@ -326,7 +326,7 @@ void charge_ldo5v_off_deal(void)
 #if TCFG_TEST_BOX_ENABLE
     if (chargestore_get_testbox_status() && !get_total_connect_dev()) {
         log_info("<<<<<<<<<<<<<<testbox out and bt noconn reset>>>>>>>>>>>>>>>\n");
-        cpu_reset();
+        // cpu_reset();  解决内置充电和测试串口升级升级不了的问题
     }
     chargestore_clear_testbox_status();
     if (ldo5v_keep_timer) {

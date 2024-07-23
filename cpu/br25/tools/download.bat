@@ -52,7 +52,7 @@ copy .\effect_file\music_base.bin eq_cfg_hw.bin
 
 
 copy /b text.bin+data.bin+data_code.bin+aec.bin+wav.bin+ape.bin+flac.bin+m4a.bin+amr.bin+dts.bin+fm.bin+mp3.bin+wma.bin+bank.bin app.bin
-copy app.bin soundbox\standard\app.bin
-copy br25loader.bin soundbox\standard\br25loader.bin
+copy app.bin soundbox\standard_2m_flash\app.bin
+copy br25loader.bin soundbox\standard_2m_flash\br25loader.bin
 
-soundbox\standard\download.bat
+soundbox\standard_2m_flash\download.bat

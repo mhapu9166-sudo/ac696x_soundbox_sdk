@@ -103,8 +103,8 @@ static void app_init()
     do_late_initcall();
 
 
-    audio_enc_init();
-    audio_dec_init();
+    // audio_enc_init();
+    // audio_dec_init();
 
     if (!UPDATE_SUPPORT_DEV_IS_NULL()) {
         update = update_result_deal();
