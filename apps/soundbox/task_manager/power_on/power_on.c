@@ -120,7 +120,7 @@ static void  tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_POWER_ON:
-        power_on_init();
+        // power_on_init();
         break;
     }
 }

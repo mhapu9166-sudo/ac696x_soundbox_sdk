@@ -154,6 +154,10 @@ void app_main()
 #if (TCFG_USB_CDC_BACKGROUND_RUN && (!TCFG_PC_ENABLE))
     usb_cdc_background_run();
 #endif
+
+    extern void user_info_rw_test(void);
+    user_info_rw_test();
+    
     app_task_loop();
 }
 

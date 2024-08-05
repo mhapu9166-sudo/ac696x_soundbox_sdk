@@ -224,6 +224,7 @@ INCLUDES := \
 
 # 需要编译的 .c 文件
 c_SRC_FILES := \
+	user/info_demo.c \
 	apps/common/audio/audio_digital_vol.c \
 	apps/common/audio/audio_utils.c \
 	apps/common/audio/decode/audio_key_tone.c \
