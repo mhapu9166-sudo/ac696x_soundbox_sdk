@@ -156,8 +156,19 @@ void app_main()
 #endif
     extern u8 uart_dev_test_main();
     uart_dev_test_main();
+    
+    //PC3与USB DM绑定高阻态PC3
+    void io_set_hi(u8 io);
+    io_set_hi(IO_PORTC_03);
+    sd_set_power(4);
     app_task_loop();
 }
 
+void io_set_hi(u8 io){
+    gpio_direction_input(io);
+    gpio_set_pull_down(io, 0);
+    gpio_set_pull_up(io, 0);
+    gpio_set_die(io, 1);
+}
 
 

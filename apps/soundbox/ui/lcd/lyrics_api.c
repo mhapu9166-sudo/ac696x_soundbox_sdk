@@ -3,8 +3,8 @@
 #include "system/fs/fs.h"
 #include "app_config.h"
 #include "ui/ui_style.h"
-
 #if (TCFG_LRC_LYRICS_ENABLE)
+
 
 
 static u8 *lrc_info_buf = NULL; //[2324] __attribute__((aligned(4)));
@@ -17,24 +17,8 @@ static LRC_FILE_IO lrc_file_io = {
 
 
 static OS_MUTEX	 mutex;
-
-#include "ui/user_lyrics.h"
-bool user_lyric_info_get(LYRIC_INFO *info, u16 dbtime_s, u8 btime_100ms)
-{  
-    bool ret = 0; 
-    os_mutex_pend(&mutex, 0);
-    if (lrc_analysis_flag == 1) {
-        ret = lyric_info_get(info, dbtime_s, btime_100ms);
-        os_mutex_post(&mutex);
-        g_printf("get lrc ret=%d",ret);
-        return ret ;
-    } else {
-        os_mutex_post(&mutex);
-        return false;
-    }
-}
-
-
+OS_MUTEX * user_lyrics_mutex_get(void){return &mutex;}
+u8 * user_lyrics_flag_get(void){return &lrc_analysis_flag;}
 /*----------------------------------------------------------------------------*/
 /**@brief 配置翻屏的速度
    @param lrc_len--当前歌词长度，time_gap-与下一条歌词的间隔，

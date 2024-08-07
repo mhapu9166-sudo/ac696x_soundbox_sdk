@@ -114,7 +114,7 @@ SD0_PLATFORM_DATA_BEGIN(sd0_data)
 #elif (TCFG_SD0_DET_MODE == SD_CLK_DECT)
 	.detect_io_level        = TCFG_SD0_DET_IO_LEVEL,//0：低电平检测到卡。 1：高电平检测到卡
 	.detect_func            = sdmmc_0_clk_detect,//库函数，需要detect_io_level元素作为参数。可以自行重写一个检测函数，在线返回1，不在线返回0，即可。
-    .power                  = sd_set_power,//库函数，使用SDPG引脚。可以自行重写其他的SD卡电源控制函数，传入0：关电源。传入1，开电源。如果电源硬件已固定不可控，则该函数无效，可以填NULL
+    .power                  = 0,//sd_set_power,//库函数，使用SDPG引脚。可以自行重写其他的SD卡电源控制函数，传入0：关电源。传入1，开电源。如果电源硬件已固定不可控，则该函数无效，可以填NULL
     /* .power                  = NULL, */
 #else
 	.detect_func            = sdmmc_cmd_detect,
@@ -487,8 +487,8 @@ LED7_PLATFORM_DATA_BEGIN(led7_data)
     .pin_cfg.pin7.pin[2] = IO_PORTC_03,
     .pin_cfg.pin7.pin[3] = IO_PORTC_04,
     .pin_cfg.pin7.pin[4] = IO_PORTC_05,
-    .pin_cfg.pin7.pin[5] = IO_PORTB_06,
-    .pin_cfg.pin7.pin[6] = IO_PORTB_07,
+    .pin_cfg.pin7.pin[5] = IO_PORTC_06,
+    .pin_cfg.pin7.pin[6] = IO_PORTC_07,
 LED7_PLATFORM_DATA_END()
 
 const struct ui_devices_cfg ui_cfg_data = {
@@ -1069,10 +1069,59 @@ void board_power_init(void)
         }
 #endif
 }
+static u8 debug_io_dir = 0;
+static u8 debug_io_die = 0;
+static u8 debug_io_dieh = 0;
+static u8 debug_io_pu = 0;
+static u8 debug_io_pd = 0;
+static const u32 gpio_regs[] = {
+	(u32) JL_PORTA,
+	(u32) JL_PORTB,
+	(u32) JL_PORTC,
+	(u32) JL_PORTD,
+};
 
+int debug_io_status_save(u32 gpio)
+{
+	if(gpio > IO_PORT_MAX){
+		return -EINVAL;
+	}
+	struct gpio_reg *g;
+	u32 mask;
+	if(gpio >= IO_MAX_NUM){
+		gpio = gpio - USB_IO_OFFSET - IO_MAX_NUM;
+		debug_io_dir = (JL_USB_IO->CON0 & BIT(gpio + 2));
+		debug_io_pd = (JL_USB_IO->CON0 & BIT(gpio + 4));
+		debug_io_pu = (JL_USB_IO->CON0 & BIT(gpio + 6));
+		debug_io_die = (JL_USB_IO->CON0 & BIT(gpio + 9));
+		debug_io_dieh = (JL_USB_IO->CON0 & BIT(gpio + 13));
+		return 0;
+	}
+	g = (struct gpio_reg *)gpio_regs[gpio / IO_GROUP_NUM]; 
+	if (!g) {
+		return -EINVAL; 
+	}
+	mask = BIT((gpio) % IO_GROUP_NUM);
+	debug_io_dir = (g->dir & mask);
+	debug_io_die = (g->die & mask);
+	debug_io_dieh = (g->dieh & mask);
+	debug_io_pu = (g->pu & mask);
+	debug_io_pd = (g->pd & mask); 
+	return 0;
+}
+void debug_io_status_post(u32 gpio) 
+{
+	gpio_set_direction(gpio, debug_io_dir);
+	gpio_set_die(gpio, debug_io_die); 
+	gpio_set_dieh(gpio, debug_io_dieh); 
+	gpio_set_pull_up(gpio, debug_io_pu);
+	gpio_set_pull_down(gpio, debug_io_pd);
+}
 static void board_power_wakeup_init(void)
 {
+    debug_io_status_save(TCFG_UART0_TX_PORT);
     power_wakeup_init(&wk_param);
+	debug_io_status_post(TCFG_UART0_TX_PORT);
     key_wakeup_disable();
 #if TCFG_POWER_ON_NEED_KEY
     extern u8 power_reset_src;

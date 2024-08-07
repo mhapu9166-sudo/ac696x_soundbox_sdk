@@ -224,32 +224,7 @@ pcm_decoder
 
 
 mp3_decoder
-
-
-
-
-
-
-wma_decoder
 g729_decoder
-wav_decoder
-cvsd_encoder
-
-
-
-msbc_encoder
-
-
-
-mp3_encoder
-
-
-
-
-
-
-
-adpcm_encoder
 sbc_encoder
 );
 
@@ -277,7 +252,15 @@ RAM_SIZE = RAM_END - RAM_BEGIN;
 MIC_EFFECT_EQ_SECTION = 3;
 
 
-EQ_SECTION_NUM = 20 +MIC_EFFECT_EQ_SECTION;
+
+
+EQ_SECTION_NUM = 10+MIC_EFFECT_EQ_SECTION;
+
+
+
+
+
+
 MEMORY
 {
 
@@ -1368,9 +1351,9 @@ SECTIONS
         . = ALIGN(4);
         *(.data*)
 
-           *(.wav_dec_data)
 
-   *(.wav_data)
+
+
 
         . = ALIGN(4);
 
@@ -1865,8 +1848,8 @@ SECTIONS
  . = ALIGN(4);
 
 
-      *(.wav_bss)
-  *(.wav_dec_bss)
+
+
 
         *(.bss)
         . = ALIGN(4);

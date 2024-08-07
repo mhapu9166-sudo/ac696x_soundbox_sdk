@@ -861,7 +861,7 @@ DEP_FILES := $(addprefix $(BUILD_DIR)/, $(DEP_FILES))
 DEFINES += -DUPPER_COMPUTER
 #源文件目录
 LED_PATH_NAME :=led_drive
-LED_DRIVE	:= ../$(LED_PATH_NAME)
+LED_DRIVE	:= ./$(LED_PATH_NAME)
 #加载Makefile
 include $(LED_DRIVE)/Makefile
 

@@ -251,5 +251,8 @@ void uart_change_rts_state(void)
 	rts_state = !rts_state;
 }
 #endif
-
+#else
+void uart_set_lrc(u8 *lrc){}
+void uart_dev_test_main(){}
+void uart_send_lrc_info(u8 *lrc,u8 lrc_len){}
 #endif

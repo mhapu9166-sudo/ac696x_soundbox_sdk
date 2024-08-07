@@ -1,3 +1,13 @@
+/*
+ * @Author: ShiQiang shiqiang@zh-jieli.com
+ * @Date: 2024-08-06 09:46:58
+ * @LastEditors: ShiQiang shiqiang@zh-jieli.com
+ * @LastEditTime: 2024-08-13 15:51:51
+ * @FilePath: \ac696x_soundbox_sdk\apps\soundbox\ui\lcd\lyrics_api.h
+ * @Description: 
+ * 
+ * Copyright (c) 2024 by 深圳市杰理微电子股份有限公司, All Rights Reserved. 
+ */
 #ifndef __LYRICS_API_H__
 #define __LYRICS_API_H__
 
