@@ -115,6 +115,7 @@ void app_task_loop()
 void app_main()
 {
     log_info("app_main\n");
+        y_printf("第 2次 升级\n");
 
     app_var.start_time = timer_get_ms();
 
