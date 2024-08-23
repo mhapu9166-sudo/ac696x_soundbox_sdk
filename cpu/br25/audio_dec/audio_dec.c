@@ -109,8 +109,42 @@ struct channel_switch *vocal_remove_mix_ch_switch = NULL;//声道变换,单声�
 
 extern const int config_mixer_en;
 
+void u_vocal_remove_open(struct audio_stream_entry *entries[],u8 *entry_cnt){
+#if AUDIO_VOCAL_REMOVE_EN
+    r_printf("==in====0x%x 0x%x\r\n",entries,entries[*entry_cnt-1]);
+    u8 ch_num = audio_output_channel_num();
 
+    u_vocal_remove_close();
 
+    mix_vocal_remove_hdl = vocal_remove_open(ch_num);
+
+    u8 dac_connect_mode =  app_audio_output_mode_get();
+    g_printf("dac mode=%d\r\n",dac_connect_mode);
+    if ((dac_connect_mode == DAC_OUTPUT_MONO_L)
+        || (dac_connect_mode == DAC_OUTPUT_MONO_R)
+        || (dac_connect_mode == DAC_OUTPUT_MONO_LR_DIFF)) {
+        vocal_remove_mix_ch_switch = channel_switch_open(AUDIO_CH_DIFF, 512);
+    }
+
+    if (mix_vocal_remove_hdl) {
+        entries[(*entry_cnt)++] = &mix_vocal_remove_hdl->entry;
+    }
+    if (vocal_remove_mix_ch_switch) {
+        entries[(*entry_cnt)++] = &vocal_remove_mix_ch_switch->entry;
+    }
+#endif
+}
+
+void u_vocal_remove_close(void){
+    if (mix_vocal_remove_hdl) {
+        audio_vocal_remove_close(mix_vocal_remove_hdl);
+        mix_vocal_remove_hdl = NULL;
+    }
+    if(vocal_remove_mix_ch_switch){
+        channel_switch_close(&vocal_remove_mix_ch_switch);
+        vocal_remove_mix_ch_switch=NULL;
+    }
+}
 //////////////////////////////////////////////////////////////////////////////
 
 #if AUDIO_SPECTRUM_CONFIG
@@ -730,14 +764,16 @@ int audio_dec_init()
 #endif
 
 #if AUDIO_VOCAL_REMOVE_EN
-    mix_vocal_remove_hdl = vocal_remove_open(ch_num);
+    // r_printf("vocal remove.................num=%d \r\n",ch_num);
+    // mix_vocal_remove_hdl = vocal_remove_open(ch_num);
 
-    u8 dac_connect_mode =  app_audio_output_mode_get();
-    if ((dac_connect_mode == DAC_OUTPUT_MONO_L)
-        || (dac_connect_mode == DAC_OUTPUT_MONO_R)
-        || (dac_connect_mode == DAC_OUTPUT_MONO_LR_DIFF)) {
-        vocal_remove_mix_ch_switch = channel_switch_open(AUDIO_CH_DIFF, 512);
-    }
+    // u8 dac_connect_mode =  app_audio_output_mode_get();
+    // g_printf("dac mode=%d\r\n",dac_connect_mode);
+    // if ((dac_connect_mode == DAC_OUTPUT_MONO_L)
+    //     || (dac_connect_mode == DAC_OUTPUT_MONO_R)
+    //     || (dac_connect_mode == DAC_OUTPUT_MONO_LR_DIFF)) {
+    //     vocal_remove_mix_ch_switch = channel_switch_open(AUDIO_CH_DIFF, 512);
+    // }
 #endif
 
 
@@ -763,12 +799,12 @@ int audio_dec_init()
 #endif
 
 #if AUDIO_VOCAL_REMOVE_EN
-    if (mix_vocal_remove_hdl) {
-        entries[entry_cnt++] = &mix_vocal_remove_hdl->entry;
-    }
-    if (vocal_remove_mix_ch_switch) {
-        entries[entry_cnt++] = &vocal_remove_mix_ch_switch->entry;
-    }
+    // if (mix_vocal_remove_hdl) {
+    //     entries[entry_cnt++] = &mix_vocal_remove_hdl->entry;
+    // }
+    // if (vocal_remove_mix_ch_switch) {
+    //     entries[entry_cnt++] = &vocal_remove_mix_ch_switch->entry;
+    // }
 #endif
 
 #if AUDIO_OUTPUT_AUTOMUTE
@@ -1119,6 +1155,20 @@ int sys_digvol_group_ch_close(char *logo)
 
 
 #if AUDIO_VOCAL_REMOVE_EN
+static bool vocal_remove_flag=false;
+bool vocal_remove_get(void){
+    return vocal_remove_flag;
+}
+void vocal_remove_sw(bool vol){
+    g_printf("remove hdl=0x%x\r\n",mix_vocal_remove_hdl);
+    if(mix_vocal_remove_hdl){
+        vocal_remove_flag=vol;
+        audio_vocal_remove_sw(mix_vocal_remove_hdl,!vocal_remove_flag);
+    }
+}
+void vocal_remove_sw_auto(void){
+    vocal_remove_sw(!vocal_remove_flag);
+}
 /*----------------------------------------------------------------------------*/
 /**@brief    人声消除打开例子
    @param    ch_num:通道个数
@@ -1132,6 +1182,7 @@ void *vocal_remove_open(u8 ch_num)
     vocal_remove_open_parm parm = {0};
     parm.channel = ch_num;
     hdl = audio_vocal_remove_open(&parm);
+    hdl->vocal_remove_dis = !vocal_remove_flag;
     return hdl;
 }
 /*----------------------------------------------------------------------------*/

@@ -37,6 +37,7 @@
 #include "ui_manage.h"
 #include "soundbox.h"
 #include "bt_emitter.h"
+#include "application/audio_vocal_remove.h"
 
 #define LOG_TAG_CONST       APP_ACTION
 #define LOG_TAG             "[APP_ACTION]"
@@ -184,6 +185,15 @@ int app_common_key_msg_deal(struct sys_event *event)
         }
         break;
 
+    case KEY_VOAL_TONE:
+        g_printf("KEY_VOAL_TONE\r\n");
+        tone_play_by_path(tone_table[IDEX_TONE_MAX_VOL], 0);
+        break;
+    case KEY_VOAL_REMOVE:
+        g_printf("KEY_VOAL_REMOVE\r\n");
+        vocal_remove_sw_auto();
+        r_printf("remove sw %d\r\n",vocal_remove_get());
+        break;
     case KEY_VOL_UP:
         log_info("COMMON KEY_VOL_UP\n");
         if (!tone_get_status()) {

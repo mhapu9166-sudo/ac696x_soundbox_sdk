@@ -589,6 +589,9 @@ static int a2dp_dec_start(void)
     u8 entry_cnt = 0;
     u8 rl_rr_entry_start = 0;
     entries[entry_cnt++] = &dec->dec.decoder.entry;
+#if AUDIO_VOCAL_REMOVE_EN
+    u_vocal_remove_open(&entries,&entry_cnt);
+#endif
 #if SYS_DIGVOL_GROUP_EN
     void *dvol_entry = sys_digvol_group_ch_open("music_a2dp", -1, NULL);
     entries[entry_cnt++] = dvol_entry;
@@ -890,6 +893,9 @@ int a2dp_dec_open(int media_type)
 /*----------------------------------------------------------------------------*/
 int a2dp_dec_close(void)
 {
+    
+    u_vocal_remove_close();
+
     if (drop_a2dp_timer) {
         sys_timer_del(drop_a2dp_timer);
         drop_a2dp_timer = 0;

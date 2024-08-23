@@ -19,6 +19,7 @@
 #include "audio_effect/audio_vbass_demo.h"
 #include "audio_effect/audio_surround_demo.h"
 #include "audio_effect/audio_eff_default_parm.h"
+#include "application/audio_vocal_remove.h"
 
 #ifndef RB16
 #define RB16(b)    (u16)(((u8 *)b)[0] << 8 | (((u8 *)b))[1])
@@ -123,7 +124,14 @@ extern void *sys_digvol_group_ch_open(char *logo, int vol_start, audio_dig_vol_p
 extern int sys_digvol_group_ch_close(char *logo);
 
 
-
+extern vocal_remove_hdl *mix_vocal_remove_hdl;
+extern void *vocal_remove_open(u8 ch_num);
+extern  struct channel_switch *vocal_remove_mix_ch_switch ;//声道变换,单声道时，先让解码出立体声，做完人声消除，再变单声道
+// void u_vocal_remove_open(void);
+void u_vocal_remove_open(struct audio_stream_entry *entries[],u8 *entry_cnt);
+void u_vocal_remove_close(void);
+bool vocal_remove_get(void);
+void vocal_remove_sw_auto(void);
 
 //////////////////////////////////////////////////////////////////////////////
 #include "audio_dec_bt.h"

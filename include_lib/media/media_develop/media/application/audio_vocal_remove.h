@@ -44,5 +44,6 @@ int audio_vocal_remove_close(vocal_remove_hdl *_hdl);
 /*----------------------------------------------------------------------------*/
 int audio_vocal_remove_sw(vocal_remove_hdl *_hdl, u32 dis);
 
+void vocal_remove_sw(bool vol);
 #endif
 

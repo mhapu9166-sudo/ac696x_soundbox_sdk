@@ -623,6 +623,11 @@ __open_ok:
     u8 rl_rr_entry_start = 0;
     entries[entry_cnt++] = &dec->file_dec.decoder.entry;
 
+#if AUDIO_VOCAL_REMOVE_EN
+    r_printf("==in====0x%x 0x%x\r\n",entries,entries[entry_cnt-1]);
+    u_vocal_remove_open(&entries,&entry_cnt);
+#endif
+
 #if SYS_DIGVOL_GROUP_EN
     void *dvol_entry = sys_digvol_group_ch_open("music_file", -1, NULL);
     entries[entry_cnt++] = dvol_entry;
@@ -1066,6 +1071,8 @@ int file_dec_open(void *file, struct audio_dec_breakpoint *bp)
 /*----------------------------------------------------------------------------*/
 void file_dec_close(void)
 {
+    u_vocal_remove_close();
+
     if (!file_dec) {
         vddiom_set_dynamic(TCFG_LOWPOWER_VDDIOM_LEVEL);
         return;
