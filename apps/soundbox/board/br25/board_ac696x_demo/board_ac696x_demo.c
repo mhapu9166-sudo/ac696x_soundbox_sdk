@@ -173,7 +173,7 @@ CHARGE_PLATFORM_DATA_END()
 ALINK_PARM alink_param = {
     //portA: MCLK:PA2 SCLK:PA3  LRCK:PA4 CH0:PA0 CH1:PA1 CH2:PA5 CH3:PA6
     //portB: MCLK:PC2 SCLK:PA5  LRCK:PA6 CH0:PA0 CH1:PA2 CH2:PA3 CH3:PA4
-    .port_select = TCFG_IIS_OUTPUT_PORTA,
+    .port_select = TCFG_IIS_OUTPUT_DATAPORT_SEL,
     .ch_cfg[0].enable = 1,
     .ch_cfg[2].enable = 1,
     .mode = ALINK_MD_IIS,
@@ -954,7 +954,8 @@ void board_init()
     alarm_init();
 #endif
 
-
+    extern u8 WM8978_Init(u8 dacen, u8 adcen);
+    WM8978_Init(1,0);
 
 }
 

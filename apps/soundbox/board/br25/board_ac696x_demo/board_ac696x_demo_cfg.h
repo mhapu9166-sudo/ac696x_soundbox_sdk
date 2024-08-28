@@ -97,7 +97,7 @@
 //                                  充电参数配置                                   //
 //*********************************************************************************//
 //是否支持芯片内置充电
-#define TCFG_CHARGE_ENABLE					ENABLE_THIS_MOUDLE
+#define TCFG_CHARGE_ENABLE					0//ENABLE_THIS_MOUDLE
 //是否支持开机充电
 #define TCFG_CHARGE_POWERON_ENABLE			ENABLE
 //是否支持拔出充电自动开机功能
@@ -121,7 +121,7 @@
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						0//ENABLE_THIS_MOUDLE
 #define TCFG_SD0_PORTS						'D'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
@@ -408,10 +408,10 @@ DAC硬件上的连接方式,可选的配置：
 #define AUDIO_OUTPUT_WAY_BT      	5	// bt emitter
 #define AUDIO_OUTPUT_WAY_DAC_IIS    6
 #define AUDIO_OUTPUT_WAY_DONGLE		7
-#define AUDIO_OUTPUT_WAY            AUDIO_OUTPUT_WAY_DAC
-#define LINEIN_INPUT_WAY            LINEIN_INPUT_WAY_ANALOG
+#define AUDIO_OUTPUT_WAY            AUDIO_OUTPUT_WAY_IIS
+#define LINEIN_INPUT_WAY            LINEIN_INPUT_WAY_ADC
 
-#define AUDIO_OUTPUT_AUTOMUTE       0//ENABLE
+#define AUDIO_OUTPUT_AUTOMUTE       ENABLE
 
 
 /*
@@ -426,9 +426,9 @@ DAC硬件上的连接方式,可选的配置：
 #define VOL_TYPE_DIGGROUP       4   //独立通道数字音量
 
 //每个解码通道都开启数字音量管理,音量类型为VOL_TYPE_DIGGROUP时要使能
-#define SYS_DIGVOL_GROUP_EN     DISABLE
+#define SYS_DIGVOL_GROUP_EN     1//DISABLE
 
-#define SYS_VOL_TYPE            VOL_TYPE_ANALOG
+#define SYS_VOL_TYPE            VOL_TYPE_DIGGROUP
 
 #if  (SYS_VOL_TYPE == VOL_TYPE_DIGGROUP)
 #undef SYS_DIGVOL_GROUP_EN
@@ -505,7 +505,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						0//ENABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
@@ -820,9 +820,9 @@ DAC硬件上的连接方式,可选的配置：
 #if (RECORDER_MIX_EN)
 #define TCFG_LINEIN_LR_CH					AUDIO_LIN0L_CH//AUDIO_LIN0_LR
 #else
-#define TCFG_LINEIN_LR_CH					AUDIO_LIN0_LR
+#define TCFG_LINEIN_LR_CH					AUDIO_LIN1L_CH
 #endif/*RECORDER_MIX_EN*/
-#define TCFG_LINEIN_CHECK_PORT				IO_PORTB_01			// linein检测IO
+#define TCFG_LINEIN_CHECK_PORT				NO_CONFIG_PORT			// linein检测IO
 #define TCFG_LINEIN_PORT_UP_ENABLE        	1					// 检测IO上拉使能
 #define TCFG_LINEIN_PORT_DOWN_ENABLE       	0					// 检测IO下拉使能
 #define TCFG_LINEIN_AD_CHANNEL             	NO_CONFIG_PORT		// 检测IO是否使用AD检测
@@ -833,7 +833,7 @@ DAC硬件上的连接方式,可选的配置：
 #if (RECORDER_MIX_EN)
 #define TCFG_LINEIN_INPUT_WAY               LINEIN_INPUT_WAY_ADC//LINEIN_INPUT_WAY_ANALOG
 #else
-#define TCFG_LINEIN_INPUT_WAY               LINEIN_INPUT_WAY_ANALOG
+#define TCFG_LINEIN_INPUT_WAY               LINEIN_INPUT_WAY_ADC
 #endif/*RECORDER_MIX_EN*/
 #endif
 #define TCFG_LINEIN_MULTIPLEX_WITH_FM		DISABLE 				// linein 脚与 FM 脚复用

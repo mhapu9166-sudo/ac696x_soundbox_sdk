@@ -699,6 +699,9 @@ c_SRC_FILES := \
 	cpu/br25/ui_driver/led7/led7_driver.c \
 	cpu/br25/ui_driver/led7_timer.c \
 	cpu/br25/ui_driver/ui_common.c \
+	apps/common/audio/wm8978/wm8978.c \
+	apps/common/audio/wm8978/iic.c \
+	
 
 
 # 需要编译的 .S 文件

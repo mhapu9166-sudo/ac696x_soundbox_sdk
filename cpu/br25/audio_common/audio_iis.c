@@ -18,6 +18,7 @@
 
 #define IIS_RESAMPLE_USE_BUF_SIZE		1
 
+// #define IIS_TX_BUF_LEN 	(16*1024)
 #define IIS_TX_BUF_LEN 	(4*1024)
 struct _iis_output {
     u32 in_sample_rate;
@@ -60,36 +61,38 @@ static int audio_stream_iis_data_handler(struct audio_stream_entry *entry,  stru
         u32 sample_rate = TCFG_IIS_OUTPUT_SR;
         u32 buf_size = cbuf_get_data_len(&(iis_output_hdl->cbuf));
         if (buf_size >= (IIS_TX_BUF_LEN * 3 / 4)) {
-            /* putchar('-'); */
+            putchar('-');
             sample_rate = TCFG_IIS_OUTPUT_SR - (TCFG_IIS_OUTPUT_SR * 5 / 10000);
             if (iis_output_hdl->resample_dir >= 0) {
                 iis_output_hdl->resample_dir = -1;
             } else {
                 iis_output_hdl->resample_dir --;
                 int resr = (iis_output_hdl->resample_dir >> 3);
-                if (resr < -10) {
-                    resr = -10;
+                if (resr < -50) {
+                    resr = -50;
                 }
                 sample_rate += (resr * (TCFG_IIS_OUTPUT_SR * 5 / 10000));
-                /* put_u16hex(sample_rate); */
+                // put_u16hex(sample_rate);
+                printf("sr %d\n",sample_rate);
             }
         } else if (buf_size <= (IIS_TX_BUF_LEN / 4)) {
-            /* putchar('+'); */
+            putchar('+');
             sample_rate = TCFG_IIS_OUTPUT_SR + (TCFG_IIS_OUTPUT_SR * 5 / 10000);
             if (iis_output_hdl->resample_dir <= 0) {
                 iis_output_hdl->resample_dir = 1;
             } else {
                 iis_output_hdl->resample_dir ++;
                 int resr = (iis_output_hdl->resample_dir >> 3);
-                if (resr > 10) {
-                    resr = 10;
+                if (resr > 50) {
+                    resr = 50;
                 }
                 sample_rate += (resr * (TCFG_IIS_OUTPUT_SR * 5 / 10000));
-                /* put_u16hex(sample_rate); */
+                // put_u16hex(sample_rate);
+                printf("sr %d\n",sample_rate);
             }
         } else {
             iis_output_hdl->resample_dir = 0;
-            /* putchar('='); */
+            // putchar('=');
         }
         if (sample_rate != TCFG_IIS_OUTPUT_SR) {
             iis_output_hdl->out_sample_rate = sample_rate;
@@ -346,7 +349,7 @@ void *audio_iis_output_start(ALINK_PORT port, u8 ch)
         iis_output_hdl->sr_cal_timer = sys_hi_timer_add(NULL, audio_iis_sr_cal_timer, 1000);
 #endif
 
-        /* audio_stream_iis_src_open(); */
+        //audio_stream_iis_src_open();
 
         audio_link_init(port);
         alink_channel_init(port, ch, ALINK_DIR_TX, audio_iis_tx_isr);
