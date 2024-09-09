@@ -205,10 +205,12 @@ static void __set_fm_station()
 
 static void __set_fm_frq()
 {
-    fm_app_mute(1);
+    // fm_app_mute(1);
+    USER_IO_DEBUG_1(A,4);
     fm_manage_set_fre(REAL_FREQ(__this->fm_freq_cur));
-    fm_last_freq_save(REAL_FREQ(__this->fm_freq_cur));
-    fm_app_mute(0);
+    USER_IO_DEBUG_0(A,4);
+    // fm_last_freq_save(REAL_FREQ(__this->fm_freq_cur));
+    // fm_app_mute(0);
 }
 
 

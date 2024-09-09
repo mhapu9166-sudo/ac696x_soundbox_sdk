@@ -3,6 +3,8 @@
 #include "gpio.h"
 #include "system/event.h"
 #include "app_config.h"
+#include "key_event_deal.h"
+
 
 
 #if TCFG_ADKEY_ENABLE
@@ -21,18 +23,30 @@ struct key_driver_para adkey_scan_para = {
     .key_type		  = KEY_DRIVER_TYPE_AD,
     .get_value 		  = ad_get_key_value,
 };
+#define ABS(x)                              (x > 0 ? x : (-x))
 u8 ad_get_key_value(void)
 {
     u8 i;
-    u16 ad_data;
-
+    s32 ad_data;
+    static  s32 ad_data_old = 0;
     if (!__this->enable) {
         return NO_KEY;
     }
 
     /* ad_data = adc_get_voltage(__this->ad_channel); */
     ad_data = adc_get_value(__this->ad_channel);
-    /* printf("ad_value = %d \n", ad_data); */
+    // printf("ad_value = %d -%d -%d \n", ad_data,ad_data_old,ABS((ad_data-ad_data_old))); 
+
+
+    if(ABS((ad_data-ad_data_old))>5){
+        if(ad_data>ad_data_old){
+            app_task_put_key_msg(KEY_USER_UP,0);
+        }else{
+            app_task_put_key_msg(KEY_USER_DOWN,0);
+        }
+        ad_data_old = ad_data;
+    }
+    return NO_KEY;
     for (i = 0; i < ADKEY_MAX_NUM; i++) {
         if ((ad_data <= __this->ad_value[i]) && (__this->ad_value[i] < 0x3ffL)) {
             return __this->key_value[i];

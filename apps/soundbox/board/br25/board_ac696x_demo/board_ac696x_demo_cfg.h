@@ -1056,6 +1056,8 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_MEDIA_LIB_USE_MALLOC			1
 #endif
 
+#define     USER_IO_DEBUG_0(i,x)       {JL_PORT##i->DIR &= ~BIT(x), JL_PORT##i->OUT &= ~BIT(x);}
+#define     USER_IO_DEBUG_1(i,x)       {JL_PORT##i->DIR &= ~BIT(x), JL_PORT##i->OUT |= BIT(x);}
 
 //*********************************************************************************//
 //                                 编译警告                                         //

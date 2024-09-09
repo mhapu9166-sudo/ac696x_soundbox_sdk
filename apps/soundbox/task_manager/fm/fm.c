@@ -126,6 +126,18 @@ static int fm_key_event_opr(struct sys_event *event)
         delete_fm_point(VIRTUAL_FREQ(REAL_FREQ(fre)));
         UI_MSG_POST("fm_fre", NULL);
         break;
+    case KEY_USER_UP:
+        printf("KEY_USER_UP\n");
+        // USER_IO_DEBUG_1(A,4);
+        fm_next_freq();
+        // USER_IO_DEBUG_0(A,4);
+        break;
+    case KEY_USER_DOWN:
+        printf("KEY_USER_DOWN\n");
+        USER_IO_DEBUG_1(A,4);
+        fm_prev_freq();
+        USER_IO_DEBUG_0(A,4);
+        break;
     default:
         ret = false;
         break;

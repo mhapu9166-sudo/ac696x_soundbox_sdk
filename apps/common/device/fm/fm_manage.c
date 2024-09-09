@@ -260,6 +260,7 @@ int fm_manage_start()
 static u16 cur_fmrx_freq = 0;
 bool fm_manage_set_fre(u16 fre)
 {
+    printf("fre %d\n",fre);
     if (fm_hdl) {
         cur_fmrx_freq = fre;
         return fm_hdl->set_fre((void *)fm_dev_info, fre);
