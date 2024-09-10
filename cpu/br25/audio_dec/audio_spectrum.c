@@ -14,12 +14,13 @@ void spectrum_get_demo(void *p)
     if (hdl) {
         u8 db_num = audio_spectrum_fft_get_num(hdl);//获取频谱个数
         short *db_data = audio_spectrum_fft_get_val(hdl);//获取存储频谱值得地址
+        float *centerfreq = audio_spectrum_get_centerfreq(hdl);
         if (!db_data) {
             return;
         }
         for (int i = 0; i < db_num; i++) {
             //输出db_num个 db值
-            printf("db_data db[%d] %d\n", i, db_data[i]);
+            printf("centerfreq[%02d] %05d Hz,  db_val[%02d] %d dB\n", i, (int)centerfreq[i], i, db_data[i]);
         }
     }
 }
@@ -37,8 +38,8 @@ spectrum_fft_hdl *spectrum_open_demo(u32 sr, u8 channel)
     spectrum_fft_open_parm parm = {0};
     parm.sr = sr;
     parm.channel = channel;
-    parm.attackFactor = 0.9;
-    parm.releaseFactor = 0.9;
+    parm.attackFactor = 0.9;//律动一般是能量值掉下来的慢，上升的快。所以是release 设置小点，attack 设置大点
+    parm.releaseFactor = 0.2;
     parm.mode = 2;
     hdl = audio_spectrum_fft_open(&parm);
     /* int ret = sys_timer_add(hdl, spectrum_get_demo, 500);//频谱值获取测试 */

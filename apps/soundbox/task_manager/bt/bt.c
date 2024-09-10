@@ -693,6 +693,7 @@ static int bt_hci_event_handler(struct bt_event *bt)
         case ERROR_CODE_SYNCHRONOUS_CONNECTION_LIMIT_TO_A_DEVICE_EXCEEDED :
         case ERROR_CODE_CONNECTION_REJECTED_DUE_TO_LIMITED_RESOURCES:
         case ERROR_CODE_CONNECTION_REJECTED_DUE_TO_UNACCEPTABLE_BD_ADDR:
+        case ERROR_CODE_CONNECTION_REJECTED_DUE_TO_SECURITY_REASONS:
         case ERROR_CODE_CONNECTION_ACCEPT_TIMEOUT_EXCEEDED  :
         case ERROR_CODE_REMOTE_USER_TERMINATED_CONNECTION   :
         case ERROR_CODE_CONNECTION_TERMINATED_BY_LOCAL_HOST :
@@ -713,6 +714,7 @@ static int bt_hci_event_handler(struct bt_event *bt)
             bt_hci_event_connection_exist(bt);
             break;
         default:
+            bt_hci_event_disconnect(bt) ;
             break;
         }
         break;

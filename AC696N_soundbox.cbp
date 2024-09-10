@@ -3,13 +3,13 @@
 <FileVersion major="1" minor="6" />
 <Project>
 <Option title="AC696N_soundbox" />
-<Option compiler="pi32v2_r3_lto_compiler" />
+<Option compiler="pi32v2_r3_large_lto_compiler" />
 <Build>
 <Target title="Release">
 <Option output="cpu/br25/tools/sdk.elf" prefix_auto="0" extension_auto="0" />
 <Option object_output="obj/Release/" />
 <Option type="1" />
-<Option compiler="pi32v2_r3_lto_compiler" />
+<Option compiler="pi32v2_r3_large_lto_compiler" />
 <Compiler>
 <Add option="-Wuninitialized" />
 <Add option="-Wno-invalid-noreturn" />
@@ -22,6 +22,11 @@
 <Add option="-fprefer-gnu-section" />
 <Add option="-Wno-shift-negative-value" />
 <Add option="-Wundef" />
+<Add option="-Wframe-larger-than=256" />
+<Add option="-Wincompatible-pointer-types" />
+<Add option="-Wreturn-type" />
+<Add option="-Wimplicit-function-declaration" />
+<Add option="-mllvm -pi32v2-large-program=true" />
 <Add option="-fms-extensions" />
 <Add option="-DSUPPORT_MS_EXTENSIONS" />
 <Add option="-w" />
@@ -30,6 +35,7 @@
 <Add option="-DCONFIG_RELEASE_ENABLE" />
 <Add option="-DCONFIG_EQ_SUPPORT_ASYNC" />
 <Add option="-DCONFIG_MIXER_CYCLIC" />
+<Add option="-DCONFIG_LARGE_PROGRAM_ENABLE" />
 <Add option="-DCONFIG_FREE_RTOS_ENABLE" />
 <Add option="-DSUPPORT_BLUETOOTH_PROFILE_RELEASE" />
 <Add option="-DCONFIG_SOUNDBOX" />
@@ -159,18 +165,10 @@
 <Add option="--plugin-opt=-dont-used-symbol-list=malloc,free,sprintf,printf,puts,putchar" />
 <Add option="--plugin-opt=save-temps" />
 <Add option="--plugin-opt=-pi32v2-enable-rep-memop" />
+<Add option="--plugin-opt=-warn-stack-size=256" />
 <Add option="--sort-common" />
-<Add option="--dont-complain-call-overflow" />
-<Add option="--plugin-opt=-enable-movable-region=true" />
-<Add option="--plugin-opt=-movable-region-section-prefix=.movable.slot." />
-<Add option="--plugin-opt=-movable-region-stub-section-prefix=.movable.stub." />
-<Add option="--plugin-opt=-movable-region-prefix=.movable.region." />
-<Add option="--plugin-opt=-movable-region-stub-prefix=__movable_stub_" />
-<Add option="--plugin-opt=-movable-region-stub-swi-number=-2" />
-<Add option="--plugin-opt=-movable-region-map-file-list=apps/soundbox/movable/funcname.txt" />
-<Add option="--plugin-opt=-movable-region-section-map-file-list=apps/soundbox/movable/section.txt" />
-<Add option="--plugin-opt=-movable-region-exclude-func-file-list=apps/soundbox/movable/exclude.txt" />
 <Add option="--plugin-opt=-used-symbol-file=cpu/br25/sdk_used_list.used" />
+<Add option="--plugin-opt=-pi32v2-large-program=true" />
 <Add option="--gc-sections" />
 <Add option="--start-group" />
 <Add option="include_lib/liba/br25/cpu.a" />
@@ -193,6 +191,7 @@
 <Add option="include_lib/liba/br25/libSplittingFilter_pi32v2_OnChip.a" />
 <Add option="include_lib/liba/br25/libDelayEstimate_pi32v2_OnChip.a" />
 <Add option="include_lib/liba/br25/libSingleMicSystem_pi32v2_OnChip.a" />
+<Add option="include_lib/liba/br25/libSMS_TDE_pi32v2_OnChip.a" />
 <Add option="include_lib/liba/br25/compressor.a" />
 <Add option="include_lib/liba/br25/crossover_coff.a" />
 <Add option="include_lib/liba/br25/limiter.a" />
@@ -250,7 +249,7 @@
 <Add option="--end-group" />
 <Add option="-Tcpu/br25/sdk.ld" />
 <Add option="-M=cpu/br25/tools/sdk.map" />
-<Add library="C:\JL\pi32\pi32v2-lib\r3\libm.a" />
+<Add library="C:\JL\pi32\pi32v2-lib\r3-large\libm.a" />
 </Linker>
 <ExtraCommands>
 <Add before="$compiler $options $includes -D__LD__ -E -P cpu\br25\sdk_used_list.c -o cpu\br25\sdk_used_list.used" />
@@ -946,6 +945,7 @@
 <Unit filename="cpu/br25/audio_dec/tone_player.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="cpu/br25/audio_demo/audio_cvp_demo.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="cpu/br25/audio_demo/audio_fft_demo.c"><Option compilerVer="CC"/></Unit>
+<Unit filename="cpu/br25/audio_demo/audio_link_demo.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="cpu/br25/audio_effect/audio_autotune_demo.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="cpu/br25/audio_effect/audio_autotune_demo.h" />
 <Unit filename="cpu/br25/audio_effect/audio_ch_swap_demo.c"><Option compilerVer="CC"/></Unit>

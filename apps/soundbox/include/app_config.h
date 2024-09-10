@@ -45,7 +45,11 @@
 
 #define SD_BAUD_RATE_CHANGE_WHEN_SCAN                                   (12000000L)
 
+#ifdef CONFIG_LARGE_PROGRAM_ENABLE
+#define VM_SPI_CODE_SEC_AT_DATA_RAM                                     1
+#else
 #define VM_SPI_CODE_SEC_AT_DATA_RAM                                     0
+#endif
 
 #if (!VM_SPI_CODE_SEC_AT_DATA_RAM)
 #define TCFG_VM_SPI_CODE_AT_RAM_DYANMIC                                 1

@@ -218,6 +218,9 @@ void setup_arch()
 
     /*interrupt_init();*/
 
+    //上电初始所有io
+    port_init();
+
 #if (defined CONFIG_DEBUG_ENABLE) || (defined CONFIG_DEBUG_LITE_ENABLE)
     debug_uart_init(NULL);
 

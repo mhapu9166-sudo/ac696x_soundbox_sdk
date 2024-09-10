@@ -18,24 +18,24 @@ TOOL_DIR := C:/JL/pi32/bin
 CC    := clang.exe
 CXX   := clang.exe
 LD    := pi32v2-lto-wrapper.exe
-AR    := pi32v2-lto-ar.exe
+AR    := llvm-ar.exe
 MKDIR := mkdir_win -p
 RM    := rm -rf
 
-SYS_LIB_DIR := C:/JL/pi32/pi32v2-lib/r3
+SYS_LIB_DIR := C:/JL/pi32/pi32v2-lib/r3-large
 SYS_INC_DIR := C:/JL/pi32/pi32v2-include
 EXT_CFLAGS  := # Windows 下不需要 -D__SHELL__
 export PATH:=$(TOOL_DIR);$(PATH)
 
 ## 后处理脚本
 FIXBAT          := tools\utils\fixbat.exe # 用于处理 utf8->gbk 编码问题
-POST_SCRIPT     := cpu\br25\tools\download.bat
-RUN_POST_SCRIPT := $(POST_SCRIPT)
+POST_SCRIPT     := cpu/br25/tools/download.bat
+RUN_POST_SCRIPT := cpu\br25\tools\download.bat
 else
 # Linux 下工具链位置
 TOOL_DIR := /opt/jieli/pi32v2/bin
 CC    := clang
-CXX   := clang++
+CXX   := clang
 LD    := lto-wrapper
 AR    := lto-ar
 MKDIR := mkdir -p
@@ -44,7 +44,7 @@ export OBJDUMP := $(TOOL_DIR)/objdump
 export OBJCOPY := $(TOOL_DIR)/objcopy
 export OBJSIZEDUMP := $(TOOL_DIR)/objsizedump
 
-SYS_LIB_DIR := $(TOOL_DIR)/../lib/r3
+SYS_LIB_DIR := $(TOOL_DIR)/../lib/r3-large
 SYS_INC_DIR := $(TOOL_DIR)/../include
 EXT_CFLAGS  := -D__SHELL__ # Linux 下需要这个保证正确处理 download.c
 export PATH:=$(TOOL_DIR):$(PATH)
@@ -82,6 +82,11 @@ CFLAGS := \
 	-fprefer-gnu-section \
 	-Wno-shift-negative-value \
 	-Wundef \
+	-Wframe-larger-than=256 \
+	-Wincompatible-pointer-types \
+	-Wreturn-type \
+	-Wimplicit-function-declaration \
+	-mllvm -pi32v2-large-program=true \
 	-fms-extensions \
 	-w \
 
@@ -98,6 +103,7 @@ DEFINES := \
 	-DCONFIG_RELEASE_ENABLE \
 	-DCONFIG_EQ_SUPPORT_ASYNC \
 	-DCONFIG_MIXER_CYCLIC \
+	-DCONFIG_LARGE_PROGRAM_ENABLE \
 	-DCONFIG_FREE_RTOS_ENABLE \
 	-DSUPPORT_BLUETOOTH_PROFILE_RELEASE \
 	-DCONFIG_SOUNDBOX \
@@ -638,6 +644,7 @@ c_SRC_FILES := \
 	cpu/br25/audio_dec/tone_player.c \
 	cpu/br25/audio_demo/audio_cvp_demo.c \
 	cpu/br25/audio_demo/audio_fft_demo.c \
+	cpu/br25/audio_demo/audio_link_demo.c \
 	cpu/br25/audio_effect/audio_autotune_demo.c \
 	cpu/br25/audio_effect/audio_ch_swap_demo.c \
 	cpu/br25/audio_effect/audio_dynamic_eq_demo.c \
@@ -736,18 +743,10 @@ LFLAGS := \
 	--plugin-opt=-dont-used-symbol-list=malloc,free,sprintf,printf,puts,putchar \
 	--plugin-opt=save-temps \
 	--plugin-opt=-pi32v2-enable-rep-memop \
+	--plugin-opt=-warn-stack-size=256 \
 	--sort-common \
-	--dont-complain-call-overflow \
-	--plugin-opt=-enable-movable-region=true \
-	--plugin-opt=-movable-region-section-prefix=.movable.slot. \
-	--plugin-opt=-movable-region-stub-section-prefix=.movable.stub. \
-	--plugin-opt=-movable-region-prefix=.movable.region. \
-	--plugin-opt=-movable-region-stub-prefix=__movable_stub_ \
-	--plugin-opt=-movable-region-stub-swi-number=-2 \
-	--plugin-opt=-movable-region-map-file-list=apps/soundbox/movable/funcname.txt \
-	--plugin-opt=-movable-region-section-map-file-list=apps/soundbox/movable/section.txt \
-	--plugin-opt=-movable-region-exclude-func-file-list=apps/soundbox/movable/exclude.txt \
 	--plugin-opt=-used-symbol-file=cpu/br25/sdk_used_list.used \
+	--plugin-opt=-pi32v2-large-program=true \
 	--gc-sections \
 	--start-group \
 	include_lib/liba/br25/cpu.a \
@@ -770,6 +769,7 @@ LFLAGS := \
 	include_lib/liba/br25/libSplittingFilter_pi32v2_OnChip.a \
 	include_lib/liba/br25/libDelayEstimate_pi32v2_OnChip.a \
 	include_lib/liba/br25/libSingleMicSystem_pi32v2_OnChip.a \
+	include_lib/liba/br25/libSMS_TDE_pi32v2_OnChip.a \
 	include_lib/liba/br25/compressor.a \
 	include_lib/liba/br25/crossover_coff.a \
 	include_lib/liba/br25/limiter.a \
@@ -911,38 +911,38 @@ endif
 
 $(BUILD_DIR)/%.c.o : %.c
 	$(info +CC $<)
-	@$(MKDIR) $(@D)
-	@$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
+	$(QUITE) $(MKDIR) $(@D)
+	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
 	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/%.S.o : %.S
 	$(info +AS $<)
-	@$(MKDIR) $(@D)
-	@$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
+	$(QUITE) $(MKDIR) $(@D)
+	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
 	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/%.s.o : %.s
 	$(info +AS $<)
-	@$(MKDIR) $(@D)
-	@$(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
+	$(QUITE) $(MKDIR) $(@D)
+	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
 	$(QUITE) $(CC) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/%.cpp.o : %.cpp
 	$(info +CXX $<)
-	@$(MKDIR) $(@D)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
+	$(QUITE) $(MKDIR) $(@D)
+	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
 	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/%.cxx.o : %.cxx
 	$(info +CXX $<)
-	@$(MKDIR) $(@D)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
+	$(QUITE) $(MKDIR) $(@D)
+	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
 	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
 
 $(BUILD_DIR)/%.cc.o : %.cc
 	$(info +CXX $<)
-	@$(MKDIR) $(@D)
-	@$(CXX) $(CFLAGS) $(CXXFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
+	$(QUITE) $(MKDIR) $(@D)
+	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -MM -MT $@ $< -o $(@:.o=.d)
 	$(QUITE) $(CXX) $(CXXFLAGS) $(CFLAGS) $(DEFINES) $(INCLUDES) -c $< -o $@
 
 -include $(DEP_FILES)

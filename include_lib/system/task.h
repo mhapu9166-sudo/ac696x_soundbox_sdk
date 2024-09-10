@@ -27,6 +27,7 @@ int task_delete(const char *name);
 
 int task_kill(const char *name);
 
+int os_cpu_usage(const char *task_name, int *usage);
 
 
 

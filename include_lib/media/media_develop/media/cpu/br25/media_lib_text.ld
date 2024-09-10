@@ -397,6 +397,10 @@
 		*(.mic_cap_const)
 		*(.sbc_hwaccel_code)
 		*(.sbc_hwaccel_const)
+		*(.specshow_code)
+		*(.specshow_const)
+		*(.specshow_sparse_code)
+		*(.specshow_sparse_const)
 
 		. = ALIGN(4);
     	_audio_decoder_begin = .;

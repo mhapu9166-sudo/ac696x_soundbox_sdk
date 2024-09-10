@@ -118,7 +118,15 @@ extern const u8 sdp_pbap_service_data[];
 u8 pbap_profile_support = 1;
 SDP_RECORD_HANDLER_REGISTER(pbap_sdp_record_item) = {
     .service_record = (u8 *)sdp_pbap_service_data,
-    .service_record_handle = 0x00010007,
+    .service_record_handle = 0x00010008,
+};
+#endif
+#if (USER_SUPPORT_PROFILE_MAP==1)
+extern const u8 sdp_map_mce_service_data[];
+u8 map_profile_support = 1;
+SDP_RECORD_HANDLER_REGISTER(map_sdp_record_item) = {
+    .service_record = (u8 *)sdp_map_mce_service_data,
+    .service_record_handle = 0x00010009,
 };
 #endif
 /*注意hid_conn_depend_on_dev_company置1之后，安卓手机会默认断开HID连接 */

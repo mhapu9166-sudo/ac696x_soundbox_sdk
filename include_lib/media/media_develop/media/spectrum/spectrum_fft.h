@@ -73,4 +73,8 @@ int audio_spectrum_fft_get_num(spectrum_fft_hdl *hdl);
 */
 /*----------------------------------------------------------------------------*/
 short *audio_spectrum_fft_get_val(spectrum_fft_hdl *hdl);
+
+//获取每个频谱之对应的中心截止频率
+float *audio_spectrum_get_centerfreq(spectrum_fft_hdl *hdl);
+
 #endif

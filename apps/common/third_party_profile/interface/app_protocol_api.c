@@ -808,7 +808,7 @@ static const struct callback_register_t dma_callback = {
     .check_tws_role_is_master_register = dma_is_tws_master_callback_register,
     .tx_resume = dma_tx_resume_register,
     .rx_resume = dma_rx_resume_register,
-    /*.get_battery = dma_get_battery_callback_register,*/
+    .get_battery = dma_get_battery_callback_register,
 };
 
 static const struct app_ctrl_operation_t dma_ctrl = {

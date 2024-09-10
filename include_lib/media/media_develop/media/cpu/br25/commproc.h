@@ -67,6 +67,11 @@ struct aec_s_attr {
     float ANS_AggressFactor;
     float ANS_MinSuppress;
     float ANS_NoiseLevel;
+    int (*cvp_advanced_options)(void *aec,
+                                void *nlp,
+                                void *ns,
+                                void *tde,
+                                void *agc);
     int (*aec_probe)(s16 *dat, u16 len);
     int (*aec_post)(s16 *dat, u16 len);
     int (*output_handle)(s16 *dat, u16 len);

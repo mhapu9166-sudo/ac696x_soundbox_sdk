@@ -603,8 +603,8 @@ extern void audio_adda_gain_dump(void);//打印所有adc,dac的增益
 static void audio_config_trace(void *priv)
 {
     printf(">>Audio_Config_Trace:\n");
-    //audio_adda_gain_dump();
-    //audio_adda_dump();
+    audio_adda_gain_dump();
+    /* audio_adda_dump(); */
     //mem_stats();
 }
 

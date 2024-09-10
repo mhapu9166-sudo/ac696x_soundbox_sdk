@@ -1304,13 +1304,13 @@ void mic_tunning_eq_update(u8 index, float gain)
     } else if (gain < -12) {
         gain = 	-12;
     }
+    mic_high_bass_eq_seg[index].gain = gain;
     mic_tunning_eq_parm.seg[index].gain = gain;
     /* log_d("mic tunning eq index %d, %d\n", index, (int)gain); */
     struct audio_eq *hdl = get_cur_eq_hdl_by_name(AEID_MIC_TUNNING_EQ);
     if (hdl) {
-        cur_eq_set_update(AEID_MIC_TUNNING_EQ, &mic_tunning_eq_parm.seg[index], mic_tunning_eq_parm.seg_num, 1);
+        cur_eq_set_update(AEID_MIC_TUNNING_EQ, &mic_tunning_eq_parm.seg[index], mic_tunning_eq_parm.seg_num, 0);
     }
-
 }
 /*
 *混响切换模式时更新高低音参数
@@ -1322,7 +1322,7 @@ void mic_tunning_eq_update_parm(u8 mode)
     struct audio_eq *hdl = get_cur_eq_hdl_by_name(AEID_MIC_TUNNING_EQ);
     for (int i = 0; i < seg_num; i++) {
         if (hdl) {
-            cur_eq_set_update(AEID_MIC_TUNNING_EQ, &mic_tunning_eq_parm.seg[i], mic_tunning_eq_parm.seg_num, 1);
+            cur_eq_set_update(AEID_MIC_TUNNING_EQ, &mic_tunning_eq_parm.seg[i], mic_tunning_eq_parm.seg_num, 0);
         }
     }
 #endif

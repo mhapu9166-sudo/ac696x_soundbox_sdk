@@ -35,13 +35,27 @@ void app_entry_idle()
     app_task_switch_to(APP_IDLE_TASK);
 }
 
-
+extern u8 vddiom_trim_level;
 void vddiom_set_dynamic(u8 level)
 {
 #if ((defined TCFG_VDDIO_SET_DYNAMIC_EN) && TCFG_VDDIO_SET_DYNAMIC_EN)
+
     local_irq_disable();
+    if (level == TCFG_LOWPOWER_VDDIOM_LEVEL) {
+        level = vddiom_trim_level;
+        log_info(">>>>>vddim_trim  %d\n", vddiom_trim_level);
+    } else {
+        if (vddiom_trim_level > TCFG_LOWPOWER_VDDIOM_LEVEL) {
+            if (level != VDDIOM_VOL_36V) {
+                level++;
+            }
+        } else if (vddiom_trim_level < TCFG_LOWPOWER_VDDIOM_LEVEL) {
+            level--;
+        }
+    }
+
     if (GET_VDDIOM_VOL() != level) {
-        printf(">>>>>VDDIOM_VOL_LEVEL_SEL  %d\n", level);
+        log_info(">>>>>VDDIOM_VOL_LEVEL_SEL  %d\n", level);
         VDDIOM_VOL_SEL(level);
     }
     local_irq_enable();

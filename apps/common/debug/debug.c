@@ -55,8 +55,6 @@ void log_putbyte(char c)
 
 int assert_printf(const char *format, ...)
 {
-    cpu_assert_debug();
-
     return 0;
 }
 

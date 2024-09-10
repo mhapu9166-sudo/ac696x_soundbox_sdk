@@ -1014,6 +1014,19 @@ u8	mic_capless_adjust_bud = MIC_CAPLESS_ADJUST_BUD_DEFAULT;
 u8	mic_capless_adjust_bud = MIC_CAPLESS_ADJUST_BUD;
 #endif
 
+//是否使能省电容mic收敛值校验功能
+#define ADJUST_VALUE_CHECK_EN  0
+
+#if ADJUST_VALUE_CHECK_EN
+static u8 adjust_cnt;
+static u8 adjust_err_cnt;
+static s32 last_dacr32_ok = 0; //用来记录收敛成功的值
+//设置校验失败几次就停止收敛校准
+const u8 target_adjust_err_cnt = 3;
+//设置要收敛成功几次
+const u8 target_adjust_cnt = 3;
+#endif
+
 s16 read_capless_DTB(void)
 {
     s16 dacr32 = 32767;
@@ -1105,10 +1118,37 @@ void ladc_capless_adjust_post(s32 dacr32, u8 begin)
             /*调整稳定*/
             if ((dacr32_diff > -DIFF_RANGE) && (dacr32_diff < DIFF_RANGE)) {
                 log_info("adjust_OK:%d\n", dacr32);
-                adjust_complete = 1;
-#if TCFG_MC_BIAS_AUTO_ADJUST
-                mic_capless_feedback_toggle(0);
+
+#if ADJUST_VALUE_CHECK_EN
+                if (adjust_cnt > 0) { //已经有一次校准成功的值才能比较
+                    dacr32_diff = dacr32 - last_dacr32_ok;
+                    if ((dacr32_diff > -DIFF_RANGE) && (dacr32_diff < DIFF_RANGE)) { //两次校准成功的值收敛
+
+                    } else {
+                        adjust_cnt = 0;
+                        adjust_err_cnt++;
+                    }
+
+                }
+                last_dacr32_ok = dacr32;
+
+                adjust_cnt++;
+
+                /* printf("enter app_audio.c %d,dacr32:%d,last_dacr32:%d,adjust_cnt:%d\n",__LINE__,dacr32,last_dacr32_ok,adjust_cnt); */
+
+                if (adjust_cnt == target_adjust_cnt || adjust_err_cnt == target_adjust_err_cnt) {
+                    if (adjust_err_cnt == target_adjust_err_cnt) {
+                        printf("err: mic trim failed!!!!!!!  %d,%d\n", last_dacr32_ok, dacr32);
+                    }
+#else
+                if (1) {
 #endif
+                    adjust_complete = 1;
+#if TCFG_MC_BIAS_AUTO_ADJUST
+                    mic_capless_feedback_toggle(0);
+#endif
+                }  //end of if(adjust_cnt == target_adjust_cnt)
+
             }
         }
     }
@@ -1491,6 +1531,11 @@ void _audio_dac_trim_hook(u8 pos)
             ret = mic_capless_auto_adjust();
             if (ret == MC_ERR_MIC_OFFLINE) {
                 log_info("mic offline,return\n");
+                //恢复DAC的电源位,避免上电产生明显杂声
+                SFR(JL_ANA->DAA_CON0,  6,  1,  0);          	// AUDIO_VBIAS_EN_11v
+                SFR(JL_ANA->DAA_CON0,  5,  1,  0);          	// AUDIO_IBIAS_EN_11v
+                SFR(JL_ANA->DAA_CON2, 19,  1,  0);          	// VCM_EN_11v
+                delay(1000);//延时越大改善程度越好
                 return;
             }
             /*
@@ -1521,6 +1566,11 @@ void _audio_dac_trim_hook(u8 pos)
         }
     }
     mic_capless_feedback_sw = 0;
+    //恢复DAC的电源位,避免上电产生明显杂声
+    SFR(JL_ANA->DAA_CON0,  6,  1,  0);          	// AUDIO_VBIAS_EN_11v
+    SFR(JL_ANA->DAA_CON0,  5,  1,  0);          	// AUDIO_IBIAS_EN_11v
+    SFR(JL_ANA->DAA_CON2, 19,  1,  0);          	// VCM_EN_11v
+    delay(1000);//延时越大改善程度越好
 #endif/*TCFG_MC_BIAS_AUTO_ADJUST*/
 }
 #endif/*TCFG_MIC_CAPLESS_ENABLE*/
@@ -1820,4 +1870,34 @@ int audio_output_sync_stop(void)
 }
 
 #endif
+
+void audio_adda_dump(void) //打印所有的dac,adc寄存器
+{
+    printf("DAC_VL0:%x", JL_AUDIO->DAC_VL0);
+    printf("DAC_TM0:%x", JL_AUDIO->DAC_TM0);
+    printf("DAC_DTB:%x", JL_AUDIO->DAC_DTB);
+    printf("DAC_CON:%x", JL_AUDIO->DAC_CON);
+    printf("ADC_CON:%x", JL_AUDIO->ADC_CON);
+    printf("DAC RES: DA0:0x%x DA1:0x%x DA2:0x%x DA3:0x%x DA4:0x%x DA7:0x%x\n,ADC RES:ADA0:0X%x ADA1:0X%x ADA2:0X%x  ADA3:0X%x\n", \
+           JL_ANA->DAA_CON0, JL_ANA->DAA_CON1, JL_ANA->DAA_CON2, JL_ANA->DAA_CON3, JL_ANA->DAA_CON4, JL_ANA->DAA_CON7, \
+           JL_ANA->ADA_CON0, JL_ANA->ADA_CON1, JL_ANA->ADA_CON2, JL_ANA->ADA_CON3);
+}
+
+void audio_adda_gain_dump(void)//打印所有adc,dac的增益
+{
+    int dac_again_max = 31;
+    u8 dac_again_fl = JL_ANA->DAA_CON1 & 0x1F;
+    u8 dac_again_fr = (JL_ANA->DAA_CON1 >> 5) & 0x1F;
+
+    int dac_dgain_max = 16384;
+    u32 dac_dgain_fl = JL_AUDIO->DAC_VL0 & 0xFFFF;
+    u32 dac_dgain_fr = (JL_AUDIO->DAC_VL0 >> 16) & 0xFFFF;
+
+    u8 mic0_gain = (JL_ANA->ADA_CON1) & 0x1F;
+    u8 mic0_db = ~(JL_ANA->ADA_CON1 >> 16) & 0x1; //0db还是6db
+
+    u8 linein_l_gain = (JL_ANA->ADA_CON1 >> 5) & 0xF;
+    printf("MIC_G:%d,MIC_6dB_EN:%d, linein_gain:%d, DAC_AG_MAX:%d,DAC_AG:%d,%d,DAC_DG_MAX:%d,DAC_DG:%d,%d\n", mic0_gain, mic0_db, linein_l_gain, dac_again_max, dac_again_fl, dac_again_fr, dac_dgain_max, dac_dgain_fl, dac_dgain_fr);
+
+}
 

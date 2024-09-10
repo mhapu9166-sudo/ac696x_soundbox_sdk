@@ -178,6 +178,13 @@ const int WAV_MAX_BITRATEV = (48 * 2 * 32);
 
 #endif
 
+// 解码一次输出点数,建议范围32到900,例如128代表128对点
+// 超过128时，解码需要使用malloc，如config_wav_dec_use_malloc=1
+const int  WAV_DECODER_PCM_POINTS = 128;
+
+// output超过128时，如果不使用malloc，需要增大对应buf
+// 可以看打印中解码器需要的大小，一般输出每增加1长度增加4个字节
+int wav_mem_ext[(1336  + 3) / 4] SEC(.wav_mem); //超过128要增加这个数组的大小
 
 #if TCFG_DEC2TWS_ENABLE || SOUNDCARD_ENABLE || TCFG_MIC_EFFECT_ENABLE || RECORDER_MIX_EN || TCFG_USER_EMITTER_ENABLE
 
@@ -211,6 +218,12 @@ const int config_mixer_task = 1;
 #else
 const int config_mixer_task = 0;
 #endif
+
+const int MP3_SEARCH_MAX = 200; //本地解码设成200， 网络解码可以设成3
+const int MP3_TGF_TWS_EN = 1;   //tws解码使能
+const int MP3_TGF_POSPLAY_EN = 1; //定点播放 获取ms级别时间 接口使能
+const int MP3_TGF_AB_EN = 1;   //AB点复读使能
+const int MP3_TGF_FASTMO = 0;  //快速解码使能【默认关闭，之前给一个sdk单独加的，配置是否解高频，解双声道等】
 
 // tws音频解码自动设置输出声道。
 // 单声道：AUDIO_CH_L/AUDIO_CH_R。双声道：AUDIO_CH_DUAL_L/AUDIO_CH_DUAL_R

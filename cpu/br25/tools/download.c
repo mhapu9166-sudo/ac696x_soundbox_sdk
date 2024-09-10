@@ -122,7 +122,11 @@ NICKNAME="br_standard_608n"
 cp soundbox/standard_608n/isd_config.ini ./
 #else
 NICKNAME="br25_standard"
+#ifdef CONFIG_LARGE_PROGRAM_ENABLE
+cp soundbox/standard/isd_config_large.ini ./isd_config.ini
+#else /* #ifdef CONFIG_LARGE_PROGRAM_ENABLE */
 cp soundbox/standard/isd_config.ini ./
+#endif /* #ifdef CONFIG_LARGE_PROGRAM_ENABLE */
 #endif
 
 #endif
@@ -249,7 +253,13 @@ soundbox\standard_608n\download.bat
 copy app.bin soundbox\standard\app.bin
 copy br25loader.bin soundbox\standard\br25loader.bin
 
-soundbox\standard\download.bat
+#ifdef CONFIG_LARGE_PROGRAM_ENABLE
+set ini_cfg=isd_config_large.ini
+#else /* #ifdef CONFIG_LARGE_PROGRAM_ENABLE */
+set ini_cfg=isd_config.ini
+#endif /* #ifdef CONFIG_LARGE_PROGRAM_ENABLE */
+
+soundbox\standard\download.bat %ini_cfg%
 #endif
 #endif
 

@@ -1004,7 +1004,6 @@ void board_power_init(void)
 {
     log_info("Power init : %s", __FILE__);
 
-    power_init(&power_param);
 
     power_set_callback(TCFG_LOWPOWER_LOWPOWER_SEL, sleep_enter_callback, sleep_exit_callback, board_set_soft_poweroff);
 
@@ -1019,6 +1018,7 @@ void board_power_init(void)
 
 static void board_power_wakeup_init(void)
 {
+    power_init(&power_param);
     power_wakeup_init(&wk_param);
     key_wakeup_disable();
 #if TCFG_POWER_ON_NEED_KEY

@@ -173,7 +173,7 @@ CHARGE_PLATFORM_DATA_END()
 ALINK_PARM alink_param = {
     //portA: MCLK:PA2 SCLK:PA3  LRCK:PA4 CH0:PA0 CH1:PA1 CH2:PA5 CH3:PA6
     //portB: MCLK:PC2 SCLK:PA5  LRCK:PA6 CH0:PA0 CH1:PA2 CH2:PA3 CH3:PA4
-    .port_select = TCFG_IIS_OUTPUT_PORTA,
+    .port_select = TCFG_IIS_OUTPUT_PORT,
     .ch_cfg[0].enable = 1,
     .ch_cfg[2].enable = 1,
     .mode = ALINK_MD_IIS,
@@ -1044,7 +1044,6 @@ void board_power_init(void)
 {
     log_info("Power init : %s", __FILE__);
 
-    power_init(&power_param);
 
     power_set_callback(TCFG_LOWPOWER_LOWPOWER_SEL, sleep_enter_callback, sleep_exit_callback, board_set_soft_poweroff);
 
@@ -1072,6 +1071,7 @@ void board_power_init(void)
 
 static void board_power_wakeup_init(void)
 {
+    power_init(&power_param);
     power_wakeup_init(&wk_param);
     key_wakeup_disable();
 #if TCFG_POWER_ON_NEED_KEY

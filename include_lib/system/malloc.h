@@ -5,6 +5,12 @@
 extern "C" {
 #endif
 
+typedef enum {
+    P_MEMORY_TOTAL,
+    P_MEMORY_UNUSED,
+    P_MEMORY_USED,
+} MEMORY_TYPE;
+
 extern void *malloc(size_t size);
 extern void *zalloc(size_t size);
 extern void *calloc(size_t count, size_t size);
@@ -29,6 +35,17 @@ void mem_stats(void);
 size_t xPortGetFreeHeapSize(void);
 size_t xPortGetMinimumEverFreeHeapSize(void);
 size_t xPortGetPhysiceMemorySize(void);
+
+/* ---------------------------------------------------------------------------- */
+/**
+ * @brief :获取物理内存的大小
+ *
+ * @param type: 需要获取的内存类型;
+ *
+ * @return : 对应类型物理内存大小
+ */
+/* ---------------------------------------------------------------------------- */
+size_t memory_get_size(MEMORY_TYPE type);
 
 /*
  *  --Physic Memory

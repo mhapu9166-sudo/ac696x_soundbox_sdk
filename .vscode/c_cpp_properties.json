@@ -11,6 +11,7 @@
                 "CONFIG_RELEASE_ENABLE",
                 "CONFIG_EQ_SUPPORT_ASYNC",
                 "CONFIG_MIXER_CYCLIC",
+                "CONFIG_LARGE_PROGRAM_ENABLE",
                 "CONFIG_FREE_RTOS_ENABLE",
                 "SUPPORT_BLUETOOTH_PROFILE_RELEASE",
                 "CONFIG_SOUNDBOX",

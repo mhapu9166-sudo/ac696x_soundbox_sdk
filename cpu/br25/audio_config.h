@@ -67,6 +67,7 @@
 
 #define TCFG_ESCO_PLC				1	//通话丢包修复
 #define TCFG_DIG_PHASE_INVERTER_EN	1  //数字反相器，用来矫正DAC的输出相位
+#define TCFG_AUDIO_CONFIG_TRACE		0	//音频模块配置跟踪查看
 
 #ifdef CONFIG_SOUNDBOX_FLASH_256K
 #define TCFG_ESCO_LIMITER			0  	//通话近端底噪/限幅器

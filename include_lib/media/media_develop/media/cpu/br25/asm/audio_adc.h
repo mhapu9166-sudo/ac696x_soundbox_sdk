@@ -168,6 +168,14 @@ int audio_adc_set_buffs(struct audio_adc_ch *ch, s16 *bufs, u16 buf_size, u8 buf
 int audio_adc_linein_start(struct audio_adc_ch *ch);
 int audio_adc_linein_close(struct audio_adc_ch *ch);
 
+
+/* 开启mic 的电源,在不开DAC的时候需要调用此函数来让mic正常工作 */
+/*
+ *pwr_en 是否开启mic的电源需要的寄存器位
+ *0:关闭对应寄存器位
+ *1:开启对应寄存器位
+ */
+int audio_mic_pwr_ctl(bool pwr_en);
 /*
 *********************************************************************
 *                  Audio ADC Dither Amplitude

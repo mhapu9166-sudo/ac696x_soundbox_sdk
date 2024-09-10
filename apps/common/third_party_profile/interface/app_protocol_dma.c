@@ -28,8 +28,8 @@
 
 #if DMA_PRODUCT_INFO_TEST
 static const char *dma_product_id  = "asoYwYghv0fy6HFexl6bTIZUHjyZGnEH";
-static const char *dma_triad_id    = "0004BcJb0000000200000006";
-static const char *dma_secret      = "c2485845b6f3640a";
+static const char *dma_triad_id    = "0023gare0000000400000001";
+static const char *dma_secret      = "508a16e3ad18acc3";
 #endif
 static const char *dma_product_key = "Yg5Xb2NOK01bgB9csSUHAAgG4lUjMXXZ";
 
@@ -52,9 +52,10 @@ static u16 dma_get_one_info(const u8 *in, u8 *out)
     return read_len;
 }
 
+static u8 mac_addr[6];
 const u8 *get_dma_mac_addr()
 {
-    u8 mac_addr[6];
+    printf("===get_dma_mac_addr===\n");
     memcpy(mac_addr, bt_get_mac_addr(), 6);
 #if TCFG_USER_TWS_ENABLE
     int read_len;
@@ -136,10 +137,10 @@ void dueros_dma_manufacturer_info_init()
         app_protocol_set_info_group(DMA_HANDLER_ID, NULL);
     }
 
-#if 0
+#if 1
     //c7:f4:27:e6:2f:d8
-    // u8 mac[] = {0xF4, 0x43, 0x8D, 0x29, 0x17, 0x02};
-    u8 mac[] = {0xC7, 0xF4, 0x27, 0xE6, 0x2F, 0xD8};
+    u8 mac[] = {0xF4, 0x43, 0x8D, 0x29, 0x17, 0x02};
+    //u8 mac[] = {0xC7, 0xF4, 0x27, 0xE6, 0x2F, 0xD8};
     u8 ble_mac[6];
     void bt_update_mac_addr(u8 * addr);
     void lmp_hci_write_local_address(const u8 * addr);

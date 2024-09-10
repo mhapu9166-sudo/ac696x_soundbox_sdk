@@ -227,7 +227,7 @@ int midi_init(void *info)
 void midi_ioctrl(u32 cmd, void *priv)
 {
     struct file_dec_hdl *dec = get_file_dec_hdl();	// 文件解码句柄
-    if (dec) {
+    if (!dec) {
         log_e("file dec NULL\n");
         return ;
     }

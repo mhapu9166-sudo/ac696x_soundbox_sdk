@@ -1,5 +1,5 @@
 .section .sys.version, "ax"
 
-.long 201924397 
-//.asciz "????-@20220526-$dacf791"
-.asciz "AC696N_V160-@20220526-$dacf791"
+.long 252233463 
+//.asciz "????-@20231229-$53aafb265"
+.asciz "AC696N_V160-@20231229-$53aafb265"
