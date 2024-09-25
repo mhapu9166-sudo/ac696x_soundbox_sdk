@@ -765,7 +765,13 @@ void bt_open_phone_wait_pair(void)
 {
     /* if (!(gtws.state & BT_TWS_PHONE_CONNECTED)) { //没连接手机 */
     if (!(tws_api_get_tws_state() & TWS_STA_PHONE_CONNECTED)) {
-        tws_open_phone_wait_pair(bt_get_tws_device_indicate(NULL), bt_get_local_name());
+        extern u8 is_hid_mode(void);
+        if(is_hid_mode()/*hid 独立模式*/){
+            tws_open_phone_wait_pair(bt_get_tws_device_indicate(NULL), bt_get_hid_name());
+        }else{
+            tws_open_phone_wait_pair(bt_get_tws_device_indicate(NULL), bt_get_local_name());
+        }
+
     }
 }
 
@@ -1055,8 +1061,19 @@ __again:
              */
             if (get_current_poweron_memory_search_index(NULL)) {
                 bt_init_ok_search_index();
-                goto __again ;
             }
+            int ret = 0;
+            u8 addr[6];
+            u8 mac_buf_tmp[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+            ret = syscfg_read(VM_BT_MAC_ADDR, addr, 6);
+            if ((ret == 6) && memcmp(addr, mac_buf_tmp, 6)) {
+                memcpy(bt_user_priv_var.auto_connection_addr,addr,6);
+                bt_user_priv_var.auto_connection_counter = POWERON_AUTO_CONN_TIME * 1000; //8000ms
+                log_debug("start connect vm addr phone \n");
+                y_printf("回连手机\n");
+                goto __again ;
+            } 
+
             gtws.state &= ~BT_TWS_POWER_ON;
         }
     }

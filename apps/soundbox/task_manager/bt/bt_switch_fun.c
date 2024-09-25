@@ -874,6 +874,8 @@ void bt_task_init()
     __this->wait_exit = 0;
     __this->force_poweroff  = 0 ;
     __this->init_start = 0;//蓝牙协议栈已经开始初始化标志位
+    __this->hid_mode = !__this->hid_mode;
+    y_printf("\n\n\n >>>>>>> hid 模式 %d\n\n\n",__this->hid_mode);
 
     UI_SHOW_WINDOW(ID_WINDOW_BT);
     UI_SHOW_MENU(MENU_BT, 1000, 0, NULL);
@@ -926,7 +928,8 @@ void bt_task_start()
     bredr_handle_register();
     btstack_init();
 #if TCFG_USER_TWS_ENABLE
-    tws_profile_init();
+    if(!is_hid_mode())
+        tws_profile_init();
 #endif
 
     BT_STATE_INIT();

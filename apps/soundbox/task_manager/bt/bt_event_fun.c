@@ -68,6 +68,11 @@
 
 static int bt_switch_back_timer = 0;
 
+u8 user_bt_mac_cnt = 0;
+u8 user_bt_mac_is_conn = 0; //通过BIT位对设备进行标记，每个bit代表有一个设备(目前只有两个)
+u8 user_bt_mac_addr[6];
+u8 user_bt_hid_mac_addr[6];
+
 /*************************************************************
     此文件函数主要是蓝牙模式各种状态处理
 
@@ -234,7 +239,12 @@ void bt_set_led_status(u8 status)
 void bt_wait_phone_connect_control(u8 enable)
 {
 #if TCFG_USER_TWS_ENABLE
-    return;
+    if(is_hid_mode()){
+        //*  NULL
+    } else{
+        return;
+    }
+
 #endif
 
     if (enable && app_var.goto_poweroff_flag && (__this->exiting)) {
@@ -1111,8 +1121,31 @@ void  bt_status_init_ok(struct bt_event *bt)
 #endif
 
 
-
+    y_printf("上电回连记录 %d \n",get_current_poweron_memory_search_index(NULL));
+            // u8 addr[6];
+            // memset(addr, 0xFF, 6);
+            // if(is_hid_mode()){
+            //     syscfg_write(VM_BT_MAC_HID_ADDR, addr, 6);
+            // } else {
+            //     syscfg_write(VM_BT_MAC_ADDR, addr, 6);
+            // }
     bt_init_ok_search_index();
+    int ret = 0;
+    u8 addr[6];
+    u8 mac_buf_tmp[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+    if(is_hid_mode()){
+        ret = syscfg_read(VM_BT_MAC_HID_ADDR, addr, 6);
+    } else {
+        ret = syscfg_read(VM_BT_MAC_ADDR, addr, 6);
+    }
+    if ((ret == 6) && memcmp(addr, mac_buf_tmp, 6)) {
+        memcpy(bt_user_priv_var.auto_connection_addr,addr,6);
+        bt_user_priv_var.auto_connection_counter = POWERON_AUTO_CONN_TIME * 1000; //8000ms
+        log_debug("start connect vm addr phone \n");
+        y_printf("回连手机\n");
+    }else{
+        bt_user_priv_var.auto_connection_counter =  0;
+    }
     bt_set_led_status(STATUS_BT_INIT_OK);
 #if TCFG_CHARGESTORE_ENABLE || TCFG_TEST_BOX_ENABLE
     chargestore_set_bt_init_ok(1);
@@ -1123,7 +1156,11 @@ void  bt_status_init_ok(struct bt_event *bt)
     bt_wait_phone_connect_control(1);
 #else
 #if TCFG_USER_TWS_ENABLE
-    bt_tws_poweron();
+    if(is_hid_mode()){
+        bt_wait_connect_and_phone_connect_switch(0);
+    }else{
+        bt_tws_poweron();
+    }
 #elif TCFG_VIRTUAL_FAST_CONNECT_FOR_EMITTER
     bt_virtual_fast_connect_poweron(BT_RECEIVER_EN);
 #else
@@ -1167,6 +1204,15 @@ void bt_status_init_ok_background(struct bt_event *bt)
 /*----------------------------------------------------------------------------*/
 void bt_status_connect(struct bt_event *bt)
 {
+
+    u8 is_vm_dev = 0;
+    if(is_hid_mode()){
+        memcpy(user_bt_hid_mac_addr,bt->args,6);
+        syscfg_write(VM_BT_MAC_HID_ADDR, bt->args, 6);
+    }else{
+        memcpy(user_bt_mac_addr,bt->args,6);
+        syscfg_write(VM_BT_MAC_ADDR, bt->args, 6);
+    }
 
     sys_auto_sniff_controle(1, NULL);
     sys_auto_shut_down_disable();
@@ -1216,12 +1262,17 @@ void bt_status_connect(struct bt_event *bt)
 #endif
 
 #if TCFG_USER_TWS_ENABLE
-    if (!get_bt_tws_connect_status()) {   //如果对耳还未连接就连上手机，要切换闪灯状态
-        bt_set_led_status(STATUS_BT_CONN);
-    }
+    //*  hid 独立模式
+    if(is_hid_mode()){
+         bt_set_led_status(STATUS_BT_CONN);    //单台在此处设置连接状态,对耳的连接状态需要同步，在bt_tws.c中去设置
+    }else{
+        if (!get_bt_tws_connect_status()) {   //如果对耳还未连接就连上手机，要切换闪灯状态
+            bt_set_led_status(STATUS_BT_CONN);
+        }
 
-    if (bt_tws_phone_connected()) {
-        return ;
+        if (bt_tws_phone_connected()) {
+            return ;
+        }
     }
 #else
     bt_set_led_status(STATUS_BT_CONN);    //单台在此处设置连接状态,对耳的连接状态需要同步，在bt_tws.c中去设置
@@ -1348,6 +1399,21 @@ void bt_status_disconnect(struct bt_event *bt)
         }
     }
 #else
+    //*  hid 独立模式
+    if(is_hid_mode()){
+        if (!app_var.goto_poweroff_flag) { /*关机不播断开提示音*/
+            if (!__this->ignore_discon_tone) {
+                bt_tone_play_index(IDEX_TONE_BT_DISCONN, 1, NULL);
+            }
+        }
+        if (get_total_connect_dev() == 0) {    //已经没有设备连接
+            if (!app_var.goto_poweroff_flag) { /*关机时不改UI*/
+                bt_set_led_status(STATUS_BT_DISCONN);
+            }
+            sys_auto_shut_down_enable();
+        }
+        return;
+    }
 #if TCFG_USER_TWS_ENABLE
     if (!get_bt_tws_connect_status())
 #endif
@@ -1360,7 +1426,7 @@ void bt_status_disconnect(struct bt_event *bt)
     }
 #endif
 
-#if TCFG_USER_TWS_ENABLE
+#if 1
     STATUS *p_led = get_led_config();
     if (get_bt_tws_connect_status()) {
 #if TCFG_CHARGESTORE_ENABLE
@@ -2233,6 +2299,14 @@ void bt_hci_event_disconnect(struct bt_event *bt)
         }
     }
 #endif
+    //*  hid 独立模式
+    if(is_hid_mode()){
+        BT_STATE_SET_PAGE_SCAN_ENABLE();
+        user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_ENABLE, 0, NULL);
+        user_send_cmd_prepare(USER_CTRL_WRITE_CONN_ENABLE, 0, NULL);
+        return;
+    }
+
 
 #if TCFG_USER_TWS_ENABLE
     /* bt_tws_phone_disconnected(); */

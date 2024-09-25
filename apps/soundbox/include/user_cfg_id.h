@@ -66,6 +66,9 @@
 #define     VM_VIR_SUM_NSEC                  46
 #define     VM_DMA_MASTER_LIC                47
 
+#define 	VM_BT_MAC_ADDR	    		     48
+#define 	VM_BT_MAC_HID_ADDR			     49
+
 #if (VM_ITEM_MAX_NUM > 128)
 
 #define		CFG_FLASH_BREAKPOINT0		128

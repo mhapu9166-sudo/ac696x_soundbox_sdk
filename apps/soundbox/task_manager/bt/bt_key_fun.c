@@ -422,13 +422,29 @@ void user_change_profile_mode(u8 flag)
     } else {
         __change_hci_class_type(BD_CLASS_WEARABLE_HEADSET);
     }
+    // u8 local_addr[6];
+    // bt_get_vm_mac_addr(local_addr);
+    // local_addr[5]++;
+    // lmp_hci_write_local_address(local_addr);
     user_send_cmd_prepare(USER_CTRL_CMD_CHANGE_PROFILE_MODE, 0, NULL);
-    if (connect_last_device_from_vm()) {
-        /* log_debug("start connect vm addr phone \n"); */
+
+
+    int ret = 0;
+    u8 addr[6];
+    ret = syscfg_read(VM_BT_MAC_HID_ADDR, addr, 6);
+    if ((ret == 6)) {
+        log_debug("start connect vm addr phone \n");
+        user_send_cmd_prepare(USER_CTRL_START_CONNEC_VIA_ADDR, 6, addr);
     } else {
         user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_ENABLE, 0, NULL);
         user_send_cmd_prepare(USER_CTRL_WRITE_CONN_ENABLE, 0, NULL);
     }
+    extern u8 user_bt_mac_is_conn; //通过BIT位对设备进行标记，每个bit代表有一个设备(目前只有两个)
+    extern u8 user_bt_mac_addr[6];
+    // if(user_bt_mac_is_conn){
+    //     user_send_cmd_prepare(USER_CTRL_START_CONNEC_VIA_ADDR, 6, user_bt_mac_addr);
+    // }
+    
 }
 #endif
 

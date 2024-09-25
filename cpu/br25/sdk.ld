@@ -193,6 +193,26 @@
 EXTERN(
 _start
 
+
+
+
+tws_local_media_sync
+tws_afh_sync
+tws_ci_data
+tws_acl_data_sync
+tws_event_sync
+tws_conn_sync
+tws_lmp_slot_sync
+tws_low_latency
+tws_media_sync
+tws_power_balance
+tws_sync_call
+tws_tx_sync
+tws_link_sync
+
+
+
+
 fat_vfs_ops
 fat_sdfile_fat_ops
 
@@ -224,33 +244,12 @@ pcm_decoder
 
 
 mp3_decoder
-
-
-
-
-
-
-wma_decoder
 g729_decoder
-wav_decoder
 cvsd_encoder
 
 
 
 msbc_encoder
-
-
-
-mp3_encoder
-
-
-
-
-
-
-
-adpcm_encoder
-sbc_encoder
 );
 
 UPDATA_SIZE = 0x80;
@@ -398,11 +397,36 @@ SECTIONS
         adapter_encoder_begin = .;
         KEEP(*(.adapter_encoder))
         adapter_encoder_end = .;
+
+
+      *(.usr_timer_const)
+     *(.timer_const)
+     *(.cbuf_const)
+  *(.fm_data_const)
+  . = ALIGN(4);
+
   *(.usr_timer_code)
   *(.timer_code)
   *(.cbuf_code)
   *(.fm_data_code)
   . = ALIGN(4);
+
+
+
+
+
+
+  . = ALIGN(4);
+        *(.gpio_ram)
+  . = ALIGN(4);
+        *(.LED_code)
+
+  . = ALIGN(4);
+        *(.LED_const)
+  . = ALIGN(4);
+        *(.gpio_const_ram)
+
+
   . = ALIGN(4);
 
         __movable_region_start = .;
@@ -750,7 +774,7 @@ SECTIONS
   . = ALIGN(4);
         *(.pcm_code)
 
-
+        *(.pcm_const)
 
 
 
@@ -1051,7 +1075,7 @@ SECTIONS
   *(.audio_dec_file_const)
   *(.audio_dec_pcm_code)
 
-
+  *(.audio_dec_pcm_const)
 
   *(.audio_resample_code)
   *(.audio_resample_const)
@@ -1076,7 +1100,7 @@ SECTIONS
   *(.audio_cfifo_const)
   *(.audio_track_code)
 
-
+  *(.audio_track_const)
 
   *(.audio_adc_code)
   *(.audio_adc_const)
@@ -1343,9 +1367,9 @@ SECTIONS
         . = ALIGN(4);
         *(.data*)
 
-           *(.wav_dec_data)
 
-   *(.wav_data)
+
+
 
         . = ALIGN(4);
 
@@ -1840,8 +1864,8 @@ SECTIONS
  . = ALIGN(4);
 
 
-      *(.wav_bss)
-  *(.wav_dec_bss)
+
+
 
         *(.bss)
         . = ALIGN(4);
@@ -1878,13 +1902,6 @@ SECTIONS
         media_data_code_start = .;
         . = ALIGN(4);
   *(.sbc_eng_code)
-
-
-        *(.pcm_const)
-
-  *(.audio_dec_pcm_const)
-  *(.audio_track_const)
-
         . = ALIGN(4);
 
 
@@ -1895,26 +1912,6 @@ SECTIONS
         AudioEffects_data_code_end = .;
         AudioEffects_data_code_size = AudioEffects_data_code_end - AudioEffects_data_code_begin;
         media_data_code_end = .;
-
-
-      *(.usr_timer_const)
-     *(.timer_const)
-     *(.cbuf_const)
-  *(.fm_data_const)
-
-
-
-
-
-
-  . = ALIGN(4);
-
-
-
-
-
-
-
   . = ALIGN(4);
         __app_movable_slot_start = .;
         *(.movable.slot.1)
@@ -1933,16 +1930,6 @@ SECTIONS
         *(.chargebox_code)
 
         *(.fat_data_code)
-  . = ALIGN(4);
-        *(.gpio_const_ram)
-  . = ALIGN(4);
-        *(.gpio_ram)
-  . = ALIGN(4);
-        *(.LED_code)
-  . = ALIGN(4);
-        *(.LED_const)
-
-
   . = ALIGN(4);
         *(.movable.stub.1)
         *(.movable.stub.2)
@@ -1990,7 +1977,7 @@ SECTIONS
             acl_tx_pool = .;
             *(.bredr_tx_bulk)
 
-            acl_tx_pool_end = acl_tx_pool + (2 * 1024);
+            acl_tx_pool_end = acl_tx_pool + (3 * 1024);
 
 
 
@@ -2008,9 +1995,9 @@ SECTIONS
 
             tws_bulk_pool = .;
 
+            tws_bulk_pool_end = tws_bulk_pool + (2 * 1024);
 
 
-            tws_bulk_pool_end = tws_bulk_pool;
 
             . = tws_bulk_pool_end;
 
@@ -2131,11 +2118,11 @@ SECTIONS
    *(.fm_mem)
    *(.linein_pcm_mem)
 
-            . = ALIGN(4);
-            __fm_overlay_movable_saddr = .;
-            *(.fm_overlay_movable_code)
-            __fm_overlay_movable_eaddr = __fm_overlay_movable_saddr + (0x3330 + 0x100);
-            . = __fm_overlay_movable_eaddr;
+
+
+
+
+
 
   }
         .overlay_pc

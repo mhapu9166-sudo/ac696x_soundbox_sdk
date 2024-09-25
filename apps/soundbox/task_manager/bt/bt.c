@@ -120,7 +120,10 @@ struct app_bt_opr app_bt_hdl = {
 
 BT_USER_PRIV_VAR bt_user_priv_var;
 
-
+u8 is_hid_mode(void)
+{
+    return app_bt_hdl.hid_mode;
+}
 
 /*----------------------------------------------------------------------------*/
 /**@brief    蓝牙模式变量初始化
@@ -187,7 +190,7 @@ void bredr_handle_register()
     ////获取歌曲信息回调
     /* bt_music_info_handle_register(user_get_bt_music_info); */
 
-    bt_testbox_ex_info_get_handle_register(TESTBOX_INFO_SDK_VERSION,user_bt_get_sdk_ver_info);
+    // bt_testbox_ex_info_get_handle_register(TESTBOX_INFO_SDK_VERSION,user_bt_get_sdk_ver_info);
     BT_BREDR_HANDLE_REG();
 }
 
@@ -437,6 +440,13 @@ void bt_function_select_init()
     ////设置蓝牙设备类型
     __change_hci_class_type(BD_CLASS_CAR_AUDIO);
 #endif
+    if(is_hid_mode()){
+        __bt_set_hid_independent_flag(1);
+        __change_hci_class_type(0x002570);
+    }else{
+        __bt_set_hid_independent_flag(0);
+        __change_hci_class_type(BD_CLASS_WEARABLE_HEADSET);
+    }
 
 #if (TCFG_BT_SNIFF_ENABLE == 0)
     void lmp_set_sniff_disable(void);
@@ -911,13 +921,13 @@ int bt_background_event_handler(struct sys_event *event)
 }
 
 
-//#if (USER_SUPPORT_PROFILE_HID==1)
-////重写bt_get_hid_name
-//const char * bt_get_hid_name()
-//{
-//	return "HID_USER";
-//}
-//#endif
+#if (USER_SUPPORT_PROFILE_HID==1)
+//重写bt_get_hid_name
+const char * bt_get_hid_name()
+{
+	return "HID_USER";
+}
+#endif
 
 /*----------------------------------------------------------------------------*/
 /**@brief    蓝牙模式按键响应处理
