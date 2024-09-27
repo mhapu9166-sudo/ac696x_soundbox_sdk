@@ -114,11 +114,11 @@ void app_task_loop()
 
 void soft_poweroff_enter_post()
 {
-    if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
-        JL_ANA->ADA_CON0 |= BIT(5);
-        SFR(JL_ANA->ADA_CON0, 6, 5, 0);
-    } 
-    JL_ANA->DAA_CON2 |= BIT(14);
+    // if ((JL_SYSTEM->CHIP_ID & 0xF) >= 0x6) {
+    //     JL_ANA->ADA_CON0 |= BIT(5);
+    //     SFR(JL_ANA->ADA_CON0, 6, 5, 0);
+    // } 
+    // JL_ANA->DAA_CON2 |= BIT(14);
 }
 
 void app_main()

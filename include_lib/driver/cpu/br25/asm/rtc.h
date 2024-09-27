@@ -51,5 +51,6 @@ int rtc_port_pr_pd(u8 port, bool on);
 
 int rtc_port_pr_die(u8 port, bool on);
 
+void vir_rtc_hw_init();
 
 #endif // __RTC_API_H__

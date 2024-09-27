@@ -92,6 +92,8 @@ void rtc_simulate_dump()
 
 static int rtc_simulate_init(const struct dev_node *node, void *arg)
 {
+    vir_rtc_hw_init();
+    
     if (power_return_flag()) {
         /* os_mutex_create(&__this->mutex); */
         if (0) {
