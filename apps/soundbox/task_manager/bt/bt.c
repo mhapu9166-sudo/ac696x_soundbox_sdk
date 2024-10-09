@@ -471,6 +471,8 @@ void bt_function_select_init()
 #if (CONFIG_BT_MODE != BT_NORMAL)
     set_bt_enhanced_power_control(1);
 #endif
+
+    set_bt_manufacturer_info(0x004c,0x71);
 }
 
 
