@@ -47,15 +47,28 @@ static const char *dma_product_key = "2iEvVOsQ5ceeQcpQEoUliS6iaexDG7uj"; //
 //     device_info->software_version = "1.1.1";
 // }
 
-void user_change_some_dma_info(char *name,
-                                char *manufacturer,
-                                char *model,
-                                char *firmware_version,
-                                char *software_version,
-                                char *device_type)
+// int get_dma_battery_level()
+// { 
+//     y_printf("更新小度 get_dma_battery_level \n");
+//     return 70;
+// }
+
+void user_change_some_dma_info(char **name,
+char **manufacturer,
+char **model,
+char **firmware_version,
+char **software_version,
+char **device_type)
 {
-    y_printf("更新小度信息\n");
-    software_version = "1.2.3";
+     printf("\n----user_change_some_dma_info----\n");
+     *name = "ABCDEF"; //这里赋值为自己要修改的DMA名称
+}
+
+int get_dma_battery_type()                                                                                                                                                
+{
+     y_printf("更新小度 get_dma_battery_type\n");
+  // 电量显示 不支持:0, 对耳:2, 对耳 + 盒子:3, 单机:4
+     return 4;
 }
 
 static u16 dma_get_one_info(const u8 *in, u8 *out)

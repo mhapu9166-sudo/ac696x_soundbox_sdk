@@ -1024,7 +1024,23 @@ int bt_key_event_handler(struct sys_event *event)
 #endif
         break;
 #endif
+    case KEY_BLE_DISCONN:
+        printf("KEY_BLE_DISCONN, \n");
+        // extern int dma_disconnect(void *addr);
+        // dma_disconnect(NULL);
 
+        {
+            static u8 flag = 1;
+            if(flag){
+                 printf("dma_ble_exit, \n");
+                dma_ble_exit();
+            }else{
+                 printf("dma_ble_init, \n");
+                dma_ble_init();
+            }
+            flag = !flag;
+        }
+        break;
     default:
         ret = false;
         break;
