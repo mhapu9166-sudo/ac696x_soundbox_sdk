@@ -265,6 +265,12 @@ int app_common_key_msg_deal(struct sys_event *event)
         break;
 #endif
 #if (TCFG_MIC_EFFECT_ENABLE)
+    case KEY_REVERB_SWITCH:
+        if (mic_effect_get_status()) {
+            mic_effect_stop();
+        }
+        mic_effect_start();
+        break;
     case KEY_REVERB_OPEN:
 #if TCFG_USER_TWS_ENABLE
         if (!key->init) {

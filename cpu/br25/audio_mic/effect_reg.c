@@ -20,6 +20,9 @@
 								| BIT(MIC_EFFECT_CONFIG_EQ0) \
 								| BIT(MIC_EFFECT_CONFIG_NOISEGATE) \
 								| BIT(MIC_EFFECT_CONFIG_HOWLING) \
+								| BIT(MIC_EFFECT_CONFIG_ENERGY_DETECT) \
+                                | BIT(MIC_EFFECT_CONFIG_DVOL)\
+                                
 /* | BIT(MIC_EFFECT_CONFIG_HOWLING_TRAP) \ */
 /* | BIT(MIC_EFFECT_CONFIG_ENERGY_DETECT) \ */
 /* | BIT(MIC_EFFECT_CONFIG_DVOL) \ */
@@ -37,7 +40,7 @@ const struct __mic_stream_parm effect_mic_stream_parm_default = {
 #if (TCFG_MIC_EFFECT_SEL == MIC_EFFECT_REVERB)
     .mic_gain			= 0,
 #else
-    .mic_gain			= 5,
+    .mic_gain			= 0,
 #endif
     .sample_rate 		= MIC_EFFECT_SAMPLERATE,//采样率
 #if (RECORDER_MIX_EN)
@@ -119,9 +122,14 @@ const struct __effect_dodge_parm dodge_parm = {
     .dodge_out_thread = 1000,//退出闪避的能量阈值
     .dodge_out_time_ms = 500,//能量值持续小于dodge_out_thread 就退出闪避
 };
-
-
-
+#ifdef TCFG_MIC_ENERGY_DETECT
+const struct __effect_mic_energy_det_param mic_energy_det_param = {
+    .energy_in_thread = 500,//触发mic_mute 的能量阈值
+    .energy_in_time_ms = 1,//能量值持续大于dodge_in_thread 就触发MUTE
+    .energy_out_thread = 500,//退出mic_mute的能量阈值
+    .energy_out_time_ms = 2000,//能量值持续小于dodge_out_thread 就退出MUTE
+};
+#endif
 #endif//TCFG_MIC_EFFECT_ENABLE
 
 

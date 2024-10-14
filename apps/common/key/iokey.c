@@ -57,6 +57,7 @@ static void key_io_pull_up_input(u8 key_io)
 
 static void key_io_output_high(u8 key_io)
 {
+    gpio_set_die(key_io, 1);
     gpio_set_pull_down(key_io, 0);
     gpio_set_pull_up(key_io, 0);
     gpio_direction_output(key_io, 1);
