@@ -865,6 +865,12 @@ else
 QUITE := @
 endif
 
+#源文件目录(相对编译Makefile的相对路径)
+APP_FOLDER_NAME = app
+APP_PATH	= $(APP_FOLDER_NAME)
+#加载Makefile
+-include $(APP_PATH)/Makefile
+
 # 一些旧的 make 不支持 file 函数，需要 make 的时候指定 LINK_AT=0 make
 LINK_AT ?= 1
 

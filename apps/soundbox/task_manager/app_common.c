@@ -79,7 +79,7 @@ static void input_number_deal(u32 num)
     }
     UI_SHOW_MENU(MENU_FILENUM, 4 * 1000, input_number, NULL);
 }
-
+#include "head.h"
 int app_common_key_msg_deal(struct sys_event *event)
 {
     int ret = false;
@@ -117,6 +117,21 @@ int app_common_key_msg_deal(struct sys_event *event)
 #endif
 
     switch (key_event) {
+    case U_TEST:
+        r_printf("U_TEST\r\n");
+        {
+            u32 code=key_value;
+            printf("code=0x%x user code(addr)=0x%x code key=%x  \r\n",code,(code)>>4,(code)&0XF);
+        }
+        break;
+    case U_TEST_P:
+        r_printf("U_TEST\r\n");
+        {
+            u32 *code_p=((u32*)key_value);
+            u32 code=u_ev1527_decode(code_p);
+            printf("code=0x%x user code(addr)=0x%x code key=%x  \r\n",code,(code)>>4,(code)&0XF);
+        }
+        break;
 #if TCFG_APP_BT_EN
 
 #if TCFG_USER_TWS_ENABLE

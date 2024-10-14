@@ -17,7 +17,7 @@
 
 
 ///打印是否时间打印信息
-const int config_printf_time         = 0;
+const int config_printf_time         = 1;
 
 ///异常中断，asser打印开启
 #ifdef CONFIG_RELEASE_ENABLE
@@ -26,7 +26,7 @@ const int config_asser         = 0;
 const int config_asser         = 1;
 #endif
 
-const int config_system_info   = 0;
+const int config_system_info   = 1;
 
 //================================================//
 //                  SDFILE 精简使能               //

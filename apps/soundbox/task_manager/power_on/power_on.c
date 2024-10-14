@@ -120,15 +120,17 @@ static void  tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_POWER_ON:
-        power_on_init();
+        // power_on_init();
         break;
     }
 }
 
-
+#include "head.h"
 void app_poweron_task()
 {
     int msg[32];
+
+    u_app_init();
 
     UI_SHOW_MENU(MENU_POWER_UP, 0, 0, NULL);
 
