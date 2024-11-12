@@ -681,6 +681,9 @@ __open_ok:
         }
 #endif
 
+        if(dec->voice_changer){
+            entries[entry_cnt++] = &dec->voice_changer->entry;
+        }
 #if TCFG_EQ_ENABLE && TCFG_MUSIC_MODE_EQ_ENABLE
 
         if (dec->eq) {
@@ -807,6 +810,11 @@ __err3:
     convet_data_close(dec->hb_convert);
 #endif
 #endif
+
+    if(dec->voice_changer){
+        audio_voice_changer_close_demo(dec->voice_changer);
+    }
+    dec->voice_changer=NULL;
 
 #if TCFG_EQ_ENABLE && TCFG_MUSIC_MODE_EQ_ENABLE
     music_eq_close(dec->eq);
@@ -1070,6 +1078,8 @@ void file_dec_close(void)
         vddiom_set_dynamic(TCFG_LOWPOWER_VDDIOM_LEVEL);
         return;
     }
+
+    if(file_dec->voice_changer)audio_voice_changer_close_demo(file_dec->voice_changer);
 
     if (file_dec->file_dec.status) {
         if (file_dec->file_dec.dec_no_out_sound == 0) {

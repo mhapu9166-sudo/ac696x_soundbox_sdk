@@ -605,7 +605,7 @@ static void audio_config_trace(void *priv)
     printf(">>Audio_Config_Trace:\n");
     //audio_adda_gain_dump();
     //audio_adda_dump();
-    //mem_stats();
+    mem_stats();
 }
 
 /*----------------------------------------------------------------------------*/
@@ -775,6 +775,22 @@ int audio_dec_init()
     entries[entry_cnt++] = mix_out_automute_entry;
 #endif
 
+#if defined(MAIN_VOL_ADJ_DIGITAL_VOL_EN)
+    struct _audio_dig_vol_param digvol_last_param = {
+        .vol_start = 30,
+        .vol_max = 30,
+        .ch_total = 2,
+
+        .fade_en = 1,
+        .fade_points_step = 5,
+        .fade_gain_step = 10,
+        .vol_list = NULL,
+    };
+    digvol_last = audio_dig_vol_open(&digvol_last_param);
+    digvol_last_entry = audio_dig_vol_entry_get(digvol_last);
+    entries[entry_cnt++] = digvol_last_entry;
+#endif
+
     /* #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_DAC) */
 #if AUDIO_OUTPUT_INCLUDE_DAC
     // 创建dac通道
@@ -899,9 +915,9 @@ __mixer_init_end:
     mic_effect_start();
 #endif
 
-#if TCFG_AUDIO_CONFIG_TRACE
-    sys_timer_add(NULL, audio_config_trace, 3000);
-#endif/*TCFG_AUDIO_CONFIG_TRACE*/
+// #if TCFG_AUDIO_CONFIG_TRACE
+    sys_timer_add(NULL, audio_config_trace, 1000);
+// #endif/*TCFG_AUDIO_CONFIG_TRACE*/
 #if TCFG_EQ_ENABLE
 #if defined(TCFG_DRC_ENABLE) && TCFG_DRC_ENABLE
     audio_drc_code_movable_load();//加载代码到ram
@@ -1148,6 +1164,37 @@ void vocal_remove_close()
         mix_vocal_remove_hdl = NULL;
     }
 }
+/*----------------------------------------------------------------------------*/
+/*----------------------------------------------------------------------------*/
+/*----------------------------------------------------------------------------*/
+void vocal_remove_sw(u32 sw)
+{
+    g_696.vocal_flag=sw;
+
+	if(mix_vocal_remove_hdl)
+	{
+		audio_vocal_remove_sw(mix_vocal_remove_hdl, sw);
+	}
+}
+void tone_vocal_remove_on(void)
+{
+	if(mix_vocal_remove_hdl)
+	{
+		audio_vocal_remove_sw(mix_vocal_remove_hdl, 1);
+	}
+}
+u8 get_vocal_remove(void)
+{
+    return g_696.vocal_flag;
+}
+void vocal_remove_init(void)
+{
+    if (mix_vocal_remove_hdl)
+    {
+   	    audio_vocal_remove_sw(mix_vocal_remove_hdl, 1);
+    }
+}
+
 
 #endif
 

@@ -43,7 +43,7 @@
 #ifdef CONFIG_BOARD_AC696X_MEGAPHONE
 #define  ENABLE_BYPASS_CH_AND_EQ2      1//使能bypass ch and EQ2
 #else
-#define  ENABLE_BYPASS_CH_AND_EQ2      0//使能bypass ch and EQ2
+#define  ENABLE_BYPASS_CH_AND_EQ2      1//使能bypass ch and EQ2
 #endif
 
 
@@ -814,7 +814,11 @@ void switch_mic_effect_mode(void)
 /*----------------------------------------------------------------------------*/
 bool mic_effect_start(void)
 {
+    // static u8 effect_mode_flag=0;//0 echo 1 revber 2 原声
     bool ret = false;
+
+    // effect_mode_flag=(effect_mode_flag+1)%3;
+
     mem_stats();
     printf("\n--func=%s\n", __FUNCTION__);
     if (__this) {
@@ -880,12 +884,14 @@ bool mic_effect_start(void)
 
         };
 #if (TCFG_USER_TWS_ENABLE == 0)
-        effect->notch_howling = open_howling(&howling_param, effect->parm.sample_rate, 0, 0);//陷波
+        // effect->notch_howling = open_howling(&howling_param, effect->parm.sample_rate, 0, 0);//陷波
 #endif
     }
 
 #if defined(TCFG_MIC_VOICE_CHANGER_ENABLE) && TCFG_MIC_VOICE_CHANGER_ENABLE
-    effect->voice_changer = audio_voice_changer_open_demo(AEID_MIC_VOICE_CHANGER, effect->parm.sample_rate);
+    // if((0==effect_mode_flag)||(2==effect_mode_flag)){
+        effect->voice_changer = audio_voice_changer_open_demo(AEID_MIC_VOICE_CHANGER, effect->parm.sample_rate);
+    // }
 #endif
 #if defined(TCFG_MIC_AUTOTUNE_ENABLE) && TCFG_MIC_AUTOTUNE_ENABLE
     effect->autotune = audio_autotune_open_demo(AEID_MIC_AUTOTUNE, effect->parm.sample_rate);
@@ -898,47 +904,49 @@ bool mic_effect_start(void)
     if (effect->parm.effect_config & BIT(MIC_EFFECT_CONFIG_EQ0)) {
         effect->mic_eq0 = mic_eq_open(effect->parm.sample_rate, ch_num, AEID_MIC_EQ0);
         if (effect->mic_eq0 && effect->mic_eq0->out_32bit) {
-            effect->mic_drc0 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC0, 1);
+            // effect->mic_drc0 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC0, 1);
             effect->convert0 = convet_data_open(0, (irq_points << 1) * ch_num);
         } else {
 #if ENABLE_BYPASS_CH_AND_EQ2
-            effect->mic_drc0 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC0, 0);
+            // effect->mic_drc0 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC0, 0);
 #endif
         }
     }
 
 #if ENABLE_BYPASS_CH_AND_EQ2
-    effect->mic_eq3 = mic_eq_open(effect->parm.sample_rate, ch_num, AEID_MIC_EQ3);
+    // effect->mic_eq3 = mic_eq_open(effect->parm.sample_rate, ch_num, AEID_MIC_EQ3);
 #endif
-    if (effect->mic_eq3 && effect->mic_eq3->out_32bit) {
-        effect->mic_drc3 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC3, 1);
-    }
+    // if (effect->mic_eq3 && effect->mic_eq3->out_32bit) {
+    //     effect->mic_drc3 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC3, 1);
+    // }
 
 // sub 0 分流节点
-    if ((TCFG_MIC_EFFECT_SEL & MIC_EFFECT_ECHO) || (TCFG_MIC_EFFECT_SEL & MIC_EFFECT_MEGAPHONE)) {
-        effect->sub_1_echo_hdl = open_echo((ECHO_PARM_SET *)&mic_eff->echo_parm.parm, (EF_REVERB_FIX_PARM *)&effect_echo_fix_parm_default);
+//     if((0==effect_mode_flag)||(2==effect_mode_flag)){//if ((!effect_mode_flag) && ((TCFG_MIC_EFFECT_SEL & MIC_EFFECT_ECHO) || (TCFG_MIC_EFFECT_SEL & MIC_EFFECT_MEGAPHONE))) {
+//         // effect->sub_1_echo_hdl = open_echo((ECHO_PARM_SET *)&mic_eff->echo_parm.parm, (EF_REVERB_FIX_PARM *)&effect_echo_fix_parm_default);
 
-        if (effect->sub_1_echo_hdl) {
-#if ENABLE_BYPASS_CH_AND_EQ2
-            effect->mic_eq2 = mic_eq_open(effect->parm.sample_rate, ch_num, AEID_MIC_EQ2);
-#endif
-            if (effect->mic_eq2 && effect->mic_eq2->out_32bit) {
-                effect->mic_drc2 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC2, 1);
-            }
-        }
-    }
+//         if (effect->sub_1_echo_hdl) {
+// #if ENABLE_BYPASS_CH_AND_EQ2
+//             effect->mic_eq2 = mic_eq_open(effect->parm.sample_rate, ch_num, AEID_MIC_EQ2);
+// #endif
+//             if (effect->mic_eq2 && effect->mic_eq2->out_32bit) {
+//                 effect->mic_drc2 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC2, 1);
+//             }
+//         }
+//     }
 
-    if (TCFG_MIC_EFFECT_SEL & MIC_EFFECT_REVERB) {
+    // if(effect_mode_flag)
+
+    // if(1==effect_mode_flag){//} (effect_mode_flag && (TCFG_MIC_EFFECT_SEL & MIC_EFFECT_REVERB)) {
         effect->sub_0_plate_reverb_hdl = open_plate_reverb((Plate_reverb_parm *)&mic_eff->plate_reverb_parm.parm, effect->parm.sample_rate);
         if (effect->sub_0_plate_reverb_hdl) {
             ch_num = 2;
         }
 
-        effect->mic_eq1 = mic_eq_open(effect->parm.sample_rate, ch_num, AEID_MIC_EQ1);
-        if (effect->mic_eq1 && effect->mic_eq1->out_32bit) {
-            effect->mic_drc1 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC1, 1);
-        }
-    }
+        // effect->mic_eq1 = mic_eq_open(effect->parm.sample_rate, ch_num, AEID_MIC_EQ1);
+        // if (effect->mic_eq1 && effect->mic_eq1->out_32bit) {
+        //     effect->mic_drc1 = mic_drc_open(effect->parm.sample_rate, ch_num, AEID_MIC_DRC1, 1);
+        // }
+    // }
 
     //多路混合后 EQ drc
 #if TCFG_AUDIO_MIC_EFFECT_POST_EQ_ENABLE
@@ -1120,8 +1128,13 @@ bool mic_effect_start(void)
     log_info("--------------------------effect start ok\n");
     mem_stats();
 
-    mic_effect_change_mode(mode);
 
+    // if((2==effect_mode_flag)){        
+    //     mic_effect_change_mode(1);
+    // }else{
+        mic_effect_change_mode(0);
+    // }
+    
     return true;
 }
 
@@ -1753,6 +1766,30 @@ void mic_voicechange_loop(void)
 /*----------------------------------------------------------------------------*/
 void mic_voicechange_switch(u8 eff_mode)
 {
+    switch (eff_mode) {
+    case 0://KTV
+        eff_mode=0;
+        break;
+    case 1:////原声,录音棚-取消混响深度
+        eff_mode=0;
+        break;
+    case 2:////REVERB模式
+        eff_mode=0;
+        break;
+    case 3:////大叔
+        eff_mode=1;
+        break;
+    case 4:////女神
+        eff_mode=2;
+        break;
+    case 5:////娃娃音
+        eff_mode=3;
+        break;
+    case 6:////怪兽音
+        eff_mode=5;
+        break;
+    }
+
 #if defined(TCFG_MIC_VOICE_CHANGER_ENABLE) && TCFG_MIC_VOICE_CHANGER_ENABLE
     if (!mic_effect_get_status()) {
         mic_effect_start();

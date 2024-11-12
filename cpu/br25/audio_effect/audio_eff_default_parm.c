@@ -1343,7 +1343,8 @@ void noisegate_parm_default_init()
         mic_eff->noise_gate_parm.is_bypass = 0;
         mic_eff->noise_gate_parm.parm.attackTime = 300;
         mic_eff->noise_gate_parm.parm.releaseTime = 5;
-        mic_eff->noise_gate_parm.parm.threshold = -90300;//mdb -90.3dB
+        //mic_eff->noise_gate_parm.parm.threshold = -90300;//mdb -90.3dB
+        mic_eff->noise_gate_parm.parm.threshold = -40300;//mdb -90.3dB
         mic_eff->noise_gate_parm.parm.low_th_gain = 0;
     }
 #endif
@@ -1419,6 +1420,7 @@ void plate_reverb_parm_default_init()
     for (int index = 0 ; index < EFFECT_REVERB_PARM_MAX; index++) {
         struct eff_parm  *mic_eff = &eff_mode[index];
         //palte_reverb
+    #if 0
         mic_eff->plate_reverb_parm.is_bypass = 0;
         mic_eff->plate_reverb_parm.parm.pre_delay = 0;
         mic_eff->plate_reverb_parm.parm.highcutoff = 12200;
@@ -1429,6 +1431,18 @@ void plate_reverb_parm_default_init()
         mic_eff->plate_reverb_parm.parm.wet = 40;
         mic_eff->plate_reverb_parm.parm.modulate = 1;
         mic_eff->plate_reverb_parm.parm.roomsize = 100;
+    #else
+        mic_eff->plate_reverb_parm.is_bypass = 0;
+        mic_eff->plate_reverb_parm.parm.pre_delay = 0;
+        mic_eff->plate_reverb_parm.parm.highcutoff = 12200;
+        mic_eff->plate_reverb_parm.parm.diffusion = 11;
+        mic_eff->plate_reverb_parm.parm.decayfactor = 75;
+        mic_eff->plate_reverb_parm.parm.highfrequencydamping = 50;
+        mic_eff->plate_reverb_parm.parm.dry = 20;
+        mic_eff->plate_reverb_parm.parm.wet = 56;
+        mic_eff->plate_reverb_parm.parm.modulate = 1;
+        mic_eff->plate_reverb_parm.parm.roomsize = 100;
+    #endif
     }
 #endif
 
@@ -1453,12 +1467,13 @@ void echo_parm_default_init()
         struct eff_parm  *mic_eff = &eff_mode[index];
         //echo
         mic_eff->echo_parm.is_bypass = 0;
-        mic_eff->echo_parm.parm.decayval = 60;
-        mic_eff->echo_parm.parm.delay = 400;
-        mic_eff->echo_parm.parm.filt_enable = 1;
-        mic_eff->echo_parm.parm.lpf_cutoff = 5000;
-        mic_eff->echo_parm.parm.drygain = 60;
-        mic_eff->echo_parm.parm.wetgain = 50;
+        mic_eff->echo_parm.parm.decayval = 52;
+        //mic_eff->echo_parm.parm.delay = 400;
+        mic_eff->echo_parm.parm.delay = 190;
+        mic_eff->echo_parm.parm.filt_enable = 0;
+        mic_eff->echo_parm.parm.lpf_cutoff = 1270;
+        mic_eff->echo_parm.parm.drygain = 110;
+        mic_eff->echo_parm.parm.wetgain = 40;
     }
 #endif
 }

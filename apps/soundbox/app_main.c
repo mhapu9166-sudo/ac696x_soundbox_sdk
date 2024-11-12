@@ -116,6 +116,8 @@ void app_main()
 {
     log_info("app_main\n");
 
+    app_audio_set_volume(APP_AUDIO_STATE_MUSIC, 30, 1);
+
     app_var.start_time = timer_get_ms();
 
     if (get_charge_online_flag()) {

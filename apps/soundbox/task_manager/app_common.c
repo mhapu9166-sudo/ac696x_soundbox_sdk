@@ -265,6 +265,32 @@ int app_common_key_msg_deal(struct sys_event *event)
         break;
 #endif
 #if (TCFG_MIC_EFFECT_ENABLE)
+    case KEY_REVERB_SWITCH:
+        if (!mic_effect_get_status()) {
+            r_printf("effect start----------------start\r\n");
+            mem_stats();
+            mic_effect_start();
+            mem_stats();
+            r_printf("effect start----------------end\r\n");
+        }
+        {
+            static u8 voice_mode=0;
+            voice_mode+=1;
+            voice_mode%=VOICE_CHANGER_MAX;
+            r_printf("voice_mode=%d",voice_mode);
+            r_printf("voice_mode start----------------start\r\n");
+            mem_stats();
+            audio_voice_changer_mode_switch(AEID_MIC_VOICE_CHANGER,voice_mode);
+            mem_stats();
+            r_printf("voice_mode start----------------end\r\n");
+        }
+        break;
+    // case KEY_REVERB_SWITCH:
+    //     if (mic_effect_get_status()) {
+    //         mic_effect_stop();
+    //     }
+    //     mic_effect_start();
+    //     break;
     case KEY_REVERB_OPEN:
 #if TCFG_USER_TWS_ENABLE
         if (!key->init) {

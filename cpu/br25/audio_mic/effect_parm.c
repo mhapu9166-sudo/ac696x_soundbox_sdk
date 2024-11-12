@@ -6,6 +6,8 @@
 static u8 mic_eff_mode = 0;//EFFECT_REVERB_PARM_OST;
 const u16 mic_eq_name[] = {AEID_MIC_EQ0, AEID_MIC_EQ1, AEID_MIC_EQ2, AEID_MIC_EQ3, AEID_MIC_EQ4};
 const u16 mic_drc_name[] = {AEID_MIC_DRC0, AEID_MIC_DRC1, AEID_MIC_DRC2, AEID_MIC_DRC3, AEID_MIC_DRC4};
+// const u16 mic_eq_name[] = {AEID_MIC_EQ0, AEID_MIC_EQ1, AEID_MIC_EQ2, AEID_MIC_EQ3,};
+// const u16 mic_drc_name[] = {AEID_MIC_DRC0, AEID_MIC_DRC1, AEID_MIC_DRC2, AEID_MIC_DRC3,};
 
 struct eff_parm  eff_mode[EFFECT_REVERB_PARM_MAX];//混响的8个模式
 
@@ -46,7 +48,7 @@ void mic_eq_update_parm(u8 mode)
         }
         float global_gain = mic_eff->eq_parm[i].global_gain;
         cur_eq_set_global_gain(mic_eq_name[i], global_gain);
-        printf("seg num %d\n", seg_num);
+        printf("eq num=%d seg num %d\n",mic_eq_name[i], seg_num);
         for (int j = 0; j < seg_num; j++) { //每个类型的eq有5段系数
             void *tar_seg = &mic_eff->eq_parm[i].seg[j];
             cur_eq_set_update(mic_eq_name[i], tar_seg, seg_num, 1);

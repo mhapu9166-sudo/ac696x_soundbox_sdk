@@ -26,7 +26,8 @@ voice_changer_hdl *audio_voice_changer_open_demo(u32 voice_changer_name, u32 sam
 #if defined(TCFG_MIC_EFFECT_ENABLE) && TCFG_MIC_EFFECT_ENABLE
         u8 mode = get_mic_eff_mode();
         memcpy(&parm, &eff_mode[mode].voicechanger_parm.parm, sizeof(VOICECHANGER_PARM));
-        bypass = eff_mode[mode].voicechanger_parm.is_bypass;
+        // bypass = eff_mode[mode].voicechanger_parm.is_bypass;
+        bypass = eff_mode[mode].voicechanger_parm.is_bypass =1;//;
 #endif
 #endif
     } else if (voice_changer_name == AEID_MUSIC_VOICE_CHANGER) {

@@ -11,7 +11,7 @@
 #define TCFG_AUDIO_DECODER_OCCUPY_TRACE		1
 
 #if BT_SUPPORT_MUSIC_VOL_SYNC
-#define TCFG_MAX_VOL_PROMPT						 0
+#define TCFG_MAX_VOL_PROMPT						 1
 #else
 #define TCFG_MAX_VOL_PROMPT						 1
 #endif
@@ -80,7 +80,7 @@
  */
 #if (TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_MONO_LR_DIFF || \
      TCFG_AUDIO_DAC_CONNECT_MODE == DAC_OUTPUT_DUAL_LR_DIFF)
-#define MAX_ANA_VOL             (21)
+#define MAX_ANA_VOL             (30)
 #else
 #define MAX_ANA_VOL             (30)
 #endif/*TCFG_AUDIO_DAC_CONNECT_MODE*/
@@ -113,7 +113,7 @@
 #endif
 
 
-#define SYS_DEFAULT_VOL         	0//(SYS_MAX_VOL/2)
+#define SYS_DEFAULT_VOL         	30//(SYS_MAX_VOL/2)
 #define SYS_DEFAULT_TONE_VOL    	10//(SYS_MAX_VOL)
 #define SYS_DEFAULT_SIN_VOL     	17
 

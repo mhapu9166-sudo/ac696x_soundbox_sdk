@@ -148,7 +148,7 @@ set OBJDUMP=C:\JL\pi32\bin\llvm-objdump.exe
 set OBJCOPY=C:\JL\pi32\bin\llvm-objcopy.exe
 set ELFFILE=sdk.elf
 
-REM %OBJDUMP% -D -address-mask=0x1ffffff -print-dbg $1.elf > $1.lst
+REM %OBJDUMP% -D -address-mask=0x1ffffff -print-dbg sdk.elf > sdk.lst
 %OBJCOPY% -O binary -j .text %ELFFILE% text.bin
 %OBJCOPY% -O binary -j .data %ELFFILE% data.bin
 %OBJCOPY% -O binary -j .data_code %ELFFILE% data_code.bin
@@ -183,9 +183,10 @@ remove_tailing_zeros -i wmao.bin -o wma.bin -mark ff
 %OBJDUMP% -t %ELFFILE% >  symbol_tbl.txt
 
 #if defined(TCFG_MIC_EFFECT_ENABLE)&& TCFG_MIC_EFFECT_ENABLE && (TCFG_MIC_EFFECT_SEL == MIC_EFFECT_ECHO) && TCFG_MIC_VOICE_CHANGER_ENABLE
-copy .\effect_file\mic_effect_echo_voicechanger.bin eq_cfg_hw.bin
+copy .\effect_file\eq_cfg_hw.bin eq_cfg_hw.bin
 #elif defined(TCFG_MIC_EFFECT_ENABLE)&& TCFG_MIC_EFFECT_ENABLE && (TCFG_MIC_EFFECT_SEL == MIC_EFFECT_ECHO)
-copy .\effect_file\mic_effect_echo.bin eq_cfg_hw.bin
+// copy .\effect_file\mic_effect_echo.bin eq_cfg_hw.bin
+copy .\effect_file\eq_cfg_hw_3.bin eq_cfg_hw.bin
 #elif defined(TCFG_MIC_EFFECT_ENABLE)&& TCFG_MIC_EFFECT_ENABLE && (TCFG_MIC_EFFECT_SEL == MIC_EFFECT_MEGAPHONE)
 copy .\effect_file\mic_effect_megaphone.bin eq_cfg_hw.bin
 #elif defined(LINEIN_MODE_SOLE_EQ_EN) && LINEIN_MODE_SOLE_EQ_EN && AUDIO_VBASS_CONFIG
@@ -195,7 +196,10 @@ copy .\effect_file\music_base_linein.bin eq_cfg_hw.bin
 #elif  AUDIO_VBASS_CONFIG
 copy .\effect_file\music_base_vbass.bin eq_cfg_hw.bin
 #else
-copy .\effect_file\music_base.bin eq_cfg_hw.bin
+// copy .\effect_file\music_base.bin eq_cfg_hw.bin
+copy .\effect_file\eq_cfg_hw_3.bin eq_cfg_hw.bin
+// copy .\effect_file\eq_cfg_hw_4.bin eq_cfg_hw.bin
+// copy .\effect_file\mic_effect_megaphone.bin eq_cfg_hw.bin
 #endif
 
 

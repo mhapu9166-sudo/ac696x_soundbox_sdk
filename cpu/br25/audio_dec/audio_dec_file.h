@@ -17,6 +17,7 @@
 #include "media/effects_adj.h"
 #include "audio_effect/audio_dynamic_eq_demo.h"
 #include "audio_effect/audio_eff_default_parm.h"
+#include "media/audio_voice_changer.h."
 
 
 #define FILE_DEC_REPEAT_EN			0 // 无缝循环播放
@@ -57,6 +58,7 @@ struct file_dec_hdl {
     struct audio_eq *eq;    //eq drc句柄
     struct audio_drc *drc;    // drc句柄
     struct convert_data *convert;
+    voice_changer_hdl       *voice_changer;
 #if defined(MUSIC_EXT_EQ_AFTER_DRC) && MUSIC_EXT_EQ_AFTER_DRC
     struct audio_eq *ext_eq;    //eq drc句柄 扩展eq
 #endif

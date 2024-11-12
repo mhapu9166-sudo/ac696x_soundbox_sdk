@@ -20,6 +20,10 @@
 								| BIT(MIC_EFFECT_CONFIG_EQ0) \
 								| BIT(MIC_EFFECT_CONFIG_NOISEGATE) \
 								| BIT(MIC_EFFECT_CONFIG_HOWLING) \
+                                | BIT(MIC_EFFECT_CONFIG_DVOL)\
+                                
+								// | BIT(MIC_EFFECT_CONFIG_ENERGY_DETECT) \
+                                
 /* | BIT(MIC_EFFECT_CONFIG_HOWLING_TRAP) \ */
 /* | BIT(MIC_EFFECT_CONFIG_ENERGY_DETECT) \ */
 /* | BIT(MIC_EFFECT_CONFIG_DVOL) \ */
@@ -49,7 +53,7 @@ const struct __mic_stream_parm effect_mic_stream_parm_default = {
     .dac_delay			= (int)((REVERB_LADC_IRQ_POINTS * 2) / (TCFG_REVERB_SAMPLERATE_DEFUAL / 1000.0)), //6,//8,//8,//10,//dac硬件混响延时， 单位ms 要大于 point_unit*2 // (REVERB_LADC_IRQ_POINTS*1.5)/(TCFG_REVERB_SAMPLERATE_DEFUAL/1000.0)
 #else
     .point_unit  		= 256,//((MIC_EFFECT_SAMPLERATE / 1000) * 4), //一次处理数据的数据单元， 单位点 4对齐(要配合mic起中断点数修改)
-    .dac_delay			= 12,//dac硬件混响延时， 单位ms 要大于 point_unit*2
+    .dac_delay			= 6,//dac硬件混响延时， 单位ms 要大于 point_unit*2
 #endif
 #endif
 };
@@ -57,7 +61,7 @@ const struct __mic_stream_parm effect_mic_stream_parm_default = {
 
 const EF_REVERB_FIX_PARM effect_echo_fix_parm_default = {
     .sr = MIC_EFFECT_SAMPLERATE,		////采样率
-    .max_ms = 200,				////所需要的最大延时，影响 need_buf 大小
+    .max_ms = 180,				////所需要的最大延时，影响 need_buf 大小
 
 };
 
@@ -119,9 +123,14 @@ const struct __effect_dodge_parm dodge_parm = {
     .dodge_out_thread = 1000,//退出闪避的能量阈值
     .dodge_out_time_ms = 500,//能量值持续小于dodge_out_thread 就退出闪避
 };
-
-
-
+#ifdef TCFG_MIC_ENERGY_DETECT
+const struct __effect_mic_energy_det_param mic_energy_det_param = {
+    .energy_in_thread = 500,//触发mic_mute 的能量阈值
+    .energy_in_time_ms = 1,//能量值持续大于dodge_in_thread 就触发MUTE
+    .energy_out_thread = 500,//退出mic_mute的能量阈值
+    .energy_out_time_ms = 2000,//能量值持续小于dodge_out_thread 就退出MUTE
+};
+#endif
 #endif//TCFG_MIC_EFFECT_ENABLE
 
 
