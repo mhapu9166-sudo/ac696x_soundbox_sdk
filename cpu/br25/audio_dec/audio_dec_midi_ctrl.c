@@ -555,7 +555,7 @@ void midi_ctrl_ioctrl(u32 cmd, void *priv)
     audio_decoder_ioctrl(&dec->midi_ctrl_dec.decoder, cmd, priv);
 }
 
-#if 0
+#if 1
 /*----------------------------------------------------------------------------*/
 /**@brief   midi key 测试样例
    @param
