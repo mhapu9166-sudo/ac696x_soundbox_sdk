@@ -232,7 +232,21 @@ mp3_decoder
 
 wma_decoder
 g729_decoder
+midi_decoder
+
+
+
 wav_decoder
+
+
+
+midi_ctrl_decoder
+
+
+
+
+
+
 cvsd_encoder
 
 

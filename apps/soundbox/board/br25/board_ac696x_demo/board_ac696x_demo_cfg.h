@@ -256,7 +256,7 @@
 #define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY 和 LED SPI IO复用
 #define TCFG_ADKEY_PORT                     IO_PORTA_06         //AD按键端口(需要注意选择的IO口是否支持AD功能)
 #define TCFG_ADKEY_AD_CHANNEL               AD_CH_PA6
-#define TCFG_ADKEY_EXTERN_UP_ENABLE         ENABLE_THIS_MOUDLE //是否使用外部上拉
+#define TCFG_ADKEY_EXTERN_UP_ENABLE         0//ENABLE_THIS_MOUDLE //是否使用外部上拉
 
 #if TCFG_ADKEY_EXTERN_UP_ENABLE
 #define R_UP    220                 //22K，外部上拉阻值在此自行设置
@@ -853,7 +853,7 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_DEC_ALAC_ENABLE				DISABLE
 #define TCFG_DEC_AMR_ENABLE					DISABLE
 #define TCFG_DEC_DTS_ENABLE					DISABLE
-#define TCFG_DEC_MIDI_ENABLE                DISABLE
+#define TCFG_DEC_MIDI_ENABLE                1//DISABLE
 #define TCFG_DEC_G726_ENABLE                DISABLE
 #define TCFG_DEC_MTY_ENABLE					DISABLE
 #define TCFG_DEC_WTGV2_ENABLE				DISABLE
@@ -1016,7 +1016,7 @@ DAC硬件上的连接方式,可选的配置：
 
 #define AUDIO_VBASS_CONFIG        0//虚拟低音,虚拟低音不支持四声道
 #define AUDIO_SPECTRUM_CONFIG     0  //频响能量值获取接口
-#define AUDIO_MIDI_CTRL_CONFIG    0  //midi电子琴接口使能
+#define AUDIO_MIDI_CTRL_CONFIG    1  //midi电子琴接口使能
 
 
 #if AUDIO_VBASS_CONFIG

@@ -505,6 +505,7 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
 #if(TCFG_TEST_BOX_ENABLE || TCFG_CHARGESTORE_ENABLE)
         chargestore_set_bt_init_ok(1);
 #endif
+        // app_task_put_key_msg(KEY_MUSIC_PLAYE_BY_DEV_SCLUST,);
         break;
     case BT_STATUS_START_CONNECTED:
         log_info(" BT_STATUS_START_CONNECTED\n");

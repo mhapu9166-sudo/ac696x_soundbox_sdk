@@ -37,6 +37,7 @@
 #include "ui_manage.h"
 #include "soundbox.h"
 #include "bt_emitter.h"
+#include "audio_dec_midi_ctrl.h"
 
 #define LOG_TAG_CONST       APP_ACTION
 #define LOG_TAG             "[APP_ACTION]"
@@ -166,6 +167,30 @@ int app_common_key_msg_deal(struct sys_event *event)
     case KEY_IR_NUM_8:
     case KEY_IR_NUM_9:
         input_number_deal(key_event - KEY_IR_NUM_0);
+        break;
+
+    case KEY_U_OPEN_MIDI:
+        r_printf("KEY_U_OPEN_MIDI");
+        {
+            static bool open=0;
+            if(open)break;
+            open=1;
+            midi_ctrl_dec_open(16000, SDFILE_RES_ROOT_PATH"MIDI.bin\0");
+        }
+        break;
+    case KEY_U_TONE_MIDI:
+        r_printf("KEY_U_TONE_MIDI");
+        tone_play_by_path(SDFILE_RES_ROOT_PATH"midi.mid\0",0);
+        break;
+    case KEY_U_OKON:
+        r_printf("KEY_U_OKON");
+        
+        if(tone_get_status()){
+            midi_goon();
+        }else{
+            u_one_key_one_note_play_midi(SDFILE_RES_ROOT_PATH"midi.mid\0");
+        }
+        
         break;
 
     case KEY_CHANGE_MODE:

@@ -75,6 +75,8 @@ int midi_fseek(void *file, u32 offset, int seek_mode)
 #endif
     return 0;
 }
+
+u8 u_midi_mode=CMD_MIDI_CTRL_MODE_2;//默认
 /*----------------------------------------------------------------------------*/
 /**@brief    midi初始化函数，由midi_init调用
    @param    midi_init_info_v:midi信息
@@ -94,8 +96,10 @@ void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
 
 
     //midi的模式初始化
-    midi_init_info_v->mode_info.mode = 0; //CMD_MIDI_CTRL_MODE_2;
+    //midi_init_info_v->mode_info.mode = 0; //CMD_MIDI_CTRL_MODE_2;
     /* midi_init_info_v->mode_info.mode = 1;//CMD_MIDI_CTRL_MODE_2; */
+	midi_init_info_v->mode_info.mode = u_midi_mode;//NO KEY ON TONE
+	// midi_init_info_v->mode_info.mode = CMD_MIDI_CTRL_MODE_2;//
 
     //midi节奏初始化
     midi_init_info_v->tempo_info.tempo_val = 1042;
@@ -140,6 +144,14 @@ void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
     midi_init_info_v->switch_info = MELODY_PLAY_ENABLE | MELODY_ENABLE | EX_VOL_ENABLE;            //主轨道播放使能
 
     return;
+}
+
+void u_one_key_one_note_play_midi(char * path){
+    u_midi_mode=CMD_MIDI_CTRL_MODE_1;
+
+    tone_play_by_path(path,0);
+    
+    u_midi_mode=CMD_MIDI_CTRL_MODE_2;
 }
 
 FILE  *midi_file = NULL;
@@ -238,9 +250,31 @@ void midi_ioctrl(u32 cmd, void *priv)
         return ;
     }
 
-    log_i("midi cmd %x", cmd);
+    printf("midi cmd %x", cmd);
     audio_decoder_ioctrl(&dec->file_dec.decoder, cmd, priv);
 }
+
+void *get_tone_dec_hdl();
+void tone_midi_ioctrl(u32 cmd, void *priv){    
+    struct tone_dec_handle *dec = get_tone_dec_hdl();	// 文件解码句柄    
+    if (!dec) {        
+        log_e("tone file dec NULL\n");        
+        return ;    
+    }    
+    if (!tone_get_status()) {        
+        log_w("tone file dec is stop\n");        
+        return ;    
+    }    
+    log_i("midi cmd %x", cmd);    
+    audio_decoder_ioctrl(&dec->dec_file->dec->decoder, cmd, priv);
+}
+void midi_goon()
+{    
+    tone_midi_ioctrl(CMD_MIDI_GOON, NULL);     //midi_ioctrl(CMD_MIDI_GOON, NULL);
+}
+
+
+
 #if 0
 //测试例子
 void *ex_vol_test()

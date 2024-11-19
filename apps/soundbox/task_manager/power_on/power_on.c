@@ -55,6 +55,9 @@ static void  lcd_ui_power_on()
 
 static int power_on_init(void)
 {
+    // midi_ctrl_dec_open(16000, SDFILE_RES_ROOT_PATH"MIDI.bin\0");
+    // tone_play_by_path(SDFILE_RES_ROOT_PATH"04.mid\0",0);
+    // return 0;
     ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
 #if (TCFG_SPI_LCD_ENABLE)
     lcd_ui_power_on();//由ui决定切换的模式

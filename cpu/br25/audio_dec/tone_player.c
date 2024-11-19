@@ -130,7 +130,10 @@ static const struct sin_param sine_tws_max_volume[] = {
 
 struct tone_dec_handle *tone_dec = NULL;
 
-
+void *get_tone_dec_hdl(void)
+{
+    return tone_dec;
+}
 //////////////////////////////////////////////////////////////////////////////
 /*----------------------------------------------------------------------------*/
 /**@brief    按序列号获取sine数组
