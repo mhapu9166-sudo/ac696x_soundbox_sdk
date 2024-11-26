@@ -21,6 +21,13 @@ typedef int (*audio_drc_filter_cb)(void *drc, struct audio_drc_filter_info *info
 struct audio_drc_param {
     audio_drc_filter_cb cb;     //系数更新的回调函数，用户赋值
     u32 sr;                     //数据采样率
+    float detect_time;
+    /*
+     * use_compress_time
+     * 0:工具的启动释放时间配置的是 attack_time, release_time
+     * 1:工具的启动释放时间配置的是 compress_attack_time, compress_release_time
+     */
+    u8 use_compress_time;
     u8 drc_name;                //在线调试标识
     u8 out_32bit;               //是否支持32bit 的输入数据处理  1:使能  0：不使能
     u8 nband;                   //多带之后，再使能一次 全带处理
@@ -36,6 +43,8 @@ struct audio_drc {
     wdrc_struct_TOOL_SET *wdrc;
 
     u32 sr;                     //采样率
+    float detect_time;
+    u8 use_compress_time;
     u8 channels;           //通道数(channels|(L_wdrc))或(channels|(R_wdrc))
     u8 updata;             //系数更标志
     u8 run32bit;           //是否使能32bit位宽数据处理1:使能  0：不使能

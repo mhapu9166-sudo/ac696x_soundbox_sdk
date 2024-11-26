@@ -255,6 +255,10 @@
 #if (AUDIO_EFFECTS_DRC_AT_RAM == 0)
 		*(.sw_drc_const)
 		*(.drc_const)
+        *(.drc_pro_code)
+        *(.drc_pro_const)
+        *(.drc_pro_sparse_code)
+        *(.drc_pro_sparse_const)
 #endif/*AUDIO_EFFECTS_DRC_AT_RAM*/
 		*(.crossOver_code)
 		*(.crossOver_const)

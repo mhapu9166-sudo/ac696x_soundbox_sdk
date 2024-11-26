@@ -315,6 +315,8 @@ struct audio_drc *music_drc_open(u32 sample_rate, u8 ch_num)
     u8 tar = 0;
     parm.crossover = &music_mode[tar].drc_parm.crossover;
     parm.wdrc = music_mode[tar].drc_parm.wdrc_parm;
+    parm.detect_time = 0.0f;
+    parm.use_compress_time = 1;
     struct audio_drc *drc = audio_dec_drc_open(&parm);
     clock_add(EQ_DRC_CLK);
     return drc;

@@ -67,6 +67,8 @@ struct sw_drc {
     u8 run32bit;          //drc处理输入输出数据位宽是否是32bit 1:32bit  0:16bit
     struct audio_eq *crossover[3];//多带分频器eq句柄
     u32 sample_rate;      //采样率
+    float detect_time;
+    u8 use_compress_time;
     u8 nsection;          //分频器eq段数
     u8 other_band_en;     //多带限幅器之后，是否需要再做一次全带的限幅器  1：需要，0：不需要
     u8 bypass[4];
@@ -77,7 +79,7 @@ extern void *get_band_sosmatrix();
 extern int get_crossover_nsection();
 
 
-void *audio_sw_drc_open(void *crossover, void *wdrc, u32 sample_rate, u8 channel, u8 run32bit, u8 other_band_en);
+void *audio_sw_drc_open(void *crossover, void *wdrc, u32 sample_rate, u8 channel, u8 run32bit, u8 other_band_en, float detect_time, u8 use_compress_time);
 extern void audio_sw_drc_close(void *hdl);
 int audio_sw_drc_update(void *hdl, void *crossover, void *wdrc, u32 sample_rate, u8 channel);
 extern int audio_sw_drc_run(void *hdl, s16 *in_buf, s16 *out_buf, int npoint_per_channel);
