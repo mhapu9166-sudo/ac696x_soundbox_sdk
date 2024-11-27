@@ -154,14 +154,46 @@ void u_one_key_one_note_play_midi(char * path){
     u_midi_mode=CMD_MIDI_CTRL_MODE_2;
 }
 
+#define U_MIDI_BIN_FILE_NAME "MIDI.bin"
 FILE  *midi_file = NULL;
 int midi_get_cfg_addr(u8 **addr)
 {
 #ifndef CONFIG_MIDI_DEC_ADDR
     //音色文件支持在外部存储卡或者外挂flash,sdk模式使用本方式
     //获取音色文件
-    /* FILE  *file = fopen("storage/sd0/C/MIDI.bin\0", "r"); */
-    FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r");
+    FILE  *file=NULL;
+
+    #if 0
+    static char u_path[64] __attribute__((aligned(4)));
+    char *logo=dev_manager_get_logo(dev_manager_find_active(1));
+
+    memset(u_path,0,sizeof(u_path));
+    if(logo)sprintf(u_path,"storage/%s/C/MIDI.bin\0",logo);
+    else sprintf(u_path,"%s",SDFILE_RES_ROOT_PATH"MIDI.bin\0");
+
+    r_printf("----------活动设备=%s path=%s\r\n",logo?logo:"null",u_path);
+    file = fopen(u_path, "r");
+    #else
+
+    char **path_table[]={
+        SDFILE_RES_ROOT_PATH U_MIDI_BIN_FILE_NAME,//res 区域的音色文件
+        "storage/fat_nor/C/"U_MIDI_BIN_FILE_NAME,//外挂flash中的音色文件
+        "storage/sd0/C/"U_MIDI_BIN_FILE_NAME,//sd卡中的音色文件
+        "storage/sd1/C/"U_MIDI_BIN_FILE_NAME,//sd卡中的音色文件
+        "storage/udisk0/C/"U_MIDI_BIN_FILE_NAME,//硬盘中的音色文件
+        "storage/udisk1/C/"U_MIDI_BIN_FILE_NAME,//硬盘中的音色文件
+    };
+    for(int i=0;i<sizeof(path_table)/sizeof(path_table[0]);i++){
+        file = fopen(path_table[i], "r");
+        if(file){
+            r_printf("open %s ok\r\n",path_table[i]);
+            break;
+        }else{            
+            g_printf("open %s error\r\n",path_table[i]);
+        }
+    }
+    #endif
+
     if (!file) {
         log_e("MIDI.bin open err\n");
         return -1;

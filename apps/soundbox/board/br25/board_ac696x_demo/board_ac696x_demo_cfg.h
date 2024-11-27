@@ -73,7 +73,7 @@
 //A组IO:    DI: PB2     DO: PB1     CLK: PB0
 //B组IO:    DI: PC3     DO: PC5     CLK: PC4
 #define TCFG_HW_SPI1_PORT		'A'
-#define TCFG_HW_SPI1_BAUD		4000000L
+#define TCFG_HW_SPI1_BAUD		(8000000*2L)
 #define TCFG_HW_SPI1_MODE		SPI_MODE_BIDIR_1BIT
 #define TCFG_HW_SPI1_ROLE		SPI_ROLE_MASTER
 
@@ -81,7 +81,7 @@
 //A组IO:    DI: PB8     DO: PB10    CLK: PB9
 //B组IO:    DI: PA13    DO: DM      CLK: DP
 #define TCFG_HW_SPI2_PORT		'A'
-#define TCFG_HW_SPI2_BAUD		2000000L
+#define TCFG_HW_SPI2_BAUD		(8000000*2L)
 #define TCFG_HW_SPI2_MODE		SPI_MODE_BIDIR_1BIT
 #define TCFG_HW_SPI2_ROLE		SPI_ROLE_MASTER
 
@@ -127,7 +127,7 @@
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
 #define TCFG_SD0_DET_IO 					IO_PORT_DM//当SD_DET_MODE为2时有效
 #define TCFG_SD0_DET_IO_LEVEL				0//IO检查，0：低电平检测到卡。 1：高电平(外部电源)检测到卡。 2：高电平(SD卡电源)检测到卡。
-#define TCFG_SD0_CLK						(3000000*2L)
+#define TCFG_SD0_CLK						(8000000*2L)
 
 #define TCFG_SD0_SD1_USE_THE_SAME_HW	    DISABLE_THIS_MOUDLE
 #if TCFG_SD0_SD1_USE_THE_SAME_HW

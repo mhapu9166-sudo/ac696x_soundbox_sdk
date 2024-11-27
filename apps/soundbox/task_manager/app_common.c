@@ -178,7 +178,7 @@ int app_common_key_msg_deal(struct sys_event *event)
             midi_ctrl_dec_open(16000, SDFILE_RES_ROOT_PATH"MIDI.bin\0");
         }
         break;
-#if 1//midi 琴
+#if 0//midi 琴
     case KEY_U_TONE_MIDI:
         r_printf("KEY_U_TONE_MIDI");
         midi_paly_test(KEY_IR_NUM_1);
@@ -199,7 +199,7 @@ int app_common_key_msg_deal(struct sys_event *event)
             midi_goon();
         }else{
             u_one_key_one_note_play_midi(SDFILE_RES_ROOT_PATH"midi.mid\0");
-        }        
+        }
         break;
 #endif
     case KEY_CHANGE_MODE:
