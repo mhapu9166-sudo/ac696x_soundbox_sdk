@@ -1,27 +1,3 @@
-
-
-tws_local_media_sync
-tws_afh_sync
-tws_ci_data
-tws_acl_data_sync
-tws_event_sync
-tws_conn_sync
-tws_lmp_slot_sync
-tws_low_latency
-tws_media_sync
-tws_power_balance
-tws_sync_call
-tws_tx_sync
-tws_link_sync
-
-
-
-
-fat_vfs_ops
-fat_sdfile_fat_ops
-
-
-
 sdfile_vfs_ops
 sbc_decoder
 
@@ -40,10 +16,8 @@ cvsd_decoder
 
 
 pcm_decoder
-g729_decoder
 cvsd_encoder
 
 
 
 msbc_encoder
-sbc_encoder

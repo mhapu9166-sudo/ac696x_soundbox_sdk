@@ -250,13 +250,13 @@
 //*********************************************************************************//
 //                                 adkey 配置                                      //
 //*********************************************************************************//
-#define TCFG_ADKEY_ENABLE                   ENABLE_THIS_MOUDLE//是否使能AD按键
+#define TCFG_ADKEY_ENABLE                   DISABLE_THIS_MOUDLE//是否使能AD按键
 #define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 LED IO复用，led只能设置蓝灯显示
 #define TCFG_ADKEY_IR_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 红外IO复用
 #define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY 和 LED SPI IO复用
 #define TCFG_ADKEY_PORT                     IO_PORTA_06         //AD按键端口(需要注意选择的IO口是否支持AD功能)
 #define TCFG_ADKEY_AD_CHANNEL               AD_CH_PA6
-#define TCFG_ADKEY_EXTERN_UP_ENABLE         ENABLE_THIS_MOUDLE //是否使用外部上拉
+#define TCFG_ADKEY_EXTERN_UP_ENABLE         0//ENABLE_THIS_MOUDLE //是否使用外部上拉
 
 #if TCFG_ADKEY_EXTERN_UP_ENABLE
 #define R_UP    220                 //22K，外部上拉阻值在此自行设置
@@ -726,7 +726,7 @@ DAC硬件上的连接方式,可选的配置：
 //                                  系统配置                                         //
 //*********************************************************************************//
 #define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
-#define TCFG_SYS_LVD_EN						1   //电量检测使能
+#define TCFG_SYS_LVD_EN						0   //电量检测使能
 #define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
 #define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 
@@ -735,7 +735,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  蓝牙配置                                       //
 //*********************************************************************************//
-#define TCFG_USER_TWS_ENABLE                1   //tws功能使能
+#define TCFG_USER_TWS_ENABLE                0   //tws功能使能
 #define TCFG_USER_BLE_ENABLE                1   //BLE功能使能
 #define TCFG_USER_BT_CLASSIC_ENABLE         1   //经典蓝牙功能使能
 #define TCFG_BT_SUPPORT_AAC                 0   //AAC格式支持
@@ -746,7 +746,7 @@ DAC硬件上的连接方式,可选的配置：
 #define USER_SUPPORT_PROFILE_HFP    1
 #define USER_SUPPORT_PROFILE_A2DP   1
 #define USER_SUPPORT_PROFILE_AVCTP  1
-#define USER_SUPPORT_PROFILE_HID    1
+#define USER_SUPPORT_PROFILE_HID    0
 #define USER_SUPPORT_PROFILE_PNP    1
 #define USER_SUPPORT_PROFILE_PBAP   0
 
@@ -805,7 +805,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 #define RECORDER_MIX_EN						DISABLE//混合录音使能, 需要录制例如蓝牙、FM、 LINEIN才开
 #define TCFG_RECORD_FOLDER_DEV_ENABLE       DISABLE//ENABLE//音乐播放录音区分使能
-#define RECORDER_MIX_BT_PHONE_EN			ENABLE//电话录音使能
+#define RECORDER_MIX_BT_PHONE_EN			DISABLE//电话录音使能
 
 #if RECORDER_MIX_EN
 #undef TCFG_DRC_ENABLE
@@ -843,7 +843,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  music 配置                                     //
 //*********************************************************************************//
-#define TCFG_DEC_G729_ENABLE                ENABLE
+#define TCFG_DEC_G729_ENABLE                DISABLE
 #define TCFG_DEC_MP3_ENABLE					DISABLE
 #define TCFG_DEC_WMA_ENABLE					DISABLE
 #define TCFG_DEC_WAV_ENABLE					DISABLE
@@ -870,7 +870,7 @@ DAC硬件上的连接方式,可选的配置：
 //                                  fm 配置                                     //
 //*********************************************************************************//
 #define TCFG_FM_ENABLE							TCFG_APP_FM_EN // fm 使能
-#define TCFG_FM_INSIDE_ENABLE					ENABLE
+#define TCFG_FM_INSIDE_ENABLE					DISABLE
 #define TCFG_FM_RDA5807_ENABLE					DISABLE //需要使能软件IIC模块
 #define TCFG_FM_BK1080_ENABLE					DISABLE //需要使能软件IIC模块
 #define TCFG_FM_QN8035_ENABLE					DISABLE //需要使能软件IIC模块
@@ -964,7 +964,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  fat 文件系统配置                                       //
 //*********************************************************************************//
-#define CONFIG_FATFS_ENABLE					ENABLE
+#define CONFIG_FATFS_ENABLE					DISABLE
 
 
 
@@ -976,7 +976,7 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_ENC_MSBC_ENABLE                ENABLE
 #define TCFG_ENC_MP3_ENABLE                 DISABLE
 #define TCFG_ENC_ADPCM_ENABLE               DISABLE
-#define TCFG_ENC_SBC_ENABLE                 ENABLE
+#define TCFG_ENC_SBC_ENABLE                 DISABLE
 #define TCFG_ENC_OPUS_ENABLE                DISABLE
 #define TCFG_ENC_SPEEX_ENABLE               DISABLE
 
@@ -994,7 +994,7 @@ DAC硬件上的连接方式,可选的配置：
 #endif
 
 #define APP_UPDATE_EN                1     //需要使用APP升级的话要把该宏打开
-#define RCSP_BTMATE_EN		         0     //是否支持rcsp升级
+#define RCSP_BTMATE_EN		         1     //是否支持rcsp升级
 #define RCSP_UPDATE_EN		         1     //是否支持rcsp升级
 #define UPDATE_MD5_ENABLE            0     //升级是否支持MD5校验
 //双备份升级使能 双备份升级需要注意程序大小，所以该demo程序已关闭了一些功能，用户可调整修改

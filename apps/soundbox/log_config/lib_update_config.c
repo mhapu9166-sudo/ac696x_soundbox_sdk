@@ -16,7 +16,9 @@ const int config_update_mode = UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN;
 const int config_update_mode = UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN;
 #else
 /* const int config_update_mode = UPDATE_BT_LMP_EN | UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN | UPDATE_APP_EN; */
-const int config_update_mode = UPDATE_BT_LMP_EN | UPDATE_BLE_TEST_EN | UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN | UPDATE_APP_EN;
+
+const int config_update_mode = UPDATE_BT_LMP_EN | UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN | UPDATE_APP_EN;
+//const int config_update_mode = UPDATE_BT_LMP_EN | UPDATE_BLE_TEST_EN | UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN | UPDATE_APP_EN;
 #endif
 #endif
 #endif
@@ -47,7 +49,7 @@ const int support_ota_tws_same_time_new =  0;
 #if (((defined CONFIG_CPU_BR25) || (defined CONFIG_CPU_BR23)) && SMART_BOX_EN)
 const int support_vm_data_keep = 1;
 #else
-const int support_vm_data_keep = 1;
+const int support_vm_data_keep = 0;
 #endif
 
 const char log_tag_const_v_UPDATE AT(.LOG_TAG_CONST) = LIB_DEBUG &  FALSE;
