@@ -31,7 +31,7 @@ if exist *.sty del *.sty
 
 
 ..\..\ufw_maker.exe -fw_to_ufw jl_isd.fw
-copy jl_isd.ufw update_%themd5%.ufw
+copy jl_isd.ufw update.ufw
 del jl_isd.ufw
 
 

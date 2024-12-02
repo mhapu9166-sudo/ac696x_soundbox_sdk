@@ -98,7 +98,7 @@ static u8 test_data_start;
 
 //---------------
 // 广播周期 (unit:0.625ms)
-#define ADV_INTERVAL_MIN          (160*5)
+#define ADV_INTERVAL_MIN          (160*1)
 
 #define HOLD_LATENCY_CNT_MIN  (3)  //(0~0xffff)
 #define HOLD_LATENCY_CNT_MAX  (15) //(0~0xffff)
@@ -132,7 +132,7 @@ static const struct conn_update_param_t connection_param_table[] = {
 #endif
 
 //用户可配对的，这是样机跟客户开发的app配对的秘钥
-/* const u8 link_key_data[16] = {0x06, 0x77, 0x5f, 0x87, 0x91, 0x8d, 0xd4, 0x23, 0x00, 0x5d, 0xf1, 0xd8, 0xcf, 0x0c, 0x14, 0x2b}; */
+const u8 link_key_data[16] = {0x06, 0x77, 0x5f, 0x87, 0x91, 0x8d, 0xd4, 0x23, 0x00, 0x5d, 0xf1, 0xd8, 0xcf, 0x0c, 0x14, 0x2b};
 #define EIR_TAG_STRING   0xd6, 0x05, 0x08, 0x00, 'J', 'L', 'A', 'I', 'S', 'D','K'
 static const char user_tag_string[] = {EIR_TAG_STRING};
 
