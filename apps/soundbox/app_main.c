@@ -155,7 +155,7 @@ void app_main()
     usb_cdc_background_run();
 #endif
 
-    r_printf("update CC6........%s",__TIME__);
+    printf("update 444CC6........%s",__TIME__);
     app_task_loop();
 }
 

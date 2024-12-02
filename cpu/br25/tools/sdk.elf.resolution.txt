@@ -2055,6 +2055,7 @@ obj/Release/apps/soundbox/app_main.o
 -r=obj/Release/apps/soundbox/app_main.o,timer_get_ms,l
 -r=obj/Release/apps/soundbox/app_main.o,get_charge_online_flag,l
 -r=obj/Release/apps/soundbox/app_main.o,ui_update_status,l
+-r=obj/Release/apps/soundbox/app_main.o,printf,l
 -r=obj/Release/apps/soundbox/app_main.o,app_curr_task,l
 -r=obj/Release/apps/soundbox/app_main.o,log_tag_const_i_APP,l
 -r=obj/Release/apps/soundbox/app_main.o,app_var,pl

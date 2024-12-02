@@ -998,7 +998,7 @@ DAC硬件上的连接方式,可选的配置：
 #define RCSP_UPDATE_EN		         1     //是否支持rcsp升级
 #define UPDATE_MD5_ENABLE            0     //升级是否支持MD5校验
 //双备份升级使能 双备份升级需要注意程序大小，所以该demo程序已关闭了一些功能，用户可调整修改
-#define CONFIG_DOUBLE_BANK_ENABLE	 1
+#define CONFIG_DOUBLE_BANK_ENABLE	 0
 
 //*********************************************************************************//
 //                                 电源切换配置                                    //

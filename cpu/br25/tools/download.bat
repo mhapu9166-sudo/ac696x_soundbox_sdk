@@ -52,6 +52,6 @@ copy .\effect_file\music_base.bin eq_cfg_hw.bin
 
 
 copy /b text.bin+data.bin+data_code.bin+aec.bin+wav.bin+ape.bin+flac.bin+m4a.bin+amr.bin+dts.bin+fm.bin+mp3.bin+wma.bin+bank.bin app.bin
-copy app.bin soundbox\ai_double_bank\app.bin
-copy br25loader.bin soundbox\ai_double_bank\br25loader.bin
-soundbox\ai_double_bank\download.bat
+copy app.bin soundbox\ai_single_bank\app.bin
+copy br25loader.bin soundbox\ai_single_bank\br25loader.bin
+soundbox\ai_single_bank\download.bat
