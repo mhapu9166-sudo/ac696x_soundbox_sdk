@@ -5,6 +5,7 @@
  *  板级配置选择
  */
 
+#define U_PIN_CODE "8945"
 
 #ifdef  CONFIG_AC608N
 

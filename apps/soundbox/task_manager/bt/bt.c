@@ -93,6 +93,7 @@
 #include "le_client_demo.h"
 #include "multi_demo/le_multi_common.h"
 #include "app_protocol_api.h"
+#include "custom_cfg.h"
 
 
 #define LOG_TAG_CONST        BT
@@ -471,6 +472,11 @@ void bt_function_select_init()
 #if (CONFIG_BT_MODE != BT_NORMAL)
     set_bt_enhanced_power_control(1);
 #endif
+
+    extern void __set_simple_pair_flag(u8 flag); 
+	//0：手动输入pin code
+	//1：简易配对
+    __set_simple_pair_flag(0);
 }
 
 
