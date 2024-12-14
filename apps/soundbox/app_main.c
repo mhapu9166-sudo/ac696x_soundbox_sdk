@@ -48,6 +48,7 @@ void vddiom_set_dynamic(u8 level)
 #endif
 }
 
+#define U_APP_TASK_NAME "USER APP TASK"
 #define U_GPIO_PIN_DELAY    IO_PORTA_06
 //ums timer
 #define PWM_TIME 1//电机pwm定时器
@@ -69,8 +70,8 @@ void u_udelay_init(void){
  * @param usec 
  */
 static void u_udelay(u32 usec){
-    USER_UDELAY_TIMER->CON = BIT(14);//清pend
     USER_UDELAY_TIMER->CON &= ~(BIT(0)|BIT(1));//关timer
+    USER_UDELAY_TIMER->CON = BIT(14);//清pend
     USER_UDELAY_TIMER->CON = BIT(14);//0x4000;
     USER_UDELAY_TIMER->PRD = (24* usec/4)  ;//延时时间=时钟源频率/分频系数*计数次数
     USER_UDELAY_TIMER->CNT = 0;//清计数
@@ -81,9 +82,12 @@ static void u_udelay(u32 usec){
 
 void u_udelay_loop(void){
     printf("---\r\n");
-    gpio_direction_output(U_GPIO_PIN_DELAY,1);
+    // gpio_direction_output(U_GPIO_PIN_DELAY,1);
+    JL_PORTA->OUT |= BIT(6);
     u_udelay(10);
-    gpio_direction_output(U_GPIO_PIN_DELAY,0);
+    // gpio_direction_output(U_GPIO_PIN_DELAY,0);
+    
+    JL_PORTA->OUT &= ~BIT(6);
 }
 
 void u_udelay_test(void){
@@ -93,12 +97,17 @@ void u_udelay_test(void){
     gpio_set_pull_down(U_GPIO_PIN_DELAY, 0);
     gpio_set_die(U_GPIO_PIN_DELAY, 1);
     gpio_direction_output(U_GPIO_PIN_DELAY,0);
-    sys_timer_add(NULL,u_udelay_loop,1000);   
+    // sys_timer_add(NULL,u_udelay_loop,1000);   
 }
-
+static void u_app_task(void *p_arg){
+    u_udelay_test();
+    while(1){
+        u_udelay_loop();
+        os_time_dly(10);
+    }
+}
 void app_task_loop()
 {
-    u_udelay_test();
     while (1) {
         switch (app_curr_task) {
         case APP_POWERON_TASK:
@@ -202,6 +211,7 @@ void app_main()
 #if (TCFG_USB_CDC_BACKGROUND_RUN && (!TCFG_PC_ENABLE))
     usb_cdc_background_run();
 #endif
+    os_task_create(u_app_task,NULL, 7, 1024, 128,U_APP_TASK_NAME);
     app_task_loop();
 }
 
