@@ -48,9 +48,57 @@ void vddiom_set_dynamic(u8 level)
 #endif
 }
 
+#define U_GPIO_PIN_DELAY    IO_PORTA_06
+//ums timer
+#define PWM_TIME 1//电机pwm定时器
+#define SYS_TIME 2//系统定时器
+#define USER_TIME_TYPE  PWM_TIME
+#define USER_UDELAY_TIMER JL_TIMER3//JL_TIMER3//微妙延时使用的定时器 地址
+#define USER_UDELAY_TIMER_IRQ IRQ_TIME3_IDX//IRQ_TIME3_IDX//微妙延时使用的定时器 终端号
+/**
+ * @brief 微米定时器初始化
+ * 
+ */
+void u_udelay_init(void){
+    bit_clr_ie(USER_UDELAY_TIMER_IRQ);
+}
+
+/**
+ * @brief 微妙延时
+ * 
+ * @param usec 
+ */
+static void u_udelay(u32 usec){
+    USER_UDELAY_TIMER->CON = BIT(14);//清pend
+    USER_UDELAY_TIMER->CON &= ~(BIT(0)|BIT(1));//关timer
+    USER_UDELAY_TIMER->CON = BIT(14);//0x4000;
+    USER_UDELAY_TIMER->PRD = (24* usec/4)  ;//延时时间=时钟源频率/分频系数*计数次数
+    USER_UDELAY_TIMER->CNT = 0;//清计数
+    USER_UDELAY_TIMER->CON = BIT(0)|BIT(3)|BIT(4);//BIT(0)定时计数模式 BIT(3):晶振为时钟源 BIT(4):4分频
+    while ((USER_UDELAY_TIMER->CON & BIT(15)) == 0);
+    USER_UDELAY_TIMER->CON = BIT(14);//清pend
+}
+
+void u_udelay_loop(void){
+    printf("---\r\n");
+    gpio_direction_output(U_GPIO_PIN_DELAY,1);
+    u_udelay(10);
+    gpio_direction_output(U_GPIO_PIN_DELAY,0);
+}
+
+void u_udelay_test(void){
+    u_udelay_init();
+    gpio_set_direction(U_GPIO_PIN_DELAY,0);
+    gpio_set_pull_up(U_GPIO_PIN_DELAY, 0);
+    gpio_set_pull_down(U_GPIO_PIN_DELAY, 0);
+    gpio_set_die(U_GPIO_PIN_DELAY, 1);
+    gpio_direction_output(U_GPIO_PIN_DELAY,0);
+    sys_timer_add(NULL,u_udelay_loop,1000);   
+}
 
 void app_task_loop()
 {
+    u_udelay_test();
     while (1) {
         switch (app_curr_task) {
         case APP_POWERON_TASK:
