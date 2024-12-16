@@ -16,7 +16,8 @@ copy ..\..\uboot.boot .
 copy ..\..\ota.bin .
 copy ..\..\eq_cfg_hw.bin .
 
-..\..\isd_download.exe -tonorflash -dev br25 -boot 0x12000 -div8 -wait 300 -uboot uboot.boot -app app.bin -res tone.cfg cfg_tool.bin config.dat md5.bin eq_cfg_hw.bin -uboot_compress
+..\..\isd_download.exe -tonorflash -dev br25 -boot 0x12000 -div8 -wait 300 -uboot uboot.boot -app app.bin -res tone.cfg cfg_tool.bin eq_cfg_hw.bin -uboot_compress
+rem config.dat md5.bin
 :: -format all
 ::-reboot 2500
 
@@ -31,7 +32,8 @@ if exist *.sty del *.sty
 
 
 ..\..\ufw_maker.exe -fw_to_ufw jl_isd.fw
-copy jl_isd.ufw update_%themd5%.ufw
+rem copy jl_isd.ufw update_%themd5%.ufw
+copy jl_isd.ufw update.ufw
 del jl_isd.ufw
 
 

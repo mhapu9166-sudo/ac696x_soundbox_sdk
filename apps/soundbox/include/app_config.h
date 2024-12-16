@@ -167,8 +167,8 @@
                                                            可配合烧写器MAC地址自增功能一起使用
                                                            多台交叉配对会出现MAC地址相同情况 */
 #ifdef CONFIG_APP_BT_ENABLE
-#define CONFIG_TWS_USE_COMMMON_ADDR             0      /* tws 使用公共地址 */
-#define CONFIG_TWS_COMMON_ADDR_SELECT           CONFIG_TWS_COMMON_ADDR_USED_LEFT
+#define CONFIG_TWS_USE_COMMMON_ADDR             1      /* tws 使用公共地址 */
+#define CONFIG_TWS_COMMON_ADDR_SELECT           CONFIG_TWS_COMMON_ADDR_AUTO
 #else
 #define CONFIG_TWS_USE_COMMMON_ADDR             1      /* tws 使用公共地址 */
 #define CONFIG_TWS_COMMON_ADDR_SELECT           CONFIG_TWS_COMMON_ADDR_AUTO

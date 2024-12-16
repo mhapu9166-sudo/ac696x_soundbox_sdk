@@ -11,10 +11,10 @@ copy ..\..\eq_cfg_hw.bin .
 :: -format all
 ::-reboot 2500
 
-  
+
 
 @rem 删除临时文件-format all
-if exist *.mp3 del *.mp3 
+if exist *.mp3 del *.mp3
 if exist *.PIX del *.PIX
 if exist *.TAB del *.TAB
 if exist *.res del *.res
@@ -29,7 +29,7 @@ del jl_isd.ufw
 @REM 生成配置文件升级文件
 ::ufw_maker.exe -chip AC800X %ADD_KEY% -output config.ufw -res bt_cfg.cfg
 
-::IF EXIST jl_696x.bin del jl_696x.bin 
+::IF EXIST jl_696x.bin del jl_696x.bin
 
 
 @rem 常用命令说明

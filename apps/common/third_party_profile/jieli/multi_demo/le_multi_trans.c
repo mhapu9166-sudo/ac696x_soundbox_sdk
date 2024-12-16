@@ -56,8 +56,8 @@
 #define EXT_ADV_MODE_EN              0
 #define TEST_AUDIO_DATA_UPLOAD       0 //测试文件上传
 
-#if LE_DEBUG_PRINT_EN
-extern void printf_buf(u8 *buf, u32 len);
+#if 1
+/* extern void printf_buf(u8 *buf, u32 len); */
 //#define log_info            y_printf
 #define log_info(x, ...)  printf("[LE-MUL-TRANS]" x " ", ## __VA_ARGS__)
 #define log_info_hexdump  printf_buf
@@ -104,6 +104,7 @@ static const struct conn_update_param_t connection_param_table[] = {
 //共可用的参数组数
 #define CONN_PARAM_TABLE_CNT      (sizeof(connection_param_table)/sizeof(struct conn_update_param_t))
 
+const u8 link_key_data[16] = {0x06, 0x77, 0x5f, 0x87, 0x91, 0x8d, 0xd4, 0x23, 0x00, 0x5d, 0xf1, 0xd8, 0xcf, 0x0c, 0x14, 0x2b};
 #define EIR_TAG_STRING   0xd6, 0x05, 0x08, 0x00, 'J', 'L', 'A', 'I', 'S', 'D','K'
 static const char user_tag_string[] = {EIR_TAG_STRING};
 

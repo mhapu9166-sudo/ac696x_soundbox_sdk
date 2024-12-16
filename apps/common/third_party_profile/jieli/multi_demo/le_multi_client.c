@@ -46,7 +46,7 @@
 #define SHOW_RX_DATA_RATE           0
 #define EXT_ADV_MODE_EN             0
 
-#if LE_DEBUG_PRINT_EN
+#if 1
 #define log_info(x, ...)    printf("[LE-MUL-CLIENT]" x " ", ## __VA_ARGS__)
 #define log_info_hexdump    put_buf
 #else
@@ -586,7 +586,7 @@ static bool resolve_adv_report(u8 *adv_address, u8 data_length, u8 *data, s8 rss
         case HCI_EIR_DATATYPE_SHORTENED_LOCAL_NAME:
             tmp32 = adv_data_pt[lenght - 1];
             adv_data_pt[lenght - 1] = 0;;
-            g_printf("ble remoter_name: %s,rssi:%d\n", adv_data_pt, rssi);
+            printf("ble remoter_name: %s,rssi:%d\n", adv_data_pt, rssi);
             /* log_info_hexdump(adv_address, 6); */
             adv_data_pt[lenght - 1] = tmp32;
             //-------
@@ -1113,7 +1113,7 @@ void client_cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *p
         break;
 
         case GAP_EVENT_ADVERTISING_REPORT:
-            /* putchar('@'); */
+            putchar('@');
             client_report_adv_data((void *)&packet[2], packet[1]);
             break;
 

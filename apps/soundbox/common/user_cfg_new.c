@@ -535,23 +535,17 @@ void cfg_file_parse(u8 idx)
     u8 ble_mac_buf[6];
     u8 mac_buf_tmp[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
     u8 mac_buf_tmp2[6] = {0, 0, 0, 0, 0, 0};
-#if CONFIG_TWS_COMMON_ADDR_SELECT == CONFIG_TWS_COMMON_ADDR_USED_LEFT
+#if ((defined(CONFIG_TWS_COMMON_ADDR_SELECT)) && (CONFIG_TWS_COMMON_ADDR_SELECT == CONFIG_TWS_COMMON_ADDR_USED_LEFT))
     ret = syscfg_read(CFG_TWS_COMMON_ADDR, mac_buf, 6);
     if (ret != 6 || !memcmp(mac_buf, mac_buf_tmp, 6)) {
         do {
             ret = syscfg_read(CFG_BT_MAC_ADDR, mac_buf, 6);
             if ((ret != 6) || !memcmp(mac_buf, mac_buf_tmp, 6) || !memcmp(mac_buf, mac_buf_tmp2, 6)) {
-#if APP_PROTOCOL_DMA_CODE
-                u8 dma_mac[] = {0xC7, 0xF4, 0x27, 0xE6, 0x2F, 0xD8};
-                memcpy(mac_buf, dma_mac, 6);
-#else
                 get_random_number(mac_buf, 6);
-#endif
                 syscfg_write(CFG_BT_MAC_ADDR, mac_buf, 6);
             }
         } while (0);
     }
-
     log_info("set mac:");
     log_info_hexdump(mac_buf, sizeof(mac_buf));
 

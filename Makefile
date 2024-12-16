@@ -224,6 +224,9 @@ INCLUDES := \
 
 # 需要编译的 .c 文件
 c_SRC_FILES := \
+	apps/common/third_party_profile/jieli/JL_rcsp/rcsp_updata/rcsp_ch_loader_download.c \
+	apps/common/third_party_profile/jieli/JL_rcsp/rcsp_updata/rcsp_user_update.c \
+	apps/common/third_party_profile/jieli/JL_rcsp/rcsp_bluetooth.c \
 	apps/common/audio/audio_digital_vol.c \
 	apps/common/audio/audio_utils.c \
 	apps/common/audio/decode/audio_key_tone.c \

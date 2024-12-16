@@ -255,7 +255,7 @@ static void ble_report_data_deal(att_data_report_t *report_data, target_uuid_t *
 }
 
 static struct ble_client_operation_t *ble_client_api;
-static const u8 test_remoter_name1[] = "AC897N_MX(BLE)";//
+static const u8 test_remoter_name1[] = "632-221(BLE)"; //"AC897N_MX(BLE)";//
 static u16 ble_client_write_handle;
 static u16 ble_client_timer = 0;
 

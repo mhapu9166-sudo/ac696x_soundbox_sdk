@@ -173,7 +173,7 @@ const int config_btctler_le_hw_nums = 2;
 #else
 
 #if (TCFG_BLE_DEMO_SELECT == DEF_BLE_DEMO_MULTI)
-const int config_btctler_le_hw_nums = 2;
+const int config_btctler_le_hw_nums = TRANS_MULTI_BLE_SLAVE_NUMS + TRANS_MULTI_BLE_MASTER_NUMS;
 #else
 const int config_btctler_le_hw_nums = 1;
 #endif
@@ -187,15 +187,17 @@ const int config_btctler_le_afh_en = 1;
 const int config_btctler_le_rx_nums = 8;
 const int config_btctler_le_acl_packet_length = 27;
 const int config_btctler_le_acl_total_nums = 5;
-
+// Master multi-link
+const int config_btctler_le_master_multilink = 0;
 
 #elif (TCFG_BLE_DEMO_SELECT == DEF_BLE_DEMO_MULTI)
 // Master AFH
 const int config_btctler_le_afh_en = 1;
 // LE RAM Control
-const int config_btctler_le_rx_nums = 12;
+const int config_btctler_le_rx_nums = 5 * config_btctler_le_hw_nums;   //le_hw_nums*5
 const int config_btctler_le_acl_packet_length = 27;
-const int config_btctler_le_acl_total_nums = 12;
+const int config_btctler_le_acl_total_nums = 5 * config_btctler_le_hw_nums;   //le_hw_nums*5
+const int config_btctler_le_master_multilink = 1;
 
 #else
 // Master AFH
@@ -204,6 +206,8 @@ const int config_btctler_le_afh_en = 0;
 const int config_btctler_le_rx_nums = 5;
 const int config_btctler_le_acl_packet_length = 27;
 const int config_btctler_le_acl_total_nums = 5;
+// Master multi-link
+const int config_btctler_le_master_multilink = 0;
 #endif
 
 
@@ -221,9 +225,6 @@ const u8 CONFIG_A2DP_SEQN_VALID_CHECK       = 1; /*较为严格音频流检查�
 /* #endif */
 /* #endif */
 
-// Master multi-link
-const int config_btctler_le_master_multilink = 0;
-
 const int config_btctler_le_slave_conn_update_winden = 2500;//range:100 to 2500
 /*-----------------------------------------------------------*/
 /**
@@ -233,7 +234,7 @@ const int config_btctler_le_slave_conn_update_winden = 2500;//range:100 to 2500
 #if ((!TCFG_USER_BT_CLASSIC_ENABLE) && TCFG_USER_BLE_ENABLE)
 const int config_btctler_single_carrier_en = 1;   ////单模ble才设置
 #else
-const int config_btctler_single_carrier_en = 0;
+const int config_btctler_single_carrier_en = 1;
 #endif
 
 const int sniff_support_reset_anchor_point = 0;   //sniff状态下是否支持reset到最近一次通信点，用于HID

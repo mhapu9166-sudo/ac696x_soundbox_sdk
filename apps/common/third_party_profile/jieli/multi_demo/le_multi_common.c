@@ -45,8 +45,8 @@
 
 #if (TCFG_BLE_DEMO_SELECT == DEF_BLE_DEMO_MULTI)
 
-#if LE_DEBUG_PRINT_EN
-extern void printf_buf(u8 *buf, u32 len);
+#if 1
+/* extern void printf_buf(u8 *buf, u32 len); */
 //#define log_info            r_printf
 #define log_info(x, ...)  printf("[LE-MUL-COMM]" x " ", ## __VA_ARGS__)
 #define log_info_hexdump  printf_buf
