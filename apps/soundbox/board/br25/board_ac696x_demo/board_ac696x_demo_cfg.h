@@ -985,6 +985,7 @@ DAC硬件上的连接方式,可选的配置：
 #define DUEROS_DMA_EN              0  //not surport
 #define TRANS_DATA_EN              0  //not surport
 #define	ANCS_CLIENT_EN			   0
+//#define BLE_CLIENT_EN			   1
 
 #if (DUEROS_DMA_EN || TRANS_DATA_EN || ANCS_CLIENT_EN)
 #define BT_FOR_APP_EN			   1
