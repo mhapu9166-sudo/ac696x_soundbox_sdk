@@ -60,6 +60,7 @@ static int mic_stream_effects_run(struct __mic_stream *stream)
     if (res) {
         return -1;
     }
+     putchar('<');
     if (stream->release) {
         return -1;
     }
@@ -163,7 +164,34 @@ void mic_stream_set_output(struct __mic_stream  *stream, void *priv, u32(*func)(
 static void adc_output_to_buf(void *priv, s16 *data, int len)
 {
     struct __mic_stream *stream = (struct __mic_stream *)priv;
+    putchar('@');
     int wlen = 0;
+    if (stream != NULL && (stream->release == 0)) {
+        stream->adc_buf = data;
+        stream->adc_buf_len = len;
+        os_sem_set(&stream->sem, 0);
+        os_sem_post(&stream->sem);
+    }
+}
+
+struct __mic_stream *iis_mic_stream;
+static void iis_mic_effect_output_handler(u8 ch,s16 *data, int len)
+{
+    s16 *outdat = NULL;
+    int outlen = 0;
+    int wlen = 0;
+    int i = 0;
+
+
+    putchar('>');
+    //dual to mono
+    for (i = 0; i < len / 2 / 2; i++) {
+        /* data[i] = ((s32)(data[i*2]) + (s32)(data[i*2-1])) / 2; */
+        data[i] = data[i * 2];
+    }
+    len >>= 1;
+
+    struct __mic_stream *stream = iis_mic_stream;
     if (stream != NULL && (stream->release == 0)) {
         stream->adc_buf = data;
         stream->adc_buf_len = len;
@@ -182,6 +210,12 @@ static void adc_output_to_buf(void *priv, s16 *data, int len)
 bool mic_stream_start(struct __mic_stream  *stream)
 {
     if (stream) {
+#if TCFG_IIS_IN_MIC_EFFECT
+    //todo 开IIS
+        iis_mic_stream = stream;
+        audio_iis_input_start(TCFG_IIS_INPUT_PORT, TCFG_IIS_INPUT_DATAPORT_SEL, iis_mic_effect_output_handler);
+        return true;
+#else
         if (audio_mic_open(&stream->mic_ch, stream->parm->sample_rate, stream->parm->mic_gain) == 0) {
             stream->adc_output.handler = adc_output_to_buf;
             stream->adc_output.priv = stream;
@@ -191,6 +225,7 @@ bool mic_stream_start(struct __mic_stream  *stream)
             log_i("mic_stream_start ok 11\n");
             return true;
         }
+#endif
     }
     return false;
 }
@@ -217,7 +252,12 @@ void mic_stream_destroy(struct __mic_stream **hdl)
     while (stream->busy) {
         os_time_dly(5);
     }
+#if TCFG_IIS_IN_MIC_EFFECT
+    //todo 关IIS
+        audio_iis_input_stop(TCFG_IIS_INPUT_PORT, TCFG_IIS_INPUT_DATAPORT_SEL);
+#else
     audio_mic_close(&stream->mic_ch, &stream->adc_output);
+#endif
     printf("%s wait busy ok!!!\n", __FUNCTION__);
 
     err = task_kill(MIC_STREAM_TASK_NAME);

@@ -43,7 +43,7 @@
 //*********************************************************************************//
 #define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
 #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
-#define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
+#define TCFG_UART0_TX_PORT  				IO_PORTB_01                            //串口发送脚配置
 #define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
 
 //*********************************************************************************//
@@ -505,7 +505,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						0//ENABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
@@ -637,8 +637,8 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  混响配置                                   //
 //*********************************************************************************//
-#define TCFG_MIC_EFFECT_ENABLE       0//DISABLE
-#define TCFG_MIC_EFFECT_START_DIR    0//开机直接启动混响
+#define TCFG_MIC_EFFECT_ENABLE       1//DISABLE
+#define TCFG_MIC_EFFECT_START_DIR    1//开机直接启动混响
 
 #define MIC_EFFECT_REVERB             1//混响
 #define MIC_EFFECT_ECHO               2//回声
@@ -944,18 +944,18 @@ DAC硬件上的连接方式,可选的配置：
 #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_IIS) || (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_DAC_IIS)
 #define TCFG_IIS_ENABLE                       ENABLE_THIS_MOUDLE
 #else
-#define TCFG_IIS_ENABLE                       DISABLE_THIS_MOUDLE
+#define TCFG_IIS_ENABLE                       1//DISABLE_THIS_MOUDLE
 #endif
 
-#define TCFG_IIS_MODE                         (0)   //  0:master  1:slave
+#define TCFG_IIS_MODE                         (1)   //  0:master  1:slave
 
-#define TCFG_IIS_OUTPUT_EN                    (ENABLE && TCFG_IIS_ENABLE)   // 输出使能
+#define TCFG_IIS_OUTPUT_EN                    (0 && TCFG_IIS_ENABLE)   // 输出使能
 #define TCFG_IIS_OUTPUT_PORT                  (0) // 0:portA  1:portB                  // 端口选择
 #define TCFG_IIS_OUTPUT_CH_NUM                1 //0:mono,1:stereo           // 只支持立体声
 #define TCFG_IIS_OUTPUT_SR                    44100                         // 采样率(如果输出输入是同一个端口需要相同采样率)
 #define TCFG_IIS_OUTPUT_DATAPORT_SEL          0                             // 选择通道 0
 
-#define TCFG_IIS_INPUT_EN                    (DISABLE && TCFG_IIS_ENABLE)   // 输入使能
+#define TCFG_IIS_INPUT_EN                    (1 && TCFG_IIS_ENABLE)   // 输入使能
 #define TCFG_IIS_INPUT_PORT                  (0) // 0:portA  1:portB                   // 端口选择
 #define TCFG_IIS_INPUT_CH_NUM                1 //0:mono,1:stereo            // 只支持立体声
 #define TCFG_IIS_INPUT_SR                    44100                          // 采样率(如果输出输入是同一个端口需要相同采样率)
@@ -1055,6 +1055,8 @@ DAC硬件上的连接方式,可选的配置：
 #undef TCFG_MEDIA_LIB_USE_MALLOC
 #define TCFG_MEDIA_LIB_USE_MALLOC			1
 #endif
+
+#define TCFG_IIS_IN_MIC_EFFECT                         1   //使用IIS输入信号替代mic输入混响
 
 
 //*********************************************************************************//

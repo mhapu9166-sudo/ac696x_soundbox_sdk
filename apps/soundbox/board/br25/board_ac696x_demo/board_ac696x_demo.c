@@ -173,8 +173,8 @@ CHARGE_PLATFORM_DATA_END()
 ALINK_PARM alink_param = {
     //portA: MCLK:PA2 SCLK:PA3  LRCK:PA4 CH0:PA0 CH1:PA1 CH2:PA5 CH3:PA6
     //portB: MCLK:PC2 SCLK:PA5  LRCK:PA6 CH0:PA0 CH1:PA2 CH2:PA3 CH3:PA4
-    .port_select = TCFG_IIS_OUTPUT_PORTA,
-    .ch_cfg[0].enable = 1,
+    .port_select = TCFG_IIS_OUTPUT_PORT,
+    .ch_cfg[0].enable = 0,
     .ch_cfg[2].enable = 1,
     .mode = ALINK_MD_IIS,
 #if TCFG_IIS_MODE
@@ -185,7 +185,7 @@ ALINK_PARM alink_param = {
     .clk_mode = ALINK_CLK_FALL_UPDATE_RAISE_SAMPLE,
     .bitwide = ALINK_LEN_16BIT,
     .sclk_per_frame = ALINK_FRAME_64SCLK,
-    .dma_len = ALNK_BUF_POINTS_NUM * 2 * 2 * 2,
+    .dma_len = 256*2*2*2,//ALNK_BUF_POINTS_NUM * 2 * 2 * 2,
     .sample_rate = TCFG_IIS_OUTPUT_SR,
 };
 #endif
