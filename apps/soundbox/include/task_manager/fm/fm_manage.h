@@ -38,6 +38,7 @@ typedef struct {
     u8(*set_fre)(void *priv, u16 fre);
     u8(*mute)(void *priv, u8 flag);
     u8(*read_id)(void *priv);
+    u8(*set_scan_status)(u8 status);
     u8 logo[20];
 } FM_INTERFACE;
 

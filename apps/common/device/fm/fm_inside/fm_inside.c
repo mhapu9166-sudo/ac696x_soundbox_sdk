@@ -42,7 +42,7 @@ void fm_inside_init(void *priv)
 
     fm_inside_io_ctrl(SET_FM_INSIDE_AGC_PARAM, FMSCAN_AGC, FMSCAN_ADD_DIFFER, FMSCAN_P_DIFFER, FMSCAN_N_DIFFER);
     fm_inside_io_ctrl(SET_FM_INSIDE_COUNTRY_PARAM, REAL_FREQ_MIN, REAL_FREQ_MAX, FREQ_STEP);
-    fm_inside_io_ctrl(SET_FM_INSIDE_SCAN_ARG1, FMSCAN_SEEK_CNT_MIN, FMSCAN_SEEK_CNT_MAX, FMSCAN_CNR, FM_IF);
+    fm_inside_io_ctrl(SET_FM_INSIDE_SCAN_ARG1, FMSCAN_SEEK_CNT_MIN, FMSCAN_SEEK_CNT_MAX, FMSCAN_CNR, FM_IF, SEEK_CNT_ZERO_MAX);
     fm_inside_io_ctrl(SET_FM_INSIDE_SCAN_ARG2, FMSCAN_960_CNR, FMSCAN_1080_CNR);
 
     fm_inside_on();  //fm analog init
@@ -102,6 +102,7 @@ REGISTER_FM(fm_inside) = {
     .set_fre = fm_inside_set_fre,
     .mute    = fm_inside_mute,
     .read_id = fm_inside_read_id,
+    .set_scan_status = fm_inside_set_scan_status,
 };
 
 

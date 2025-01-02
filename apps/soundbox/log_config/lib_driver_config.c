@@ -45,6 +45,9 @@ const int  clock_sys_src_use_lrc_hw = 1; //当使用lrc时timer.c需要特殊设
 #else
 const int  clock_sys_src_use_lrc_hw = 0;
 #endif
+
+//fm搜台调试信息保存, 打开后搜完台使用dump_fm_freq_info_new打印
+const int config_fm_scan_debug = 0;
 /**
  * @brief Log (Verbose/Info/Debug/Warn/Error)
  */

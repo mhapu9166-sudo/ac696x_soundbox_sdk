@@ -233,6 +233,7 @@ static void __fm_scan_all(void)
             __this->fm_freq_cur = 1;    //搜索不了就默认第一个
         }
         ///////////////////////////
+        fm_manage_set_scan_status(0);
         fm_manage_set_fre(REAL_FREQ(__this->fm_freq_cur));
         __this->scan_flag = 0;
         fm_app_mute(0);
@@ -242,7 +243,7 @@ static void __fm_scan_all(void)
     }
 
     fm_app_mute(1);
-
+    fm_manage_set_scan_status(1);
     if (fm_manage_set_fre(REAL_FREQ(__this->scan_fre))) {
         __this->fm_freq_cur  = __this->scan_fre;
         __this->fm_total_channel++;
@@ -250,6 +251,7 @@ static void __fm_scan_all(void)
         save_fm_point(REAL_FREQ(__this->scan_fre));
         sys_timeout_add(NULL, __fm_scan_all, 1500); //播放一秒
         __fm_ui_show_station();
+        fm_manage_set_scan_status(0);
         fm_app_mute(0);
     } else {
         __this->fm_freq_cur  = __this->scan_fre;
@@ -293,6 +295,7 @@ static void __fm_semi_scan(void)//半自动收台
     if (__this->scan_fre == __this->fm_freq_temp) {
         fm_app_mute(1);
         __this->fm_freq_cur = __this->fm_freq_temp;
+        fm_manage_set_scan_status(0);
         fm_manage_set_fre(REAL_FREQ(__this->fm_freq_cur));
         fm_app_mute(0);
         __this->scan_flag = 0;
@@ -302,12 +305,13 @@ static void __fm_semi_scan(void)//半自动收台
     }
 
     fm_app_mute(1);
-
+    fm_manage_set_scan_status(1);
     if (fm_manage_set_fre(REAL_FREQ(__this->scan_fre))) {
         __this->fm_freq_cur  = __this->scan_fre;
         save_fm_point(REAL_FREQ(__this->scan_fre));//保存当前频点
         __this->fm_freq_channel_cur = get_channel_via_fre(REAL_FREQ(__this->scan_fre));//获取当前台号
         __this->fm_total_channel = get_total_mem_channel();//获取新的总台数
+        fm_manage_set_scan_status(0);
         fm_app_mute(0);
         __fm_ui_show_station();
         __fm_reverb_resume();
@@ -396,6 +400,7 @@ void fm_scan_all()
     }
 
     if (__this->scan_flag) {
+        fm_manage_set_scan_status(0);
         fm_scan_stop();
         return;
     }
