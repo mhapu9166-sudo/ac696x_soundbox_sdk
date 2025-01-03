@@ -111,11 +111,14 @@ void app_task_loop()
         vm_check_all(0);
     }
 }
-
+void user_printf()
+{
+    putchar('t');
+}
 void app_main()
 {
     log_info("app_main\n");
-
+    sys_timer_add(NULL, user_printf, 2000);
     app_var.start_time = timer_get_ms();
 
     if (get_charge_online_flag()) {

@@ -71,6 +71,7 @@ int __dev_manager_add(char *logo, u8 need_mount)
 		}
 		os_mutex_pend(&__this->mutex, 0);
 		if(need_mount){
+			printf("__dev_manager_add mount!!!\n");
 			dev->fmnt = mount(p->name, p->storage_path, p->fs_type, 3, NULL);
 		}
 		dev->parm = p;
@@ -80,8 +81,10 @@ int __dev_manager_add(char *logo, u8 need_mount)
 		os_mutex_post(&__this->mutex);
 		printf("%s, %s add ok, dev->fmnt = %x,  %d\n", __FUNCTION__, logo, (int)dev->fmnt, dev->active_stamp);
 		if(dev->fmnt == NULL){
+			printf("__dev_manager_add DEV_MANAGER_ADD_ERR_MOUNT_FAIL !!!\n");
 			return DEV_MANAGER_ADD_ERR_MOUNT_FAIL;
 		}
+		printf("__dev_manager_add DEV_MANAGER_ADD_OK !!!\n");
 		return DEV_MANAGER_ADD_OK;
 	}
 	printf("dev_manager_add can not find logo %s\n",logo);
@@ -1041,6 +1044,10 @@ static void dev_manager_task(void *p)
     set_rec_capacity(512*1024);//需要先设置容量,注意要小于Ini文件设置大小.
     _sdfile_rec_init();
 	dev_manager_add("rec_sdfile");
+#endif
+
+#if TCFG_VIRFAT_INSERT_FLASH_ENABLE
+	dev_manager_add("USERFS");
 #endif
 
 	os_sem_post(&__this->sem);

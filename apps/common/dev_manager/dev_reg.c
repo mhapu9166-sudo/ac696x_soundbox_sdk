@@ -33,6 +33,19 @@ const struct __dev_reg dev_reg[] = {
         /*fs_type*/			"rec_sdfile",
     },
 #endif
+
+
+#if TCFG_VIRFAT_INSERT_FLASH_ENABLE
+    //内置用户自定义分区
+    {
+        /*logo*/			"USERFS",
+        /*name*/			"USERFS",
+        /*storage_path*/	"storage/USERFS",
+        /*root_path*/		"storage/USERFS/C/",
+        /*fs_type*/			"fat",
+    },
+#endif
+
 #if (TCFG_SD0_ENABLE)
     //sd0
     {

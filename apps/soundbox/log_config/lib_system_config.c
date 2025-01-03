@@ -17,11 +17,11 @@
 
 
 ///打印是否时间打印信息
-const int config_printf_time         = 0;
+const int config_printf_time         = 1;
 
 ///异常中断，asser打印开启
 #ifdef CONFIG_RELEASE_ENABLE
-const int config_asser         = 0;
+const int config_asser         = 1;
 #else
 const int config_asser         = 1;
 #endif
@@ -46,10 +46,12 @@ const int VIRFAT_FLASH_ENABLE = 1;
 const int VIRFAT_FLASH_ENABLE = 0;
 #endif
 
-const int FATFS_LONG_NAME_ENABLE = 0;
-const int FATFS_RENAME_ENABLE = 0;
+const int FATFS_LONG_NAME_ENABLE = 1;
+const int FATFS_RENAME_ENABLE = 1;
 const int FATFS_FGET_PATH_ENABLE = 0;
 const int FATFS_SAVE_FAT_TABLE_ENABLE = 1;
+const int FILT_0SIZE_ENABLE = 1;
+const int FATFS_WRITE = 1;
 
 //================================================//
 //                  dev使用异步读使能             //

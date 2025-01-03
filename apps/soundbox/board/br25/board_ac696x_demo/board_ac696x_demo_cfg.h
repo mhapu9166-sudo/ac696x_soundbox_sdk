@@ -26,11 +26,11 @@
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
 #define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
+#define TCFG_APP_LINEIN_EN					0
+#define TCFG_APP_FM_EN					    0
 #define TCFG_APP_PC_EN					    1
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -88,7 +88,7 @@
 //*********************************************************************************//
 //                                 FLASH 配置                                      //
 //*********************************************************************************//
-#define TCFG_NORFLASH_DEV_ENABLE		    DISABLE_THIS_MOUDLE //需要关闭SD0
+#define TCFG_NORFLASH_DEV_ENABLE		    0 //需要关闭SD0
 #define TCFG_FLASH_DEV_SPI_HW_NUM			1// 1: SPI1    2: SPI2
 #define TCFG_FLASH_DEV_SPI_CS_PORT	    	IO_PORTA_03
 
@@ -121,7 +121,7 @@
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						0
 #define TCFG_SD0_PORTS						'D'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
@@ -208,13 +208,84 @@
 #define TCFG_NOR_REC                    0//ENABLE
 #endif
 
-#define TCFG_VIRFAT_FLASH_ENABLE  0
+#define TCFG_VIRFAT_FLASH_ENABLE  1
 #if TCFG_VIRFAT_FLASH_ENABLE
 #undef TCFG_NOR_FS
 #define TCFG_NOR_FS               1
 #endif
+#define TCFG_VIRFAT_INSERT_FLASH_ENABLE 	1// 内置FLASH虚拟文件系统
+// #define TCFG_NOR_VM                  		ENABLE_THIS_MOUDLE
 // #define TCFG_VIRFAT_FLASH_SIMPLE
 
+#if TCFG_VIRFAT_INSERT_FLASH_ENABLE
+#define FATFS_IN_FLASH_NAME "USERFS"   //isd_config_rule 文件配置
+#define SDFILE_INSIDE_FAT_ROOT_PATH       	SDFILE_MOUNT_PATH"/app/"FATFS_IN_FLASH_NAME  //分区
+
+#define TCFG_VIRFAT_INSERT_FLASH_BASE 0x7f000
+#define TCFG_VIRFAT_INSERT_FLASH_SIZE 0x80000
+#endif
+
+#if  (CONFIG_FLASH_SIZE == (16*1024*1024))
+#undef  TCFG_NORFLASH_SFC_DEV_ENABLE
+#define TCFG_NORFLASH_SFC_DEV_ENABLE     	DISABLE
+#undef  TCFG_VIRFAT_INSERT_FLASH_ENABLE
+#define TCFG_VIRFAT_INSERT_FLASH_ENABLE 	ENABLE// 内置FLASH虚拟文件系统
+
+//内置FLASH虚拟文件系统空间大小
+//14.5m(0xe80000) - 128k  = 0xE60000
+#define TCFG_VIRFAT_INSERT_FLASH_SIZE	  	(0xE80000-(!!TCFG_NOR_VM)*CONFIG_EXTERN_USER_VM_FLASH_SIZE)
+#define TCFG_VIRFAT_INSERT_FLASH_BASE	  	0x17e000 //1.5m - 8k开始 内置FLASH虚拟文件系统空间基础地址
+//需要保留flash 最后8k 空间
+
+//用户ui vm信息存储位置开始
+#define TCFG_UI_VM_INSERT_FLASH_BASE	  	TCFG_VIRFAT_INSERT_FLASH_SIZE + TCFG_VIRFAT_INSERT_FLASH_BASE
+#define TCFG_UI_VM_INSERT_FLASH_SIZE	  	CONFIG_EXTERN_USER_VM_FLASH_SIZE
+
+//ini 工具文件使用 工具只能识别立即数 要和上面数据对上
+#define CONFIG_RULE_INSERT_FLASH_BASE	  	0x17e000 //1.5m - 8k开始 内置FLASH虚拟文件系统空间基础地址
+#define CONFIG_RULE_INSERT_FLASH_SIZE	  	0xE60000
+#define CONFIG_RULE_INSERT_UI_VM_BASE	  	0xfde000 //(1.5m - 8k) + 14.5m开始
+#define CONFIG_RULE_INSERT_UI_VM_SIZE	  	0x20000//128k
+
+#if (TCFG_VIRFAT_INSERT_FLASH_ENABLE && TCFG_VIRFAT_INSERT_FLASH_BASE != CONFIG_RULE_INSERT_FLASH_BASE)
+#error "TCFG_VIRFAT_INSERT_FLASH_BASE != CONFIG_RULE_INSERT_FLASH_BASE, plaease check CONFIG_RULE_INSERT_FLASH_BASE "
+#endif
+
+#if (TCFG_VIRFAT_INSERT_FLASH_ENABLE && TCFG_NOR_VM && TCFG_UI_VM_INSERT_FLASH_BASE != CONFIG_RULE_INSERT_UI_VM_BASE)
+#error "TCFG_UI_VM_INSERT_FLASH_BASE != CONFIG_RULE_INSERT_UI_VM_BASE, plaease check CONFIG_RULE_INSERT_UI_VM_BASE "
+#endif
+#endif
+
+#if  (CONFIG_FLASH_SIZE == (8*1024*1024))
+#undef  TCFG_NORFLASH_SFC_DEV_ENABLE
+#define TCFG_NORFLASH_SFC_DEV_ENABLE     	DISABLE
+#undef  TCFG_VIRFAT_INSERT_FLASH_ENABLE
+#define TCFG_VIRFAT_INSERT_FLASH_ENABLE 	ENABLE// 内置FLASH虚拟文件系统
+
+//内置FLASH虚拟文件系统空间大小
+//6.5m(0x680000) - 128k  = 0x660000
+#define TCFG_VIRFAT_INSERT_FLASH_SIZE	  	(0x680000-(!!TCFG_NOR_VM)*CONFIG_EXTERN_USER_VM_FLASH_SIZE)
+#define TCFG_VIRFAT_INSERT_FLASH_BASE	  	0x17e000 //1.5m - 8k开始 内置FLASH虚拟文件系统空间基础地址
+//需要保留flash 最后8k 空间
+
+//用户ui vm信息存储位置开始
+#define TCFG_UI_VM_INSERT_FLASH_BASE	  	TCFG_VIRFAT_INSERT_FLASH_SIZE + TCFG_VIRFAT_INSERT_FLASH_BASE
+#define TCFG_UI_VM_INSERT_FLASH_SIZE	  	CONFIG_EXTERN_USER_VM_FLASH_SIZE
+
+//ini 工具文件使用 工具只能识别立即数 要和上面数据对上
+#define CONFIG_RULE_INSERT_FLASH_BASE	  	0x17e000 //1.5m - 8k开始 内置FLASH虚拟文件系统空间基础地址
+#define CONFIG_RULE_INSERT_FLASH_SIZE	  	0x660000
+#define CONFIG_RULE_INSERT_UI_VM_BASE	  	0x7de000 //(1.5m - 8k) + 6.5.5m - 128k开始
+#define CONFIG_RULE_INSERT_UI_VM_SIZE	  	0x20000//128k
+
+#if (TCFG_VIRFAT_INSERT_FLASH_ENABLE && TCFG_VIRFAT_INSERT_FLASH_BASE != CONFIG_RULE_INSERT_FLASH_BASE)
+#error "TCFG_VIRFAT_INSERT_FLASH_BASE != CONFIG_RULE_INSERT_FLASH_BASE, plaease check CONFIG_RULE_INSERT_FLASH_BASE "
+#endif
+
+#if (TCFG_VIRFAT_INSERT_FLASH_ENABLE && TCFG_NOR_VM && TCFG_UI_VM_INSERT_FLASH_BASE != CONFIG_RULE_INSERT_UI_VM_BASE)
+#error "TCFG_UI_VM_INSERT_FLASH_BASE != CONFIG_RULE_INSERT_UI_VM_BASE, plaease check CONFIG_RULE_INSERT_UI_VM_BASE "
+#endif
+#endif
 
 //*********************************************************************************//
 //                                 key 配置                                        //
@@ -505,7 +576,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						0 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
@@ -557,7 +628,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  EQ配置                                         //
 //*********************************************************************************//
-#define TCFG_EQ_ENABLE                      	1     //支持EQ功能,EQ总使能
+#define TCFG_EQ_ENABLE                      	0     //支持EQ功能,EQ总使能
 #if TCFG_EQ_ENABLE
 #define TCFG_BT_MUSIC_EQ_ENABLE             	1     //支持蓝牙音乐EQ
 #define TCFG_PHONE_EQ_ENABLE                	1     //支持通话近端EQ
@@ -726,7 +797,7 @@ DAC硬件上的连接方式,可选的配置：
 //                                  系统配置                                         //
 //*********************************************************************************//
 #define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
-#define TCFG_SYS_LVD_EN						1   //电量检测使能
+#define TCFG_SYS_LVD_EN						0   //电量检测使能
 #define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
 #define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 
@@ -845,8 +916,8 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 #define TCFG_DEC_G729_ENABLE                ENABLE
 #define TCFG_DEC_MP3_ENABLE					ENABLE
-#define TCFG_DEC_WMA_ENABLE					ENABLE
-#define TCFG_DEC_WAV_ENABLE					ENABLE
+#define TCFG_DEC_WMA_ENABLE					DISABLE
+#define TCFG_DEC_WAV_ENABLE					DISABLE
 #define TCFG_DEC_FLAC_ENABLE				DISABLE
 #define TCFG_DEC_APE_ENABLE					DISABLE
 #define TCFG_DEC_M4A_ENABLE					DISABLE
@@ -974,9 +1045,9 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 #define TCFG_ENC_CVSD_ENABLE                ENABLE
 #define TCFG_ENC_MSBC_ENABLE                ENABLE
-#define TCFG_ENC_MP3_ENABLE                 ENABLE
-#define TCFG_ENC_ADPCM_ENABLE               ENABLE
-#define TCFG_ENC_SBC_ENABLE                 ENABLE
+#define TCFG_ENC_MP3_ENABLE                 DISABLE
+#define TCFG_ENC_ADPCM_ENABLE               DISABLE
+#define TCFG_ENC_SBC_ENABLE                 DISABLE
 #define TCFG_ENC_OPUS_ENABLE                DISABLE
 #define TCFG_ENC_SPEEX_ENABLE               DISABLE
 

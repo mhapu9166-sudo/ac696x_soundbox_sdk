@@ -240,21 +240,26 @@ static void *check_disk_status(u8 cur_lun)
 #if TCFG_DEV_MANAGER_ENABLE
     if (dev_manager_list_check_by_logo((char *)dev_name)) {
         if (dev_fd == NULL) {
+            // putchar('1');
             msd_handle->info.dev_handle[cur_lun] = dev_open(dev_name, NULL);
         } else {
+            // putchar('2');
             //FIXME:need add device state check??
             u32 dev_online = 0;
             ret = dev_ioctl(dev_fd, IOCTL_GET_STATUS, (u32)&dev_online);
+            // printf("dev_name %s ,dev_ioctl ret:%d, dev_online:%d\n",dev_name, ret, dev_online);
             if (ret || !dev_online) {
                 goto __dev_offline;
             }
         }
-
         if (get_cardreader_popup(cur_lun)) {
+            // putchar('a');
             return NULL;
         }
     } else {
+            // putchar('3');
         if (dev_fd) {
+            // putchar('4');
             goto __dev_offline;
         }
     }
@@ -269,13 +274,14 @@ static void *check_disk_status(u8 cur_lun)
         }
     }
 #endif
-
+    // putchar('b');
     return msd_handle->info.dev_handle[cur_lun];
 
 __dev_offline:
     dev_close(dev_fd);
     recover_set_cardreader_popup(cur_lun);
     msd_handle->info.dev_handle[cur_lun] = NULL;
+    // putchar('c');
     return NULL;
 }
 static u32 msd_itf_hander(struct usb_device_t *usb_device, struct usb_ctrlrequest *setup)
@@ -552,6 +558,7 @@ static void msd_write_10_async(const struct usb_device_t *usb_device, u8 cur_lun
         dev_fd = check_disk_status(cur_lun);
         if (dev_fd) {
             dev_ioctl(dev_fd, IOCTL_SET_ASYNC_MODE, 0);
+            // printf("dev_bulk_write %d, %d, %d", msd_handle->msd_buf + buf_idx * MSD_BUFFER_SIZE, lba, num);
             err = dev_bulk_write(dev_fd, msd_handle->msd_buf + buf_idx * MSD_BUFFER_SIZE, lba, num);
             if (err != num) {
                 log_error("write_10 write fail, %d, dev = %s",
@@ -601,6 +608,7 @@ static void msd_read_10_async(const struct usb_device_t *usb_device, u8 cur_lun,
     dev_fd = check_disk_status(cur_lun);
     if (dev_fd) {
         dev_ioctl(dev_fd, IOCTL_SET_ASYNC_MODE, 0);
+        // printf("dev_bulk_read %d", __LINE__);
         err = dev_bulk_read(dev_fd, msd_handle->msd_buf + buf_idx * MSD_BUFFER_SIZE, lba, num);
         if (err != num) {
             log_error("read disk error0 = %d, dev = %s\n", err, msd_handle->info.dev_name[cur_lun]);
@@ -955,6 +963,7 @@ void USB_MassStorage(const struct usb_device_t *usb_device)
 
 u32 msd_register_disk(const char *name, void *arg)
 {
+    printf("  ____________________ %s, %d\n",__func__,__LINE__);
     int i;
     u32 len, ret = -1;
     if (msd_handle) {

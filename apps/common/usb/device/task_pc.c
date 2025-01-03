@@ -229,7 +229,7 @@ static void usb_cdc_wakeup(struct usb_device_t *usb_device)
 
 void usb_start()
 {
-
+    printf("usb_start");
 #if TCFG_USB_SLAVE_AUDIO_ENABLE
     usb_audio_demo_init();
 #endif
@@ -262,6 +262,11 @@ void usb_start()
     msd_register_disk("fat_nor", NULL);
 #endif
 
+#if TCFG_VIRFAT_INSERT_FLASH_ENABLE
+    msd_register_disk("USERFS", NULL);
+#endif
+
+
 #if TCFG_VIR_UDISK_ENABLE
     msd_register_disk("vir_udisk0", NULL);
 #endif
@@ -285,7 +290,7 @@ static void usb_remove_disk()
 }
 void usb_pause()
 {
-    log_info("usb pause");
+    printf("usb pause");
 
     usb_sie_disable(usbfd);
 
@@ -306,7 +311,7 @@ void usb_pause()
 
 void usb_stop()
 {
-    log_info("App Stop - usb");
+    printf("App Stop - usb");
 
     usb_pause();
 

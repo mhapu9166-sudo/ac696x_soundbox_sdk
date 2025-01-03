@@ -16,6 +16,7 @@
 #include "gSensor/gSensor_manage.h"
 #include "key_event_deal.h"
 #include "user_cfg.h"
+#include "norflash_sfc.h"
 #include "linein/linein_dev.h"
 #include "usb/otg.h"
 #include "ui/ui_api.h"
@@ -647,6 +648,28 @@ NORFLASH_DEV_PLATFORM_DATA_END()
 
 
 
+#if TCFG_VIRFAT_INSERT_FLASH_ENABLE
+NORFLASH_SFC_DEV_PLATFORM_DATA_BEGIN(norflash_norfs_inside_dev_data)
+    .path                 = SDFILE_INSIDE_FAT_ROOT_PATH,
+    .start_addr           = TCFG_VIRFAT_INSERT_FLASH_BASE,
+    .size     = TCFG_VIRFAT_INSERT_FLASH_SIZE,
+NORFLASH_SFC_DEV_PLATFORM_DATA_END()
+
+// #if TCFG_NOR_VM
+// #define UI_VM_IN_FLASH_NAME "UIVM"//isd_config_rule 文件配置
+// #define UI_VM_ROOT_PATH       	SDFILE_MOUNT_PATH"/app/"UI_VM_IN_FLASH_NAME  //分区
+// NORFLASH_SFC_DEV_PLATFORM_DATA_BEGIN(norflash_norfs_inside_vm_dev_data)
+//     .path                 = UI_VM_ROOT_PATH,
+//     .start_addr     = TCFG_VIRFAT_INSERT_FLASH_BASE + TCFG_VIRFAT_INSERT_FLASH_SIZE,
+//     .size           = CONFIG_EXTERN_USER_VM_FLASH_SIZE,
+// NORFLASH_SFC_DEV_PLATFORM_DATA_END()
+// #endif//TCFG_NOR_VM
+
+#endif//TCFG_VIRFAT_INSERT_FLASH_ENABLE
+
+
+
+
 #if TCFG_SPI_LCD_ENABLE
 LCD_SPI_PLATFORM_DATA_BEGIN(lcd_spi_data)
     .pin_reset	= -1,
@@ -703,6 +726,11 @@ REGISTER_DEVICES(device_table) = {
 #if TCFG_VIRFAT_FLASH_ENABLE
 	{ "virfat_flash", 	&virfat_flash_dev_ops, 	(void *)"res_nor"},
 #endif
+
+#if TCFG_VIRFAT_INSERT_FLASH_ENABLE
+    //使用内置flash  跑ui
+    { "USERFS",   &inside_norflash_fs_dev_ops, (void *)&norflash_norfs_inside_dev_data},
+#endif//TCFG_VIRFAT_INSERT_FLASH_ENABLE
 
 #if TCFG_SD0_ENABLE
 	{ "sd0", 	&sd_dev_ops, 	(void *) &sd0_data},
