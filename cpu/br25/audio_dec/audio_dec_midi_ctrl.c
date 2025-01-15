@@ -1,6 +1,7 @@
 #include "audio_dec_midi_ctrl.h"
 
 #if AUDIO_MIDI_CTRL_CONFIG
+extern const int MIDI_TONE_MODE;
 /*
  *如遇到多按琴键同时按下或重复快速按某琴键出现卡顿的情况
  *处理方法：1、减少同时发声MIDI_KEY_NUM 个数
@@ -70,32 +71,32 @@ static int midi_get_cfg_addr(u8 **addr)
         return -1;
     }
 
-#ifndef CONFIG_MIDI_DEC_ADDR
-    //音色文件支持在外部存储卡或者外挂flash,sdk默认使用本方式
-    /* FILE  *file = fopen("storage/sd0/C/MIDI.bin\0", "r"); */
-    FILE  *file = fopen(midi_ctrl_dec_hdl->path, "r");
+    if (MIDI_TONE_MODE) {
+        //音色文件支持在外部存储卡或者外挂flash,sdk默认使用本方式
+        /* FILE  *file = fopen("storage/sd0/C/MIDI.bin\0", "r"); */
+        FILE  *file = fopen(midi_ctrl_dec_hdl->path, "r");
 
-    /* FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r"); */
-    if (!file) {
-        log_e("MIDI.bin open err\n");
-        return -1;
-    }
-    *addr = (u8 *)file;
-    log_i("midi_file %x\n", file);
-#else
-    //音色文件仅支持在内置flash
-    /* FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r"); */
-    FILE  *file = fopen(midi_ctrl_dec_hdl->path, "r");
-    if (!file) {
-        log_e("MIDI.bin open err\n");
-        return -1;
-    }
+        /* FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r"); */
+        if (!file) {
+            log_e("MIDI.bin open err\n");
+            return -1;
+        }
+        *addr = (u8 *)file;
+        log_i("midi_file %x\n", file);
+    } else {
+        //音色文件仅支持在内置flash
+        /* FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r"); */
+        FILE  *file = fopen(midi_ctrl_dec_hdl->path, "r");
+        if (!file) {
+            log_e("MIDI.bin open err\n");
+            return -1;
+        }
 
-    struct vfs_attr attr = {0};
-    fget_attrs(file, &attr);
-    *addr = (u8 *)attr.sclust;
-    fclose(file);
-#endif
+        struct vfs_attr attr = {0};
+        fget_attrs(file, &attr);
+        *addr = (u8 *)attr.sclust;
+        fclose(file);
+    }
 
     return 0;
 }
@@ -111,12 +112,12 @@ static int midi_get_cfg_addr(u8 **addr)
 /*----------------------------------------------------------------------------*/
 static int midi_fread(void *file, void *buf, u32 len)
 {
-#ifndef CONFIG_MIDI_DEC_ADDR
-    FILE *hd = (FILE *)file;
-    if (hd) {
-        len = fread(hd, buf, len);
+    if (MIDI_TONE_MODE) {
+        FILE *hd = (FILE *)file;
+        if (hd) {
+            len = fread(hd, buf, len);
+        }
     }
-#endif
     return len;
 }
 /*----------------------------------------------------------------------------*/
@@ -128,12 +129,12 @@ static int midi_fread(void *file, void *buf, u32 len)
 /*----------------------------------------------------------------------------*/
 static int midi_fseek(void *file, u32 offset, int seek_mode)
 {
-#ifndef CONFIG_MIDI_DEC_ADDR
-    FILE *hd = (FILE *)file;
-    if (hd) {
-        fseek(hd, offset, seek_mode);
+    if (MIDI_TONE_MODE) {
+        FILE *hd = (FILE *)file;
+        if (hd) {
+            fseek(hd, offset, seek_mode);
+        }
     }
-#endif
     return 0;
 }
 /*----------------------------------------------------------------------------*/
@@ -179,12 +180,12 @@ int midi_ctrl_init(void *info)
 /*----------------------------------------------------------------------------*/
 int midi_ctrl_uninit(void *priv)
 {
-#ifndef CONFIG_MIDI_DEC_ADDR
-    if (priv) {
-        fclose((FILE *)priv);
-        priv = NULL;
+    if (MIDI_TONE_MODE) {
+        if (priv) {
+            fclose((FILE *)priv);
+            priv = NULL;
+        }
     }
-#endif
     return 0;
 }
 
@@ -555,7 +556,7 @@ void midi_ctrl_ioctrl(u32 cmd, void *priv)
     audio_decoder_ioctrl(&dec->midi_ctrl_dec.decoder, cmd, priv);
 }
 
-#if 1
+#if 0
 /*----------------------------------------------------------------------------*/
 /**@brief   midi key 测试样例
    @param

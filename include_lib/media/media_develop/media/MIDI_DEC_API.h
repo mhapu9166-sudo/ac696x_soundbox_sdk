@@ -50,6 +50,10 @@ typedef  struct _EX_MELODY_STRUCT_ {
     u32(*melody_trigger)(void *priv, u8 key, u8 vel);
 } EX_MELODY_STRUCT;
 
+typedef struct _EX_MELODY_STOP_STRUCT_ {
+    void *priv;
+    u32(*melody_stop_trigger)(void *priv, u8 key);
+} EX_MELODY_STOP_STRUCT;
 #define  CMD_MODE4_PLAY_END          0x09
 
 enum {
@@ -60,11 +64,12 @@ enum {
     CMD_MIDI_CTRL_MODE,               //改变模式,参数结构对应 MIDI_PLAY_CTRL_MO
     CMD_MIDI_SET_SWITCH,              //配置开关使能，要不要替换乐器，使用外部音量,参数对应 MIDI_SET_SWITCH
     CMD_MIDI_SET_EX_VOL,              //设置外部声道音量,参数结构对应 EX_CH_VOL_PARM
-    CMD_INIT_CONFIG                   //初始化银色表，合成的采样率，参数结构对应 MIDI_INIT_STRUCT
+    CMD_INIT_CONFIG,                  //初始化银色表，合成的采样率，参数结构对应 MIDI_INIT_STRUCT
+    CMD_MIDI_STOP_MELODY_TRIGGER,
 };
 
 enum {
-    //CMD_MIDI_CTRL_MODE_0        =0X00,	//默认模式
+    CMD_MIDI_CTRL_MODE_0        = 0X00,
     CMD_MIDI_CTRL_MODE_1 = 0X01,			// one key one note
     CMD_MIDI_CTRL_MODE_2,
     CMD_MIDI_CTRL_MODE_W2S                   //外部音源
@@ -109,17 +114,18 @@ typedef struct _MIDI_W2S_STRUCT_ {
     char key_diff;
 } MIDI_W2S_STRUCT;
 
-typedef enum {
-    MARK_ENABLE = 0x0001,                  //mark回调的使能
-    MELODY_ENABLE = 0x0002,                //melody回调的使能
-    TIM_DIV_ENABLE = 0x0004,               //小节回调的使能
-    MUTE_ENABLE = 0x0008,                  //mute住解码的使能
-    SAVE_DIV_ENBALE = 0x0010,               //小节保存的使能
-    EX_VOL_ENABLE = 0x0020,                 //外部音量控制使能
-    SET_PROG_ENABLE = 0x0040,               //主轨道设置成固定乐器使能
-    MELODY_PLAY_ENABLE = 0x0080,             //主轨道播放使能
-    BEAT_TRIG_ENABLE = 0x0100                //每拍回调的使能
-} MIDI_SET_SWITCH;
+enum {
+    MARK_ENABLE = 0x0001,                //mark回调的使能
+    MELODY_ENABLE = 0x0002,              //主弦律回调的使能
+    TIM_DIV_ENABLE = 0x0004,             //小节回调的使能
+    MUTE_ENABLE = 0x0008,                //mute住解码的使能
+    SAVE_DIV_ENBALE = 0x0010,             //小节保存的使能
+    EX_VOL_ENABLE = 0x0020,               //外部音量控制使能
+    SET_PROG_ENABLE = 0x0040,             //主轨道设置成固定乐器使能
+    MELODY_PLAY_ENABLE = 0x0080,           //主轨道播放使能
+    BEAT_TRIG_ENABLE = 0x0100,              //每拍回调的使能
+    MELODY_STOP_ENABLE = 0x0200,			//主旋律停止回调使能
+};
 
 
 typedef struct _MIDI_INIT_STRUCT_ {
@@ -163,5 +169,4 @@ audio_decoder_ioctrl(hdl, CMD_MIDI_SET_SWITCH, &swtic_cc);        //调用接口
 #endif
 
 #endif // MIDI_DEC_API_h__
-
 

@@ -190,7 +190,8 @@ int app_common_key_msg_deal(struct sys_event *event)
 #else
     case KEY_U_TONE_MIDI:
         r_printf("KEY_U_TONE_MIDI");
-        tone_play_by_path(SDFILE_RES_ROOT_PATH"midi.mid\0",0);
+        tone_play_by_path_stop_back(SDFILE_RES_ROOT_PATH"midi.mid\0",1/*带节奏停止回调*/);
+        // tone_play_by_path_stop_back(SDFILE_RES_ROOT_PATH"midi.mid\0",0/*不带节奏停止回调*/);
         break;
     case KEY_U_OKON:
         r_printf("KEY_U_OKON");
@@ -198,6 +199,7 @@ int app_common_key_msg_deal(struct sys_event *event)
         if(tone_get_status()){
             midi_goon();
         }else{
+            // set_callback_demo();
             u_one_key_one_note_play_midi(SDFILE_RES_ROOT_PATH"midi.mid\0");
         }
         break;

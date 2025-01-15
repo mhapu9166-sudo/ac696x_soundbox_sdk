@@ -21,7 +21,7 @@
 
 #if TCFG_APP_MUSIC_EN
 #if TCFG_DEC_MIDI_ENABLE
-
+extern const int MIDI_TONE_MODE;
 u32 tmark_trigger(void *priv, u8 *val, u8 len)
 {
     return 0;
@@ -50,12 +50,12 @@ u32 beat_trigger(void *priv, u8 val1/*一节多少拍*/, u8 val2/*每拍多少�
 /*----------------------------------------------------------------------------*/
 int midi_fread(void *file, void *buf, u32 len)
 {
-#ifndef CONFIG_MIDI_DEC_ADDR
-    FILE *hd = (FILE *)file;
-    if (hd) {
-        len = fread(hd, buf, len);
+    if (MIDI_TONE_MODE) {
+        FILE *hd = (FILE *)file;
+        if (hd) {
+            len = fread(hd, buf, len);
+        }
     }
-#endif
     return len;
 }
 /*----------------------------------------------------------------------------*/
@@ -67,16 +67,15 @@ int midi_fread(void *file, void *buf, u32 len)
 /*----------------------------------------------------------------------------*/
 int midi_fseek(void *file, u32 offset, int seek_mode)
 {
-#ifndef CONFIG_MIDI_DEC_ADDR
-    FILE *hd = (FILE *)file;
-    if (hd) {
-        fseek(hd, offset, seek_mode);
+    if (MIDI_TONE_MODE) {
+        FILE *hd = (FILE *)file;
+        if (hd) {
+            fseek(hd, offset, seek_mode);
+        }
     }
-#endif
     return 0;
 }
 
-u8 u_midi_mode=CMD_MIDI_CTRL_MODE_2;//默认
 /*----------------------------------------------------------------------------*/
 /**@brief    midi初始化函数，由midi_init调用
    @param    midi_init_info_v:midi信息
@@ -85,6 +84,8 @@ u8 u_midi_mode=CMD_MIDI_CTRL_MODE_2;//默认
    @note
 */
 /*----------------------------------------------------------------------------*/
+static u32 switch_info_bk;
+u8 u_midi_mode=CMD_MIDI_CTRL_MODE_2;//默认
 void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
 {
     //midi初始化表
@@ -96,10 +97,9 @@ void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
 
 
     //midi的模式初始化
-    //midi_init_info_v->mode_info.mode = 0; //CMD_MIDI_CTRL_MODE_2;
+    // midi_init_info_v->mode_info.mode = 0; //CMD_MIDI_CTRL_MODE_2;
     /* midi_init_info_v->mode_info.mode = 1;//CMD_MIDI_CTRL_MODE_2; */
 	midi_init_info_v->mode_info.mode = u_midi_mode;//NO KEY ON TONE
-	// midi_init_info_v->mode_info.mode = CMD_MIDI_CTRL_MODE_2;//
 
     //midi节奏初始化
     midi_init_info_v->tempo_info.tempo_val = 1042;
@@ -108,7 +108,7 @@ void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
     midi_init_info_v->tempo_info.mute_threshold = (u16)1L << 29;
 
     //midi主轨道初始化
-    midi_init_info_v->mainTrack_info.chn = 17; //把哪个轨道当成主轨道
+    midi_init_info_v->mainTrack_info.chn = 1; //把哪个轨道当成主轨道
 
     //midi外部音量初始化
     {
@@ -142,23 +142,17 @@ void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
 
     //使能位控制
     midi_init_info_v->switch_info = MELODY_PLAY_ENABLE | MELODY_ENABLE | EX_VOL_ENABLE;            //主轨道播放使能
+    switch_info_bk = midi_init_info_v->switch_info;
 
     return;
 }
 
-void u_one_key_one_note_play_midi(char * path){
-    u_midi_mode=CMD_MIDI_CTRL_MODE_1;
-
-    tone_play_by_path(path,0);
-    
-    u_midi_mode=CMD_MIDI_CTRL_MODE_2;
-}
 
 #define U_MIDI_BIN_FILE_NAME "MIDI.bin"
 FILE  *midi_file = NULL;
 int midi_get_cfg_addr(u8 **addr)
 {
-#ifndef CONFIG_MIDI_DEC_ADDR
+    if (MIDI_TONE_MODE) {
     //音色文件支持在外部存储卡或者外挂flash,sdk模式使用本方式
     //获取音色文件
     FILE  *file=NULL;
@@ -201,7 +195,7 @@ int midi_get_cfg_addr(u8 **addr)
     *addr = (u8 *)file;
     midi_file = file;
     log_i("midi_file %x\n", midi_file);
-#else
+    } else {
     //音色文件仅支持在内置flash
     FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r");
     if (!file) {
@@ -213,7 +207,7 @@ int midi_get_cfg_addr(u8 **addr)
     fget_attrs(file, &attr);
     *addr = (u8 *)attr.sclust;
     fclose(file);
-#endif
+    }
 
     return 0;
 }
@@ -227,12 +221,12 @@ int midi_get_cfg_addr(u8 **addr)
 /*----------------------------------------------------------------------------*/
 int midi_uninit()
 {
-#ifndef CONFIG_MIDI_DEC_ADDR
-    if (midi_file) {
-        fclose(midi_file);
-        midi_file = NULL;
+    if (MIDI_TONE_MODE) {
+        if (midi_file) {
+            fclose(midi_file);
+            midi_file = NULL;
+        }
     }
-#endif
     return 0;
 }
 /*----------------------------------------------------------------------------*/
@@ -282,29 +276,87 @@ void midi_ioctrl(u32 cmd, void *priv)
         return ;
     }
 
-    printf("midi cmd %x", cmd);
+    log_i("midi cmd %x", cmd);
     audio_decoder_ioctrl(&dec->file_dec.decoder, cmd, priv);
 }
 
+
+
 void *get_tone_dec_hdl();
-void tone_midi_ioctrl(u32 cmd, void *priv){    
-    struct tone_dec_handle *dec = get_tone_dec_hdl();	// 文件解码句柄    
-    if (!dec) {        
-        log_e("tone file dec NULL\n");        
-        return ;    
-    }    
-    if (!tone_get_status()) {        
-        log_w("tone file dec is stop\n");        
-        return ;    
-    }    
-    log_i("midi cmd %x", cmd);    
+/*----------------------------------------------------------------------------*/
+/**@brief    tone midi控制函数
+   @param   cmd:
+		     CMD_MIDI_SET_CHN_PROG,  //更改乐器,参数结构对应 MIDI_PROG_CTRL_STRUCT
+		     CMD_MIDI_CTRL_TEMPO,    //改变节奏,参数结构对应 MIDI_PLAY_CTRL_TEMPO
+		     CMD_MIDI_GOON,          //one key one note的时候接着播放使用,参数为空
+		     CMD_MIDI_CTRL_MODE,     //改变模式,参数结构对应 MIDI_PLAY_CTRL_MO
+		     CMD_MIDI_SET_SWITCH,    //配置开关使能，要不要替换乐器，使用外部音量,参数对应 MIDI_SET_SWITCH
+		     CMD_MIDI_SET_EX_VOL,    //设置外部声道音量,参数结构对应 EX_CH_VOL_PARM
+   @param    priv:对应cmd的参数地址
+   @return   0
+   @note    tone midi解码控制例程
+*/
+void tone_midi_ioctrl(u32 cmd, void *priv)
+{
+    struct tone_dec_handle *dec = get_tone_dec_hdl();	// 文件解码句柄
+    if (!dec) {
+        log_e("tone file dec NULL\n");
+        return ;
+    }
+
+    if (!tone_get_status()) {
+        log_w("tone file dec is stop\n");
+        return ;
+    }
+
+    log_i("tone midi cmd %x", cmd);
     audio_decoder_ioctrl(&dec->dec_file->dec->decoder, cmd, priv);
 }
+
+/*
+ *one key one note播放命令,调一下，播一下声音
+ * */
 void midi_goon()
-{    
-    tone_midi_ioctrl(CMD_MIDI_GOON, NULL);     //midi_ioctrl(CMD_MIDI_GOON, NULL);
+{
+    tone_midi_ioctrl(CMD_MIDI_GOON, NULL);
 }
 
+
+/*
+ *主主旋律停止回调函数
+ * */
+u32 melody_stop_trigger(void *priv, u8 key)
+{
+    printf("=====stop cb====\n");
+    return 0;
+}
+/*
+ *音乐播放mid文件时，设置主主旋律停止回调函数，并使能
+ * */
+void midi_set_stop_callback()
+{
+    EX_MELODY_STOP_STRUCT  param;
+    param.priv = NULL;
+    param. melody_stop_trigger = melody_stop_trigger;
+    midi_ioctrl(CMD_MIDI_STOP_MELODY_TRIGGER, &param); //配置回调函数
+
+    u32 switch_info = switch_info_bk | MELODY_STOP_ENABLE;
+    midi_ioctrl(CMD_MIDI_SET_SWITCH, &switch_info); //主旋律停止回调使能
+}
+/*
+ *提示音播放mid文件时，设置主主旋律停止回调函数，并使能
+ * */
+void tone_midi_set_stop_callback()
+{
+    EX_MELODY_STOP_STRUCT  param;
+    param.priv = NULL;
+    param. melody_stop_trigger = melody_stop_trigger;
+    tone_midi_ioctrl(CMD_MIDI_STOP_MELODY_TRIGGER, &param); //配置回调函数
+
+    u32 switch_info = switch_info_bk | MELODY_STOP_ENABLE;
+    tone_midi_ioctrl(CMD_MIDI_SET_SWITCH, &switch_info); //主旋律停止回调使能
+
+}
 
 
 #if 0
@@ -328,3 +380,19 @@ void *ex_vol_test()
 #endif /*TCFG_DEC_MIDI_ENABLE*/
 #endif /*TCFG_APP_MUSIC_EN*/
 
+
+void set_callback_demo()
+{
+    tone_play_by_path("mnt/sdfile/res/midi.mid\0", 1);
+    tone_midi_set_stop_callback();//提示音播放mid文件时，设置主主旋律停止回调函数，并使能
+}
+
+void tone_play_by_path_stop_back(char * path,bool back){
+    tone_play_by_path(path,1);
+    if(back)tone_midi_set_stop_callback();
+}
+void u_one_key_one_note_play_midi(char * path){
+    u_midi_mode=CMD_MIDI_CTRL_MODE_1;
+    tone_play_by_path_stop_back(path,1);
+    u_midi_mode=CMD_MIDI_CTRL_MODE_2;
+}

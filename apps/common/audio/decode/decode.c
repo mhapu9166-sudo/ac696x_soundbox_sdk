@@ -34,7 +34,10 @@ const struct audio_dec_format_hdl decode_format_list[] = {
     {"mp3", AUDIO_CODING_MP3},
     {"wma", AUDIO_CODING_WMA},
     {"wav", AUDIO_CODING_WAV},
+#if TCFG_DEC_MIDI_ENABLE
     {"mid", AUDIO_CODING_MIDI},
+    {"midi", AUDIO_CODING_MIDI},
+#endif
 #if TCFG_DEC_WTGV2_ENABLE
     {"wts", AUDIO_CODING_WTGV2},
 #endif
@@ -228,7 +231,6 @@ void audio_dec_app_output_sr_set(struct audio_dec_app_hdl *dec)
 }
 #endif
 
-
 //////////////////////////////////////////////////////////////////////////////
 // test
 #if 0
@@ -247,6 +249,61 @@ void audio_dec_file_test(void)
         audio_dec_file_app_open(hdl);
     }
     os_time_dly(300);
+}
+
+
+/* ***************************************************************************/
+/**
+ * \Brief : 多通道文件解码
+ *
+ * \Param : NULL
+ * \Param : NULL
+ *
+ * \Return: NULL
+ * \Notes : (1)多文件解码的时候每个通道解码句柄独立,故需要使能解码器动态申请内存
+ *			#define TCFG_MEDIA_LIB_USE_MALLOC	1
+ *			(2)最大同时解码通道数，依赖芯片资源：RAM和算力
+ */
+/* *****************************************************************************/
+void audio_dec_multi_file_test(void)
+{
+    printf("audio_dec_multi_file_test\n");
+    struct audio_dec_file_app_hdl *hdl1;
+    struct audio_dec_file_app_hdl *hdl2;
+    struct audio_dec_file_app_hdl *hdl3;
+    struct audio_dec_file_app_hdl *hdl4;
+    struct audio_dec_file_app_hdl *hdl5;
+    struct audio_dec_file_app_hdl *hdl6;
+
+    hdl1 = audio_dec_file_app_create(TONE_NUM_1, 1);
+    if (hdl1) {
+        audio_dec_file_app_open(hdl1);
+    }
+
+    hdl2 = audio_dec_file_app_create(TONE_NUM_2, 1);
+    if (hdl2) {
+        audio_dec_file_app_open(hdl2);
+    }
+
+    hdl3 = audio_dec_file_app_create(TONE_NUM_3, 1);
+    if (hdl3) {
+        audio_dec_file_app_open(hdl3);
+    }
+
+    hdl4 = audio_dec_file_app_create(TONE_NUM_4, 1);
+    if (hdl4) {
+        audio_dec_file_app_open(hdl4);
+    }
+
+    hdl5 = audio_dec_file_app_create(TONE_NUM_5, 1);
+    if (hdl5) {
+        audio_dec_file_app_open(hdl5);
+    }
+
+    hdl6 = audio_dec_file_app_create(TONE_NUM_6, 1);
+    if (hdl6) {
+        audio_dec_file_app_open(hdl6);
+    }
 }
 
 static const struct audio_sin_param sine_test[] = {
@@ -294,5 +351,4 @@ void audio_dec_usb_file_test(void)
 }
 
 #endif /*test*/
-
 

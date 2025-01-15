@@ -98,4 +98,5 @@ void midi_ctrl_confing_set_melody_decay(u16 val);
 void midi_ctrl_pitch_bend(u16 pitch_val, u8 chn);
 
 void u_one_key_one_note_play_midi(char * path);
+void tone_play_by_path_stop_back(char * path,bool back);
 #endif

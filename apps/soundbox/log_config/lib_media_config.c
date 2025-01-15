@@ -257,7 +257,8 @@ const int config_pcm_dual_to_dual_or_single_ch = 0xff;//BIT(AUDIO_CHANNEL_DIFF);
 const int config_pcm_dual_to_dual_or_single_half_en = 1; // 左右声道叠加除2使能
 
 
-
+// 增加定义：
+const int MIDI_TONE_MODE = 1;
 #if TCFG_MEDIA_LIB_USE_MALLOC
 const int config_mp3_dec_use_malloc     = 1;
 const int config_mp3pick_dec_use_malloc = 1;
