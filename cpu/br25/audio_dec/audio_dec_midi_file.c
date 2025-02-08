@@ -29,6 +29,12 @@ u32 tmark_trigger(void *priv, u8 *val, u8 len)
 
 u32 melody_trigger(void *priv, u8 key, u8 vel)
 {
+    printf("melody key=0x%x vel=%d\r\n",key,vel);
+    if(0xff==key){
+        //off
+    }else{
+        //on
+    }
     return 0;
 }
 
@@ -105,7 +111,8 @@ void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
     midi_init_info_v->tempo_info.tempo_val = 1042;
 
     midi_init_info_v->tempo_info.decay_val = ((u16)31 << 11) | 1024;
-    midi_init_info_v->tempo_info.mute_threshold = (u16)1L << 29;
+    // midi_init_info_v->tempo_info.mute_threshold = (u16)1L << 29;
+    midi_init_info_v->tempo_info.mute_threshold = (u16)1L << 26;
 
     //midi主轨道初始化
     midi_init_info_v->mainTrack_info.chn = 1; //把哪个轨道当成主轨道
@@ -141,7 +148,8 @@ void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
     midi_init_info_v->beat_info.beat_trigger = beat_trigger;
 
     //使能位控制
-    midi_init_info_v->switch_info = MELODY_PLAY_ENABLE | MELODY_ENABLE | EX_VOL_ENABLE;            //主轨道播放使能
+    // midi_init_info_v->switch_info = MELODY_PLAY_ENABLE | MELODY_ENABLE | EX_VOL_ENABLE;            //主轨道播放使能
+    midi_init_info_v->switch_info = MELODY_PLAY_ENABLE | MELODY_ENABLE | EX_VOL_ENABLE |MARK_ENABLE |TIM_DIV_ENABLE|BEAT_TRIG_ENABLE;            //主轨道播放使能
     switch_info_bk = midi_init_info_v->switch_info;
 
     return;
