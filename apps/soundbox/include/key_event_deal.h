@@ -181,6 +181,9 @@ enum {
     KEY_MINOR_OPT,
     KEY_TONE_PLAY,
 
+    KEY_USER_HID_CN,
+    KEY_USER_HID,
+
     KEY_NULL = 0xFFFF,
 
     KEY_MSG_MAX = 0xFFFF,

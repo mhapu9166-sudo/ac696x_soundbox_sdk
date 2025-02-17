@@ -931,7 +931,39 @@ int bt_key_event_handler(struct sys_event *event)
         return true;
     }
 
+    static int hid_cmd = -5;
     switch (key_event) {
+    case KEY_USER_HID_CN:
+        r_printf("KEY_USER_HID_CN\r\n");
+        hid_cmd++;
+        if(hid_cmd>=USER_CTRL_HID_CMD_END || hid_cmd<0){
+            hid_cmd = USER_CTRL_HID_CMD_BEGIN;
+        }
+        r_printf("hid_cmd:%d\r\n",hid_cmd);
+        break;
+    case KEY_USER_HID:
+        g_printf("KEY_USER_HID\r\n");
+        g_printf("hid_cmd:%d\r\n",hid_cmd);
+        // user_send_cmd_prepare(hid_cmd, 0, NULL);
+        g_printf("HID=%d\r\n",__this->hid_mode);
+
+
+        // user_send_cmd_prepare(hid_cmd, 0, NULL);
+        // u32 ret=user_send_cmd_prepare(USER_CTRL_AVCTP_OPID_PLAY, 0, NULL);
+        // g_printf("ret=%d\r\n",ret);
+        // user_send_cmd_prepare(USER_CTRL_HID_ANDROID, 0, NULL);
+        // user_send_cmd_prepare(USER_CTRL_HID_IOS, 0, NULL);
+        // user_send_cmd_prepare(USER_CTRL_HID_BOTH, 0, NULL);
+
+        // //    //只发一个按键，安卓手机使用
+        // USER_CTRL_HID_ANDROID,
+        // //只发一个按键，苹果和部分安卓手机适用
+        // USER_CTRL_HID_IOS,
+        // //    //发两个拍照按键
+        // USER_CTRL_HID_BOTH,
+        user_send_cmd_prepare(USER_CTRL_HID_IOS, 0, NULL);
+        user_send_cmd_prepare(USER_CTRL_AVCTP_OPID_PLAY, 0, NULL);
+        break;
 
     case  KEY_MUSIC_PP:
         log_info("   KEY_MUSIC_PP  \n");
