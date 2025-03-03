@@ -1,34 +1,57 @@
-#include "includes.h"
-#include "boot.h"
-#include "asm/sfc_norflash_api.h"
+#include "info_demo.h"
 
 
+/**
+ * 判断是否为自定义提示音文件
+*/
+bool info_is_info_tone(char *path){
+    if(memcmp(USER_INFO_PATH,path,strlen(USER_INFO_PATH))==0){
+        return true;
+    }
+    return false;
+}
+/**
+ * 设置info user提示音播放文件解码类型
+*/
+void info_set_dec_type(u32 *type){
+    if(!type)return;
+
+    *type = INFO_AUDIO_CODING;
+}
 int user_copy_file(const char *src_file_name,const char *dest_file_name){
     FILE *src_file = NULL;
     FILE *dest_file = NULL;
     char buff[100];
     int ret;
-
+    int error=0;
 
     src_file=fopen(src_file_name,"rb");
-    if(!src_file)return -1;
+    if(!src_file){
+        error=-1;
+        goto error_flag;
+    }
+    fseek(src_file, 0, SEEK_SET);
 
     dest_file=fopen(dest_file_name,"wb");
-    if(!dest_file)return -1;
+    if(!dest_file){
+        error=-1;
+        goto error_flag;
+    }
+    fseek(dest_file, 0, SEEK_SET);
 
     struct vfs_attr attr;
     ret=fget_attrs(src_file,&attr);
     g_printf("ret -- %d fsize=%d\r\n",ret,attr.fsize);
-
     do{
         ret=fread(src_file,buff,sizeof(buff));
         r_printf("read file ret=%d\r\n",ret);
         if(ret>0)fwrite(dest_file,buff,ret);
     }while(ret>0);
 
-    fclose(src_file);
-    fclose(dest_file);
-    return 0;
+error_flag:
+    if(src_file)fclose(src_file);
+    if(dest_file)fclose(dest_file);
+    return error;
 }
 
 /*
@@ -44,7 +67,7 @@ FILE *user_info_zone_init(struct vfs_attr *attr)
     FILE *fp = NULL;
     
     //打开文件
-    fp = fopen("mnt/sdfile/app/user", "wr"); //字符: mnt/sdfile/app/ 固定; 字符user对应ini文件里配置的名称
+    fp = fopen(USER_INFO_PATH, "wr"); //字符: mnt/sdfile/app/ 固定; 字符user对应ini文件里配置的名称
     if (fp) {
         printf("open succ");
     } else {
@@ -114,7 +137,7 @@ static void user_info_zone_task(void *priv)
     int ret = 0; 	//区域操作返回值
 
     //提示音写入 user_info
-    int uret=user_copy_file("mnt/sdfile/res/tone/0.wtg","mnt/sdfile/app/user");
+    int uret=user_copy_file("mnt/sdfile/res/1.mp3",USER_INFO_PATH);
     r_printf("---uret=%d\r\n",uret);
 
     //user_info区域初始化
@@ -128,7 +151,7 @@ static void user_info_zone_task(void *priv)
             case Q_USER:
                 g_printf("Q_USER");
                 app_audio_set_volume(1, 30, 1);
-                tone_play_by_path("mnt/sdfile/app/user", 0);
+                tone_play_by_path(USER_INFO_PATH, 0);
                 break;
             case Q_MSG:
                 g_printf("OS_TASKQ");

@@ -145,6 +145,7 @@ DEFINES += $(EXT_CFLAGS) # 额外的一些定义
 
 # 头文件搜索路径
 INCLUDES := \
+	-Iuser \
 	-Iinclude_lib \
 	-Iinclude_lib/driver \
 	-Iinclude_lib/driver/device \

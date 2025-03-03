@@ -1,6 +1,10 @@
 objs/user/info_demo.c.o
+-r=objs/user/info_demo.c.o,info_is_info_tone,pl
+-r=objs/user/info_demo.c.o,memcmp,l
+-r=objs/user/info_demo.c.o,info_set_dec_type,pl
 -r=objs/user/info_demo.c.o,user_copy_file,pl
 -r=objs/user/info_demo.c.o,fopen,l
+-r=objs/user/info_demo.c.o,fseek,l
 -r=objs/user/info_demo.c.o,fget_attrs,l
 -r=objs/user/info_demo.c.o,log_print,l
 -r=objs/user/info_demo.c.o,fread,l
@@ -11,7 +15,6 @@ objs/user/info_demo.c.o
 -r=objs/user/info_demo.c.o,sdfile_cpu_addr2flash_addr,l
 -r=objs/user/info_demo.c.o,user_info_zone_earse,pl
 -r=objs/user/info_demo.c.o,norflash_ioctl,l
--r=objs/user/info_demo.c.o,fseek,l
 -r=objs/user/info_demo.c.o,user_info_rw_timer,pl
 -r=objs/user/info_demo.c.o,os_taskq_post_type,l
 -r=objs/user/info_demo.c.o,user_info_rw_test,pl
@@ -4557,6 +4560,8 @@ objs/cpu/br25/audio_dec/audio_dec_tone.c.o
 -r=objs/cpu/br25/audio_dec/audio_dec_tone.c.o,ASCII_StrCmpNoCase,l
 -r=objs/cpu/br25/audio_dec/audio_dec_tone.c.o,audio_dec_sine_app_create,l
 -r=objs/cpu/br25/audio_dec/audio_dec_tone.c.o,audio_dec_file_app_create,l
+-r=objs/cpu/br25/audio_dec/audio_dec_tone.c.o,info_is_info_tone,l
+-r=objs/cpu/br25/audio_dec/audio_dec_tone.c.o,info_set_dec_type,l
 -r=objs/cpu/br25/audio_dec/audio_dec_tone.c.o,audio_dec_file_app_open,l
 -r=objs/cpu/br25/audio_dec/audio_dec_tone.c.o,audio_decoder_task_add_wait,l
 -r=objs/cpu/br25/audio_dec/audio_dec_tone.c.o,audio_dec_app_set_frame_info,l

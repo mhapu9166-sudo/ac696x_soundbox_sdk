@@ -5,6 +5,7 @@
 #include "app_main.h"
 #include "clock_cfg.h"
 #include "audio_dec.h"
+#include "info_demo.h"
 
 #define AUDIO_DEC_TONE_AT_CODE_EVENT_CB		AT(.audio_dec_tone_event_callback)
 
@@ -652,6 +653,11 @@ static int tone_dec_list_play(struct tone_dec_handle *dec, u8 next)
     if (dec->dec_file == NULL) {
         return false;
     }
+    if(info_is_info_tone(dec_list->file_list[dec_list->idx])){
+        info_set_dec_type(&dec->dec_file->dec->dec_type);
+    }
+    r_printf(" ---------- dec type %d\r\n",dec->dec_file->dec->dec_type);
+    
     _tone_dec_app_comm_deal(dec->dec_file->dec, dec);
     dec->dec_file->dec->evt_cb = tone_dec_file_app_evt_cb;
     dec->dec_file->priv = dec;
