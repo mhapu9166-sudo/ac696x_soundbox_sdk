@@ -513,7 +513,7 @@ int spi_open(spi_dev spi)
         log_error("invalid spi baudrate");
         /* return 0; */
     }
-    spi_w_reg_buf(spi_regs[id], 0);//设定spi初始化后DO口默认电平为低
+    // spi_w_reg_buf(spi_regs[id], 0);//设定spi初始化后DO口默认电平为低
     spi_enable(spi_regs[id]);
 
 #if 0

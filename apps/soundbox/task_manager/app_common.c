@@ -117,6 +117,33 @@ int app_common_key_msg_deal(struct sys_event *event)
 #endif
 
     switch (key_event) {
+    case KEY_NANDFLASH_ONLINE_INFO:
+        y_printf("KEY_NANDFLASH_ONLINE_INFO ID=0x%x\r\n",nand_flash_read_id());
+        // nandflash_dev_check();
+
+        u_printf_nandflash_dev_online_info();
+        break;
+    case KEY_NANDFLASH_DEV_ON_OFF:
+        y_printf("KEY_NANDFLASH_DEV_ON_OFF\r\n");
+        static  bool onoff=0;
+        u16 id=nand_flash_read_id();
+        g_printf("id=0x%x\r\n",id);
+        if(!id)break;
+        onoff=!onoff;
+        // nandflash_dev_send_msg(onoff);
+        // force_set_sd_online("nand_flash");
+        
+        #if 1
+        nandflash_dev_send_msg(onoff);
+        #else
+        struct imount *pmount=NULL;
+        if(onoff){
+            pmount=mount("nand_flash","storage/nand_flash", "fat", 3, NULL);
+        }else {
+            unmount("storage/nand_flash");
+        }
+        #endif
+        break;
 #if TCFG_APP_BT_EN
 
 #if TCFG_USER_TWS_ENABLE
@@ -412,6 +439,8 @@ static void app_common_device_event_handler(struct sys_event *event)
             log_e("unknow otg devcie !!!\n");
             break;
         }
+    case DRIVER_EVENT_FROM_NANDFLASH:
+    r_printf("DRIVER_EVENT_FROM_NANDFLASH\r\n");
     case DRIVER_EVENT_FROM_SD0:
     case DRIVER_EVENT_FROM_SD1:
     case DRIVER_EVENT_FROM_SD2:

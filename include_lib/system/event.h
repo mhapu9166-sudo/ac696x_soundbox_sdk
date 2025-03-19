@@ -98,6 +98,8 @@
 #define SYS_BT_EVENT_FORM_AT          (('I' << 24) | ('A' << 16) | ('T' << 8) | '\0')
 #define DEVICE_EVENT_FROM_ADAPTER      (('A' << 24) | ('D' << 16) | ('A' << 8) | '\0')
 
+#define DRIVER_EVENT_FROM_NANDFLASH    (('F' << 24) | ('L' << 16) | ('1' << 8) | '\0')
+
 enum {
     KEY_EVENT_CLICK,
     KEY_EVENT_LONG,

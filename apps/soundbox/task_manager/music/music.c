@@ -509,6 +509,7 @@ void music_player_err_deal(int err)
     case MUSIC_PLAYER_ERR_DEV_OFFLINE:
         log_e("MUSIC_PLAYER_ERR_DEV_OFFLINE \n");
         logo = music_player_get_dev_cur();
+        r_printf("error log=%s\r\n",logo);
         if (dev_manager_online_check_by_logo(logo, 1)) {
             ///如果错误失败在线， 并且是播放过程中产生的，先记录下断点
             if (music_player_get_playing_breakpoint(breakpoint, 1) == true) {
@@ -1016,6 +1017,9 @@ void app_music_task()
     }
 #endif
 
+    int online=dev_manager_online_check_by_logo("nand_flash",1);
+    int offline=dev_manager_online_check_by_logo("nand_flash",0);
+    printf("nand flash  online=%d,offline=%d\n",online,offline);
 
     while (1) {
         app_task_get_msg(msg, ARRAY_SIZE(msg), 1);

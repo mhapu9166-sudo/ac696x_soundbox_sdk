@@ -1,5 +1,5 @@
-#include "key_event_deal.h"
 #include "key_driver.h"
+#include "key_event_deal.h"
 #include "app_config.h"
 #include "board_config.h"
 #include "app_task.h"
@@ -15,7 +15,7 @@ const u16 bt_key_ad_table[KEY_AD_NUM_MAX][KEY_EVENT_MAX] = {
 #if TCFG_USER_TWS_ENABLE
         KEY_CHANGE_MODE, KEY_POWEROFF,		KEY_POWEROFF_HOLD,	KEY_NULL,	    KEY_TWS_SEARCH_REMOVE_PAIR,			KEY_NULL
 #else
-        KEY_CHANGE_MODE, KEY_POWEROFF,		KEY_POWEROFF_HOLD,	KEY_NULL,	    KEY_NULL,			KEY_NULL
+        KEY_CHANGE_MODE, KEY_NANDFLASH_ONLINE_INFO,		KEY_POWEROFF_HOLD,	KEY_NULL,	    KEY_NANDFLASH_DEV_ON_OFF,			KEY_NULL
 #endif
     },
     [1] = {
@@ -133,7 +133,7 @@ const u16 linein_key_ad_table[KEY_AD_NUM_MAX][KEY_EVENT_MAX] = {
 const u16 music_key_ad_table[KEY_AD_NUM_MAX][KEY_EVENT_MAX] = {
     //单击             //长按          //hold         //抬起            //双击                //三击
     [0] = {
-        KEY_CHANGE_MODE, KEY_POWEROFF,		KEY_POWEROFF_HOLD,	KEY_NULL,		KEY_MUSIC_PLAYE_REC_FOLDER_SWITCH,			KEY_NULL
+        KEY_CHANGE_MODE, KEY_POWEROFF,		KEY_POWEROFF_HOLD,	KEY_NULL,		KEY_NANDFLASH_DEV_ON_OFF,			KEY_NULL
     },
     [1] = {
         KEY_MUSIC_CHANGE_REPEAT,			KEY_NULL,				KEY_NULL,		KEY_NULL,		KEY_NULL,		KEY_NULL
@@ -172,7 +172,7 @@ const u16 music_key_ad_table[KEY_AD_NUM_MAX][KEY_EVENT_MAX] = {
 const u16 pc_key_ad_table[KEY_AD_NUM_MAX][KEY_EVENT_MAX] = {
     //单击             //长按          //hold         //抬起            //双击                //三击
     [0] = {
-        KEY_CHANGE_MODE, KEY_POWEROFF,		KEY_POWEROFF_HOLD,	KEY_NULL,		KEY_NULL,			KEY_NULL
+        KEY_CHANGE_MODE, KEY_POWEROFF,		KEY_POWEROFF_HOLD,	KEY_NULL,		KEY_NANDFLASH_DEV_ON_OFF,			KEY_NULL
     },
     [1] = {
         KEY_NULL,			KEY_NULL,		KEY_NULL,		KEY_NULL,		KEY_NULL,				KEY_NULL

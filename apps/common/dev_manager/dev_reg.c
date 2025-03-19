@@ -150,6 +150,16 @@ const struct __dev_reg dev_reg[] = {
         /*fs_type*/			"sdfile_fat",
     },
 #endif
+#if TCFG_NANDFLASH_DEV_ENABLE
+    //nandflash 虚拟fat
+    {
+        /*logo*/			"nand_flash",
+        /*name*/			"nand_flash",
+        /*storage_path*/	"storage/nand_flash",
+        /*root_path*/		"storage/nand_flash/C/",
+        /*fs_type*/			"fat",
+    },
+#endif
     //<新加设备参数请在reg end前添加!!
     //<reg end
     {

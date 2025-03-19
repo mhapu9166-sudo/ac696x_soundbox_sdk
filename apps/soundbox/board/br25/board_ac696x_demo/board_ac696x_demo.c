@@ -31,6 +31,8 @@
 #include "fs/virfat_flash.h"
 #include "app_power_manage.h"
 
+#include "nandflash.h"
+
 #define LOG_TAG_CONST       BOARD
 #define LOG_TAG             "[BOARD]"
 #define LOG_ERROR_ENABLE
@@ -583,6 +585,14 @@ const struct hw_iic_config hw_iic_cfg[] = {
 };
 #endif
 
+#if	TCFG_HW_SPI0_ENABLE
+const struct spi_platform_data spi0_p_data = {
+	.port = TCFG_HW_SPI0_PORT,
+	.mode = TCFG_HW_SPI0_MODE,
+	.clk  = TCFG_HW_SPI0_BAUD,
+	.role = TCFG_HW_SPI0_ROLE,
+};
+#endif
 
 #if	TCFG_HW_SPI1_ENABLE
 const struct spi_platform_data spi1_p_data = {
@@ -600,6 +610,21 @@ const struct spi_platform_data spi2_p_data = {
 	.clk  = TCFG_HW_SPI2_BAUD,
 	.role = TCFG_HW_SPI2_ROLE,
 };
+#endif
+
+
+#if TCFG_NANDFLASH_DEV_ENABLE
+NANDFLASH_DEV_PLATFORM_DATA_BEGIN(nandflash_dev_data)
+    .spi_hw_num     = TCFG_FLASH_DEV_SPI_HW_NUM,
+    .spi_cs_port    = TCFG_FLASH_DEV_SPI_CS_PORT,
+    .start_addr     = 0,
+    .size           = 0,
+#if (TCFG_FLASH_DEV_SPI_HW_NUM == 1)
+    .spi_pdata      = &spi1_p_data,
+#elif (TCFG_FLASH_DEV_SPI_HW_NUM == 2)
+    .spi_pdata      = &spi2_p_data,
+#endif
+NANDFLASH_DEV_PLATFORM_DATA_END()
 #endif
 
 #if TCFG_NOR_FAT
@@ -741,6 +766,9 @@ REGISTER_DEVICES(device_table) = {
 #if TCFG_NOR_REC
     {"rec_nor",   &norfs_dev_ops , (void *)&norflash_norfs_rec_dev_data},
 #endif
+#endif
+#if TCFG_NANDFLASH_DEV_ENABLE
+	{"nand_flash",   &nandflash_dev_ops , (void *)&nandflash_dev_data},
 #endif
 };
 

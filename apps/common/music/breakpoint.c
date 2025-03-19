@@ -38,12 +38,15 @@ bool breakpoint_vm_read(struct __breakpoint *bp, char *logo)
         return false;
     }
     u16 vm_id;
+    p_printf("breakpoint_vm_read logo:%s\n",logo);
     if (!strcmp(logo, "sd0")) {
         vm_id = CFG_SD0_BREAKPOINT0;
     } else if (!strcmp(logo, "sd1")) {
         vm_id = CFG_SD1_BREAKPOINT0;
     } else if (!strcmp(logo, "udisk0")) {
         vm_id = CFG_USB_BREAKPOINT0;
+    }  else if (!strcmp(logo, "nand_flash")) {
+        vm_id = CFG_FLASH_BREAKPOINT0;
     } else {
         return false;
     }
@@ -63,6 +66,7 @@ void breakpoint_vm_write(struct __breakpoint *bp, char *logo)
     if (bp == NULL || logo == NULL) {
         return ;
     }
+    p_printf("breakpoint_vm_read logo:%s\n",logo);
     u16 vm_id;
     if (!strcmp(logo, "sd0")) {
         vm_id = CFG_SD0_BREAKPOINT0;
@@ -70,6 +74,8 @@ void breakpoint_vm_write(struct __breakpoint *bp, char *logo)
         vm_id = CFG_SD1_BREAKPOINT0;
     } else if (!strcmp(logo, "udisk0")) {
         vm_id = CFG_USB_BREAKPOINT0;
+    }  else if (!strcmp(logo, "nand_flash")) {
+        vm_id = CFG_FLASH_BREAKPOINT0;
     } else {
         return ;
     }

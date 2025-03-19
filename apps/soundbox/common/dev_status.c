@@ -160,10 +160,10 @@ int dev_status_event_filter(struct sys_event *event)
             ///是host, 准备挂载设备, usb host mount/umout
             if (event->u.dev.event == DEVICE_EVENT_IN) {
                 ///加入到设备管理列表
-                printf("DEVICE_EVENT_IN\n");
+                g_printf("DEVICE_EVENT_IN\n");
                 add = (char *)"udisk0";
             } else {
-                printf("DEVICE_EVENT_OUT\n");
+                g_printf("DEVICE_EVENT_OUT\n");
                 del = (char *)"udisk0";
             }
         }
@@ -172,6 +172,18 @@ int dev_status_event_filter(struct sys_event *event)
         printf("DEVICE_EVENT_FROM_USB_HOST %s", (const char *)event->u.dev.value);
         break;
 #endif
+    case DRIVER_EVENT_FROM_NANDFLASH:
+        g_printf("DEVICE_EVENT_FROM_NANDFLASH \n");
+        if (event->u.dev.event == DEVICE_EVENT_IN) {
+            ///上线处理, 设备管理挂载
+            g_printf("DEVICE_EVENT_IN\n\r");
+            add = (char *)"nand_flash";
+        } else {
+            ///下线处理,设备管理卸载
+            g_printf("DEVICE_EVENT_OUT\n\r");
+            del = (char *)"nand_flash";
+        }
+        break;
     default:
         ret = false;
         break;

@@ -44,6 +44,7 @@ static const type_key_ad_table ad_table[APP_TASK_MAX_INDEX] = {
     [APP_SPDIF_TASK] 	= spdif_key_ad_table,
 #endif
     [APP_IDLE_TASK]     = idle_key_ad_table,
+    [APP_POWERON_TASK]  = bt_key_ad_table,
 };
 
 u16 adkey_event_to_msg(u8 cur_task, struct key_event *key)

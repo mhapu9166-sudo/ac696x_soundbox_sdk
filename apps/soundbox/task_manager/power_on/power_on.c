@@ -60,6 +60,16 @@ static int power_on_init(void)
     lcd_ui_power_on();//由ui决定切换的模式
     return 0;
 #endif
+// if(dev_manager_online_check_by_logo("nand_flash",1))
+// {
+//     printf("-=-===============nand flash  online");
+// }
+// else if(dev_manager_online_check_by_logo("nand_flash",0))
+// {
+//     printf("-=-===============nand flash  noflie");
+// }
+// else
+//     puts("===============flash offline");
 
 #if TCFG_APP_BT_EN
     app_task_switch_to(APP_BT_TASK);
@@ -84,6 +94,7 @@ static int power_on_unint(void)
 {
 
     tone_play_stop();
+    sys_key_event_disable();
     UI_HIDE_CURR_WINDOW();
     return 0;
 }
@@ -120,7 +131,8 @@ static void  tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_POWER_ON:
-        power_on_init();
+        // power_on_init();
+        sys_key_event_enable();
         break;
     }
 }
@@ -131,7 +143,15 @@ void app_poweron_task()
     int msg[32];
 
     UI_SHOW_MENU(MENU_POWER_UP, 0, 0, NULL);
+    
+    u16 id=nand_flash_read_id();
+    r_printf("---power on read id=0x%x\r\n",id);
+    
+    // nandflash_dev_check();
+    // struct imount *pmount=mount("nand_flash","storage/nand_flash", "fat", 3, NULL);
+    // g_printf("pmount=0x%x\r\n",pmount);
 
+   
     int err =  tone_play_with_callback_by_name(tone_table[IDEX_TONE_POWER_ON], 1, tone_play_end_callback, (void *)IDEX_TONE_POWER_ON);
     /* if (err) { //提示音没有,播放失败，直接init流程 */
     /* power_on_init(); */

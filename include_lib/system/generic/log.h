@@ -25,7 +25,7 @@ struct logbuf {
 
 #ifdef CONFIG_RELEASE_ENABLE
 #undef __LOG_LEVEL
-#define __LOG_LEVEL 0xff
+#define __LOG_LEVEL 0//xff
 #endif
 
 #if __LOG_LEVEL > __LOG_VERB
@@ -84,6 +84,8 @@ struct logbuf {
 #define r_f_printf(x, ...)  log_i("\e[31m\e[5m\e[1m" x "\e[0m", ## __VA_ARGS__)
 #define g_f_printf(x, ...)  log_i("\e[32m\e[5m\e[1m" x "\e[0m", ## __VA_ARGS__)
 #define y_f_printf(x, ...)  log_i("\e[33m\e[5m\e[1m" x "\e[0m", ## __VA_ARGS__)
+#define b_printf(x, ...)  printf("\e[34m\e[1m" x "\e[0m", ## __VA_ARGS__)
+#define p_printf(x, ...)  printf("\e[35m\e[1m" x "\e[0m", ## __VA_ARGS__)
 
 #ifndef __LOG_ENABLE
 #define log_dump(a, b)              do {} while(0)

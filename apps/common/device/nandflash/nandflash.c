@@ -3,6 +3,11 @@
 #include "app_config.h"
 #include "asm/clock.h"
 
+#include "key_event_deal.h"
+#include "system/includes.h"
+#include "common/app_common.h"
+#include "dev_manager.h"
+
 #if TCFG_NANDFLASH_DEV_ENABLE
 
 #undef LOG_TAG_CONST
@@ -143,14 +148,44 @@ static int nandflash_verify_part(struct nandflash_partition *p)
     }
     return 0;
 }
+u16 nand_flash_read_h_id()
+{
+    u16 id;
+    // spi_cs_l();//SPI_CS(0);
+    // spi_write_byte(0xff); //命令头
+    // spi_cs_h();//SPI_CS(1);
+    // os_time_dly(1);
+    spi_cs_l();//SPI_CS(0)
+    spi_write_byte(GD_READ_ID);
+    spi_write_byte(0x0);
+    id = spi_read_byte();
+    id <<= 8;
+    id |= spi_read_byte();
+    spi_cs_h();//SPI_CS(1);yy
+    return id;
+}
+u16 u_nand_flag_read_id(void){
+    u16 id=0;
+    u8 cn=10;
+    static bool flag=0;
+    if(flag)return id;
+    flag=1;
+    do{
+        if(id)break;
+        id = nand_flash_read_h_id();
+    }while (cn--);
+    flag=0;
+    return id;
+}
 
 u16 nand_flash_read_id()
 {
+    return u_nand_flag_read_id();
     u16 id;
-    spi_cs_l();//SPI_CS(0);
-    spi_write_byte(0xff); //命令头
-    spi_cs_h();//SPI_CS(1);
-    os_time_dly(1);
+    // spi_cs_l();//SPI_CS(0);
+    // spi_write_byte(0xff); //命令头
+    // spi_cs_h();//SPI_CS(1);
+    // os_time_dly(1);
     spi_cs_l();//SPI_CS(0)
     spi_write_byte(GD_READ_ID);
     spi_write_byte(0x0);
@@ -275,12 +310,11 @@ int nand_flash_erase(u32 address)
 {
     u32 bp_mix = 0;
     u32 cache_addr;
-//    puts("erase\n");
     bp_mix = block_page_get(address, &cache_addr);
     nand_write_enable();
     spi_cs_l();//SPI_CS(0);
     spi_write_byte(GD_BLOCK_ERASE);
-    spi_write_byte(0xff); //8位dummy bits(值任意)
+    spi_write_byte(bp_mix >> 16); //8位dummy bits(值任意)
     spi_write_byte(bp_mix >> 8);
     spi_write_byte(bp_mix);
     spi_cs_h();//SPI_CS(1);
@@ -302,7 +336,7 @@ static void nand_page_read_to_cache(u32 block_page_addr) //PageRead
 {
     spi_cs_l();//SPI_CS(0);
     spi_write_byte(GD_PAGE_READ_CACHE);         //PageRead to cache
-    spi_write_byte(0xff);  //send the Page/Block Add
+    spi_write_byte((u8)((block_page_addr) >> 16));  //send the Page/Block Add
     spi_write_byte((u8)((block_page_addr) >> 8));
     spi_write_byte((u8)block_page_addr);
     spi_cs_h();//SPI_CS(1);
@@ -338,7 +372,7 @@ static int nand_program_excute(u32 block_page_addr)
     nand_write_enable();
     spi_cs_l();//SPI_CS(0);
     spi_write_byte(GD_PROGRAM_EXECUTE);
-    spi_write_byte(0xff);  //send the Page/Block Add
+    spi_write_byte((u8)((block_page_addr) >> 16));  //send the Page/Block Add
     spi_write_byte((u8)((block_page_addr) >> 8));
     spi_write_byte((u8)block_page_addr);
     spi_cs_h();//SPI_CS(1);
@@ -356,7 +390,7 @@ static int nand_write(u32 addr, u16 len, u8 *buf)
 
     bp_mix = block_page_get(addr, &cache_addr);
     bp_mix = block_change(bp_mix);
-    //printf_u16(cache_addr);
+    //printf(cache_addr);
     nand_program_load(buf, cache_addr, len);
     reg = nand_program_excute(bp_mix);
     return reg;
@@ -395,13 +429,13 @@ int nand_internal_data_move(u32 addr, u16 len, u8 *buf)
 
 int nand_flash_write(u32 offset, u8 *buf,  u16 len)
 {
-    /* printf("%s() %x l: %x @:%x \n",__func__,buf,len,offset); */
+     printf("%s() %x l: %x @:%x \n",__func__,buf,len,offset);
     int reg;
     int _len = len;
     u8 *_buf = (u8 *)buf;
     os_mutex_pend(&_nandflash.mutex, 0);
     u32 first_page_len = NAND_PAGE_SIZE - (offset % NAND_PAGE_SIZE);
-    /* printf("first_page_len %x %x \n", first_page_len, offset % NAND_PAGE_SIZE); */
+     printf("first_page_len %x %x \n", first_page_len, offset % NAND_PAGE_SIZE); 
     first_page_len = _len > first_page_len ? first_page_len : _len;
     reg = nand_write(offset, first_page_len, _buf);
     if (reg) {
@@ -440,13 +474,13 @@ static void nand_read(u32 addr, u32 len, u8 *buf)
 
 int nand_flash_read(u32 offset, u8 *buf,  u32 len)
 {
-    /* printf("%s() %x l: %x @:%x \n",__func__,buf,len,offset); */
+     printf("%s() %x l: %x @:%x \n",__func__,buf,len,offset); 
     int reg = 0;
     int _len = len;
     u8 *_buf = (u8 *)buf;
     os_mutex_pend(&_nandflash.mutex, 0);
     u32 first_page_len = NAND_PAGE_SIZE - (offset % NAND_PAGE_SIZE);
-    /* printf("first_page_len %x %x \n", first_page_len, offset % NAND_PAGE_SIZE); */
+     printf("first_page_len %x %x \n", first_page_len, offset % NAND_PAGE_SIZE); 
     first_page_len = _len > first_page_len ? first_page_len : _len;
     nand_read(offset, first_page_len, _buf);
     _len -= first_page_len;
@@ -461,6 +495,29 @@ int nand_flash_read(u32 offset, u8 *buf,  u32 len)
     }
     os_mutex_post(&_nandflash.mutex);
     return reg;
+}
+
+void u_printf_nandflash_dev_online_info(void){
+    int online=dev_manager_online_check_by_logo("nand_flash",1);
+    int offline=dev_manager_online_check_by_logo("nand_flash",0);
+    printf("nand flash  online=%d[1:可播放设备],offline=%d[1:设备在线]\n",online,offline);
+}
+
+void nandflash_dev_send_msg(void *data){
+    struct sys_event e;
+
+    //发消息
+    e.type = SYS_DEVICE_EVENT;
+    e.arg  = (void *)DRIVER_EVENT_FROM_NANDFLASH;
+    e.u.dev.value = 0;
+    if(data){
+        r_printf("DEVICE_EVENT_IN\r\n");
+        e.u.dev.event = DEVICE_EVENT_IN;
+    }else{
+        e.u.dev.event = DEVICE_EVENT_OUT;
+        r_printf("DEVICE_EVENT_OUT\r\n");
+    }
+    sys_event_notify(&e);
 }
 
 
@@ -489,6 +546,10 @@ int _nandflash_init(const char *name, struct nandflash_dev_platform_data *pdata)
     } else {
         ASSERT(0, "nandflash partition name already exists\n");
     }
+    spi_cs_init();
+    spi_open(_nandflash.spi_num);
+    // extern void nandflash_dev_check_for_timer(void *data);
+    // sys_timer_add(NULL,nandflash_dev_check_for_timer,500);
     return 0;
 }
 
@@ -502,6 +563,7 @@ static void clock_critical_exit()
         spi_set_baud(_nandflash.spi_num, spi_get_baud(_nandflash.spi_num));
     }
 }
+u8 test_buf[2048];
 CLOCK_CRITICAL_HANDLE_REG(spi_nandflash, clock_critical_enter, clock_critical_exit);
 
 int _nandflash_open(void *arg)
@@ -510,8 +572,9 @@ int _nandflash_open(void *arg)
     os_mutex_pend(&_nandflash.mutex, 0);
     log_info("nandflash open\n");
     if (!_nandflash.open_cnt) {
-        spi_cs_init();
-        spi_open(_nandflash.spi_num);
+        // spi_cs_init();
+        // spi_open(_nandflash.spi_num);
+        _nandflash.flash_id = 0;
         _nandflash.flash_id = nand_flash_read_id();
         log_info("nandflash_read_id: 0x%x\n", _nandflash.flash_id);
         if ((_nandflash.flash_id == 0) || (_nandflash.flash_id == 0xffff)) {
@@ -527,7 +590,11 @@ int _nandflash_open(void *arg)
         goto __exit;
     }
     _nandflash.open_cnt++;
-    nand_flash_erase_all();
+    //nand_flash_erase_all();
+
+    memset(test_buf,0xaa,2048);
+    nand_flash_read(0, test_buf, 2048);
+    put_buf(test_buf,2048);
 __exit:
     os_mutex_post(&_nandflash.mutex);
     return reg;
@@ -541,8 +608,8 @@ int _nandflash_close(void)
         _nandflash.open_cnt--;
     }
     if (!_nandflash.open_cnt) {
-        spi_close(_nandflash.spi_num);
-        spi_cs_uninit();
+        // spi_close(_nandflash.spi_num);
+        // spi_cs_uninit();
 
         log_info("nandflash close done\n");
     }
@@ -620,9 +687,14 @@ static int nandflash_dev_close(struct device *device)
 static int nandflash_dev_read(struct device *device, void *buf, u32 len, u32 offset)
 {
     int reg;
+         r_printf("1 flash read sector = %d, num = %d\n", offset, len); 
     offset = offset * 512;
     len = len * 512;
-    /* r_printf("flash read sector = %d, num = %d\n", offset, len); */
+     r_printf("flash read sector = %d, num = %d\n", offset, len); 
+    extern u8 nandflash_dev_check(void);
+    if(nandflash_dev_check()==0){
+        return 0;
+    }
     struct nandflash_partition *part;
     part = (struct nandflash_partition *)device->private_data;
     if (!part) {
@@ -640,7 +712,7 @@ static int nandflash_dev_read(struct device *device, void *buf, u32 len, u32 off
 }
 static int nandflash_dev_write(struct device *device, void *buf, u32 len, u32 offset)
 {
-    /* r_printf("flash write sector = %d, num = %d\n", offset, len); */
+     r_printf("flash write sector = %d, num = %d\n", offset, len); 
     int reg = 0;
     offset = offset * 512;
     len = len * 512;
@@ -671,6 +743,73 @@ static int nandflash_dev_ioctl(struct device *device, u32 cmd, u32 arg)
     }
     return _nandflash_ioctl(cmd, arg, 512,  part);
 }
+
+#include "system/includes.h"
+#include "common/app_common.h"
+//1 ：在线   0：不在线   0xff 不变
+u8 nandflash_dev_check(void)
+{
+    static u8 checking_en = 0;
+    u8 det_cnt = 10;
+    u16 nandflash_id=0;
+    // g_printf("nandflash id = 0x%x\r\n",nandflash_id);
+    if(checking_en)return 0xff;
+
+    checking_en = 1;
+    while(det_cnt--){
+        nandflash_id = nand_flash_read_id();
+        // y_printf("nandflash id = 0x%x\r\n",nandflash_id);
+        if ((nandflash_id == 0) || (nandflash_id == 0xffff)) {
+            ;
+        }else{
+            //putchar('1');
+            r_printf("nandflash_id = 0x%x\r\n",nandflash_id);
+            checking_en = 0;
+            return 1;
+        }
+    }
+    checking_en = 0;
+    //putchar('0');
+    return 0;
+}
+
+
+void nandflash_dev_check_for_timer(void *data)
+{
+    u8 flagh_online = 0;
+    static u8 flagh_online_last = 0;
+    struct sys_event e;
+
+    r_printf("%s start\r\n",__func__);
+
+    flagh_online = nandflash_dev_check();
+
+    if(flagh_online != 0xff){
+        // if(flagh_online_last  == 0xff){
+        //     flagh_online_last = 0;
+        // }
+
+        if(flagh_online_last != flagh_online){
+            flagh_online_last = flagh_online;
+            //发消息
+            e.type = SYS_DEVICE_EVENT;
+            e.arg  = (void *)DRIVER_EVENT_FROM_NANDFLASH;
+            e.u.dev.value = 0;
+            if(flagh_online == 1){
+                e.u.dev.event = DEVICE_EVENT_IN;
+            }else{
+                e.u.dev.event = DEVICE_EVENT_OUT;
+            }
+            sys_event_notify(&e);
+        }
+    }else{
+        //设备状态没有发生改变
+    }
+
+    r_printf("%s end\r\n",__func__);
+}
+
+
 const struct device_operations nandflash_dev_ops = {
     .init   = nandflash_dev_init,
     .online = nandflash_dev_online,

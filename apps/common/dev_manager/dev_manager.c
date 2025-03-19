@@ -71,7 +71,9 @@ int __dev_manager_add(char *logo, u8 need_mount)
 		}
 		os_mutex_pend(&__this->mutex, 0);
 		if(need_mount){
+			g_printf(" -------name:%s path:%s--type:%s------------ mount befor\r\n",p->name,p->storage_path, p->fs_type);
 			dev->fmnt = mount(p->name, p->storage_path, p->fs_type, 3, NULL);
+			g_printf(" ---------------------mount after 0x%x\r\n",dev->fmnt);
 		}
 		dev->parm = p;
 		dev->valid = (dev->fmnt ? 1 : 0);
@@ -1042,6 +1044,10 @@ static void dev_manager_task(void *p)
     _sdfile_rec_init();
 	dev_manager_add("rec_sdfile");
 #endif
+
+// #if TCFG_NANDFLASH_DEV_ENABLE
+// 	dev_manager_add("nand_flash");
+// #endif
 
 	os_sem_post(&__this->sem);
 

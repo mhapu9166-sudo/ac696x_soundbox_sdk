@@ -65,5 +65,7 @@ struct nandflash_dev_platform_data {
 
 extern const struct device_operations nandflash_dev_ops;
 
+
+void nandflash_dev_send_msg(void *data);
 #endif
 
