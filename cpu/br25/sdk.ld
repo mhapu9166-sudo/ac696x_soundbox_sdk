@@ -277,7 +277,15 @@ RAM_SIZE = RAM_END - RAM_BEGIN;
 MIC_EFFECT_EQ_SECTION = 3;
 
 
-EQ_SECTION_NUM = 20 +MIC_EFFECT_EQ_SECTION;
+
+
+EQ_SECTION_NUM = 10+MIC_EFFECT_EQ_SECTION;
+
+
+
+
+
+
 MEMORY
 {
 
@@ -403,6 +411,23 @@ SECTIONS
   *(.cbuf_code)
   *(.fm_data_code)
   . = ALIGN(4);
+
+
+
+
+
+
+  . = ALIGN(4);
+        *(.gpio_ram)
+  . = ALIGN(4);
+        *(.LED_code)
+
+
+
+
+
+
+
   . = ALIGN(4);
 
         __movable_region_start = .;
@@ -1902,10 +1927,10 @@ SECTIONS
      *(.cbuf_const)
   *(.fm_data_const)
 
-
-
-
-
+  . = ALIGN(4);
+        *(.LED_const)
+  . = ALIGN(4);
+        *(.gpio_const_ram)
 
   . = ALIGN(4);
 
@@ -1933,16 +1958,6 @@ SECTIONS
         *(.chargebox_code)
 
         *(.fat_data_code)
-  . = ALIGN(4);
-        *(.gpio_const_ram)
-  . = ALIGN(4);
-        *(.gpio_ram)
-  . = ALIGN(4);
-        *(.LED_code)
-  . = ALIGN(4);
-        *(.LED_const)
-
-
   . = ALIGN(4);
         *(.movable.stub.1)
         *(.movable.stub.2)
@@ -1999,7 +2014,7 @@ SECTIONS
             acl_rx_pool = .;
             *(.bredr_rx_bulk)
 
-            acl_rx_pool_end = acl_rx_pool + (12 * 1024);
+            acl_rx_pool_end = acl_rx_pool + (10 * 1024 + 512);
 
 
 

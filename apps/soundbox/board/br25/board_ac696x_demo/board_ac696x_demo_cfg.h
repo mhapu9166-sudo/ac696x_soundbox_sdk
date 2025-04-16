@@ -29,8 +29,8 @@
 #define TCFG_APP_LINEIN_EN					1
 #define TCFG_APP_FM_EN					    1
 #define TCFG_APP_PC_EN					    1
-#define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RTC_EN					    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -505,7 +505,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						0//ENABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
@@ -572,7 +572,7 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_AUDIO_MIC_EFFECT_POST_EQ_ENABLE	0	  //MIC音效后置EQ使能(includes DRC)
 
 
-#define EQ_SECTION_MAX                      20//eq 段数
+#define EQ_SECTION_MAX                      10//eq 段数
 #define TCFG_DYNAMIC_EQ_ENABLE              0     //动态eq使能，接在eq后，需输入32bit位宽数据
 #endif//TCFG_EQ_ENABLE
 
@@ -731,18 +731,67 @@ DAC硬件上的连接方式,可选的配置：
 #define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 
 #define TCFG_AUDIO_DEC_OUT_TASK				0	// 解码使用单独任务做输出
+//*********************************************************************************//
+//                                  AI配置                                       //
+//*********************************************************************************//
+#define CONFIG_APP_BT_ENABLE // AI功能、流程总开关
+
+///注意：以下功能配置只选其一
+#ifdef CONFIG_APP_BT_ENABLE
+#define    SMART_BOX_EN 			 1
+#define    TRANS_DATA_EN             0
+#define	   ANCS_CLIENT_EN			 0
+#define	   BLE_CLIENT_EN 			 0
+#define	   AI_APP_PROTOCOL 			 0
+#define    TUYA_DEMO_EN              0
+#else
+#define    SMART_BOX_EN 			 0
+#define    TRANS_DATA_EN             0
+#define	   ANCS_CLIENT_EN			 0
+#define	   BLE_CLIENT_EN 			 0
+#define    AI_APP_PROTOCOL           0
+#define    TUYA_DEMO_EN              0
+#endif
+
+///注意：对应的第三方应用平台是否需要支持语音上报， 如果需要请使能BT_MIC_EN
+//对应的语音编码参数在mic_rec.c中定义
+#define BT_MIC_EN                    	1
+
+#if (SMART_BOX_EN)                       //rcsp需要打开ble
+#define CONFIG_DOUBLE_BANK_ENABLE    0
+#define RCSP_UPDATE_EN		         1     //是否支持rcsp升级
+#define OTA_TWS_SAME_TIME_ENABLE     0     //是否支持TWS同步升级
+#define UPDATE_MD5_ENABLE            1     //升级是否支持MD5校验
+#define RCSP_FILE_OPT				 1
+#define JL_EARPHONE_APP_EN			 1
+#define TCFG_LFN_EN					 1
+#define TCFG_BS_DEV_PATH_EN			 1
+#else
+#define CONFIG_DOUBLE_BANK_ENABLE    1
+#define OTA_TWS_SAME_TIME_ENABLE     0
+#define RCSP_UPDATE_EN               0
+#define UPDATE_MD5_ENABLE            0     //升级是否支持MD5校验
+#define RCSP_FILE_OPT				 0
+#define JL_EARPHONE_APP_EN			 0
+#endif
+
+#if RCSP_UPDATE_EN
+#define APP_UPDATE_EN                1    //需要使用APP升级的话要把该宏打开
+#else
+#define APP_UPDATE_EN                0    //客户如需要开发自己的app升级协议需要把这个宏打开,并提供升级需要的read\seek等接口,具体请参照说明文档
+#endif
 
 //*********************************************************************************//
 //                                  蓝牙配置                                       //
 //*********************************************************************************//
 #define TCFG_USER_TWS_ENABLE                0   //tws功能使能
-#define TCFG_USER_BLE_ENABLE                0   //BLE功能使能
+#define TCFG_USER_BLE_ENABLE                1   //BLE功能使能
 #define TCFG_USER_BT_CLASSIC_ENABLE         1   //经典蓝牙功能使能
 #define TCFG_BT_SUPPORT_AAC                 0   //AAC格式支持
 #define TCFG_USER_EMITTER_ENABLE            0   //(暂不支持)emitter功能使能
 #define TCFG_BT_SNIFF_ENABLE                0   //bt sniff 功能使能
 
-#define USER_SUPPORT_PROFILE_SPP    0
+#define USER_SUPPORT_PROFILE_SPP    1
 #define USER_SUPPORT_PROFILE_HFP    1
 #define USER_SUPPORT_PROFILE_A2DP   1
 #define USER_SUPPORT_PROFILE_AVCTP  1
@@ -925,6 +974,10 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_USE_VIRTUAL_RTC                   DISABLE
 #endif
 
+
+// 0 - 旧闹钟，只支持提示音闹铃
+// 1 - 新闹钟，可选择提示音或者设备音乐作为闹铃
+#define CUR_RTC_ALARM_MODE				1
 //*********************************************************************************//
 //                                  SPDIF & ARC 配置(不支持)                                     //
 //*********************************************************************************//

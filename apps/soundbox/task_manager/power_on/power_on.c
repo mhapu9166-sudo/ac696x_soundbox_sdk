@@ -136,7 +136,7 @@ void app_poweron_task()
     /* if (err) { //提示音没有,播放失败，直接init流程 */
     /* power_on_init(); */
     /* } */
-
+    printf("444 power_on err = %d\n", err);
 
     while (1) {
         app_task_get_msg(msg, ARRAY_SIZE(msg), 1);

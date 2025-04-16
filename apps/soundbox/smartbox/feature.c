@@ -80,6 +80,9 @@ static u32 target_feature_attr_edr_addr(void *priv, u8 attr, u8 *buf, u16 buf_si
     edr_info.addr_buf[4] =  taddr_buf[1];
     edr_info.addr_buf[5] =  taddr_buf[0];
     edr_info.profile = 0x0E;
+
+    y_printf("target_feature_attr_edr_addr @@@@@@@@@@@@@@@@@@@@\n");
+    put_buf(edr_info.addr_buf, 7);
     if (get_defalut_bt_channel_sel()) {
         edr_info.profile |= BIT(7);
     } else {
@@ -246,6 +249,8 @@ static u32 target_feature_ble_only(void *priv, u8 attr, u8 *buf, u16 buf_size, u
         taddr_buf[7 - i - 1] ^= taddr_buf[i + 1];
         taddr_buf[i + 1] ^= taddr_buf[7 - i - 1];
     }
+    y_printf("target_feature_ble_only@@@@@@@@@@@@@@@@@@@@\n");
+    put_buf(taddr_buf, 7);
 
     /* rlen = add_one_attr(buf, buf_size, offset,  attr, &flag, 1); */
     rlen = add_one_attr(buf, buf_size, offset,  attr, taddr_buf, sizeof(taddr_buf));
