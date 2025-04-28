@@ -117,6 +117,16 @@ int app_common_key_msg_deal(struct sys_event *event)
 #endif
 
     switch (key_event) {
+    case USER_KEY_MSG:
+        log_info("    USER_KEY_MSG \n");
+        // tone_play_by_path(tone_table[IDEX_TONE_MAX_VOL], 0);
+        // int dev_online=dev_manager_online_check_by_logo("fat_nor",0);
+        // r_printf("---%d\r\n",dev_online);
+        // tone_play_by_path("storage/fat_nor/C/btcon.*", 0);
+        // tone_play_by_path(TONE_RES_ROOT_PATH"tone/btcon.*", 0);
+        tone_play_by_path(TONE_RES_ROOT_PATH"tone/1KHz.*", 1);
+        
+    break;
 #if TCFG_APP_BT_EN
 
 #if TCFG_USER_TWS_ENABLE
