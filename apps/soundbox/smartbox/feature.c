@@ -122,10 +122,12 @@ static u32 target_feature_function_info(void *priv, u8 attr, u8 *buf, u16 buf_si
 }
 static u32 target_feature_dev_version(void *priv, u8 attr, u8 *buf, u16 buf_size, u32 offset)
 {
+    y_printf("target_feature_dev_version @@@@@@@@@@@@@@@@@@@@\n");
     u32 rlen = 0;
     u16 ver = get_vid_pid_ver_from_cfg_file(GET_VER_FROM_EX_CFG);
     ver = READ_BIG_U16(&ver);
     rlen = add_one_attr(buf, buf_size, offset, attr, (u8 *)&ver, sizeof(ver));
+    put_buf((u8 *)&ver, sizeof(ver));
     return rlen;
 }
 static u32 target_feature_sdk_type(void *priv, u8 attr, u8 *buf, u16 buf_size, u32 offset)

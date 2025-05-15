@@ -180,6 +180,7 @@ enum {
     //不会出现在按键主流程，用于不重要得其他操作
     KEY_MINOR_OPT,
     KEY_TONE_PLAY,
+    KEY_APP_TEST,
 
     KEY_NULL = 0xFFFF,
 

@@ -8,6 +8,20 @@
   			 不要定义这个命令以外的命令，避免后续SDK更新导致命令冲突
 */
 /*----------------------------------------------------------------------------*/
+u8 test_send_buf[] = {0x04, 0x05, 0x06};
+void smartbox_user_cmd_send_test(void *priv)
+{
+    ///以下是发送测试代码
+    if(0 == get_rcsp_connect_status()){
+        y_printf("smartbox_user_cmd_send_test: not connect\n");
+        return;
+    }
+
+    printf("%s:", __FUNCTION__);
+    put_buf(test_send_buf, 3);
+
+    smartbox_user_cmd_send(test_send_buf, sizeof(test_send_buf));
+}
 void smartbox_user_cmd_recieve(void *priv, u8 OpCode, u8 OpCode_SN, u8 *data, u16 len)
 {
     //自定义数据接收
@@ -18,6 +32,7 @@ void smartbox_user_cmd_recieve(void *priv, u8 OpCode, u8 OpCode_SN, u8 *data, u1
     u8 test_send_buf[] = {0x04, 0x05, 0x06};
     smartbox_user_cmd_send(test_send_buf, sizeof(test_send_buf));
 #endif
+    // sys_timer_add(smartbox_user_cmd_send_test, 1000);
 
     JL_CMD_response_send(OpCode, JL_PRO_STATUS_SUCCESS, OpCode_SN, NULL, 0);
 

@@ -310,6 +310,10 @@ int app_common_key_msg_deal(struct sys_event *event)
         /* linein_tone_play(IDEX_TONE_NORMAL,1);//模拟linein模式下播提示音的时候要用这个接口,播正弦波 */
         /* linein_tone_play(IDEX_TONE_BT_CONN,1);//模拟linein模式下播提示音的时候要用这个接口,播提示音文件 */
         break;
+    case KEY_APP_TEST:
+        printf("KEY_APP_TEST\n");
+        smartbox_user_cmd_send_test();
+        break;
 
     default:
         ui_key_msg_post(key_event);
