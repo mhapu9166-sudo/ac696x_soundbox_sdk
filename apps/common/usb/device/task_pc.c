@@ -177,6 +177,10 @@ static void usb_cdc_wakeup(struct usb_device_t *usb_device)
 
     log_debug("cdc rx hook");
     rlen = cdc_read_data(usb_id, buf, 64);
+    printf("-----cdc rx hook=%d",rlen);
+    rlen=cdc_write_data(usb_id, buf, rlen);
+    printf("*****cdc wx hook=%d",rlen);
+    return;
 
     /* put_buf(buf, rlen);//固件三部测试使用 */
     /* cdc_write_data(usb_id, buf, rlen);//固件三部测试使用 */
