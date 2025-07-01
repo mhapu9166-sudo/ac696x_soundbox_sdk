@@ -25,19 +25,11 @@
 #if TCFG_USB_SLAVE_ENABLE
 
 static const u8 user_stirng[] = {
-    24,
+    8,
     0x03,
-    'U', 0x00,
+    'C', 0x00,
     'S', 0x00,
     'B', 0x00,
-    'A', 0x00,
-    'u', 0x00,
-    'd', 0x00,
-    'i', 0x00,
-    'o', 0x00,
-    '2', 0x00,
-    '.', 0x00,
-    '0', 0x00,
 };
 static const u8 user80_stirng[] = {
     24,
