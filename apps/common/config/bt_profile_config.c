@@ -41,7 +41,7 @@ extern service_record_item_t  sdp_record_item_end[];
 #if (TCFG_BLE_DEMO_SELECT == DEF_BLE_DEMO_ADV)
 const int config_stack_modules = (BT_BTSTACK_CLASSIC | BT_BTSTACK_LE_ADV);
 #else
-const int config_stack_modules = BT_BTSTACK_CLASSIC | BT_BTSTACK_LE;
+const int config_stack_modules = BT_BTSTACK_LE;//BT_BTSTACK_CLASSIC | 
 #endif
 
 #else

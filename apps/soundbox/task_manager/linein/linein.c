@@ -191,7 +191,7 @@ static void  line_tone_play_end_callback(void *priv, int flag)
     switch (index) {
     case IDEX_TONE_LINEIN:
         ///提示音播放结束， 启动播放器播放
-        app_task_put_key_msg(KEY_LINEIN_START, 0);
+        // app_task_put_key_msg(KEY_LINEIN_START, 0);
         break;
     default:
         break;

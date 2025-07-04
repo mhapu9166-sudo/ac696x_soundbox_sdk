@@ -823,7 +823,7 @@ LFLAGS := \
 	include_lib/liba/br25/res.a \
 	include_lib/liba/br25/ui_dot.a \
 	include_lib/liba/br25/font.a \
-	include_lib/liba/br25/crypto_toolbox_Ospeed.a \
+	include_lib/liba/br25/crypto_toolbox_Osize.a \
 	--end-group \
 	-Tcpu/br25/sdk.ld \
 	-M=cpu/br25/tools/sdk.map \
