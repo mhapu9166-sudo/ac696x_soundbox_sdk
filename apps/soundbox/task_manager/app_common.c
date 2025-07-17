@@ -117,6 +117,11 @@ int app_common_key_msg_deal(struct sys_event *event)
 #endif
 
     switch (key_event) {
+    case KEY_TONE_PLAY_NO_FLASH:
+        r_printf("KEY_TONE_PLAY_NO_FLASH");
+    // storage/fat_nor/C/
+        tone_play_by_path("storage/fat_nor/C/bt.mp3", 0);
+        break;
 #if TCFG_APP_BT_EN
 
 #if TCFG_USER_TWS_ENABLE

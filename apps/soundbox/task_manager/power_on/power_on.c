@@ -55,6 +55,19 @@ static void  lcd_ui_power_on()
 
 static int power_on_init(void)
 {
+    void dev_manager_set_valid_by_logo(char *logo, u8 flag);
+    // dev_manager_set_valid_by_logo("fat_nor",1);
+    // dev_manager_set_active_by_logo("fat_nor");
+
+    // FILE * fopen(const char * path,const char * mode);
+    // int fwrite(FILE *file, void *buf, u32 len);
+    // int fclose(FILE *file);
+    
+    // FILE *file=fopen("storage/fat_nor/C/1.txt","r+w");
+    // fwrite(file,"cccdsafasl",strlen("cccdsafasl"));
+    // fclose(file);
+    // app_task_switch_to(APP_MUSIC_TASK);
+    // return 0;
     ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
 #if (TCFG_SPI_LCD_ENABLE)
     lcd_ui_power_on();//由ui决定切换的模式

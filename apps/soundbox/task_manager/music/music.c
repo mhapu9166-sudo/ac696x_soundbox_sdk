@@ -598,6 +598,29 @@ static int music_key_event_opr(struct sys_event *event)
     case KEY_MUSIC_PLAYER_START:
         log_i("KEY_MUSIC_PLAYER_START !!\n");
         app_status_handler(APP_STATUS_MUSIC_PLAY);
+
+        dev_manager_set_valid_by_logo("fat_nor",1);
+        dev_manager_set_active_by_logo("fat_nor");
+        {
+        FILE * fopen(const char * path,const char * mode);
+        int fwrite(FILE *file, void *buf, u32 len);
+        int fclose(FILE *file);
+        
+        FILE *file=fopen("storage/fat_nor/C/1.txt","w+");
+        fwrite(file,"cccdsafasl",strlen("cccdsafasl"));
+        fclose(file);
+        }
+        app_task_switch_to(APP_MUSIC_TASK);
+        // music_player_play_by_path((char *)"fat_nor", "/bt.mp3");///this is a demo
+        music_player_play_by_path((char *)"fat_nor", "bt.mp3");///this is a demo
+        // music_player_play_b/y_path((char *)"fat_nor", "mic.wav");///this is a demo
+        // music_player_play_by_path((char *)"fat_nor", "/usb.mp3");///this is a demo
+        // music_player_play_by_path((char *)"fat_nor", "/max.mp3");///this is a demo
+    
+    // music_player_play_by_path((char *)"fat_nor", "/connect.wav");///this is a demo
+    // music_player_play_by_path((char *)"fat_nor", "/disconnect.wav");///this is a demo
+    // music_player_play_by_path((char *)"fat_nor", "/mic.wav");///this is a demo
+        break;
         ///断点播放活动设备
         logo = dev_manager_get_logo(dev_manager_find_active(1));
         if (music_player_get_play_status() == FILE_DEC_STATUS_PLAY) {
