@@ -52,6 +52,7 @@
 #define SYS_MATRIX_KEY_EVENT    0x0200
 #define SYS_TOUCHPAD_EVENT      0x0400
 #define SYS_ADT_EVENT      0x0800
+#define SYS_USER_EVENT 			0x2000
 
 
 

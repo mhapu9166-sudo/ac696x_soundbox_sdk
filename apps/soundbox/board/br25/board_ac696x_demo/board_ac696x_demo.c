@@ -30,6 +30,8 @@
 #include "audio_link.h"
 #include "fs/virfat_flash.h"
 #include "app_power_manage.h"
+#include "u_serial.h"
+
 
 #define LOG_TAG_CONST       BOARD
 #define LOG_TAG             "[BOARD]"
@@ -966,6 +968,8 @@ void board_set_soft_poweroff(void)
     u32 porta_value = 0xffff;
     u32 portb_value = 0xfffe;
 
+    u_serial_close();
+
     gpio_write(MIC_HW_IO, 0);
 
     key_wakeup_enable();
@@ -1000,6 +1004,7 @@ void board_set_soft_poweroff(void)
 #endif
 
     //dac_power_off();
+    u_serial_pull_down_io();
 }
 
 #define     APP_IO_DEBUG_0(i,x)       //{JL_PORT##i->DIR &= ~BIT(x), JL_PORT##i->OUT &= ~BIT(x);}

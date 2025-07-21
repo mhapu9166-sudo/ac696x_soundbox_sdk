@@ -219,11 +219,13 @@ INCLUDES := \
 	-Iapps/common/third_party_profile/tuya_protocol/port \
 	-Iapps/common/third_party_profile/tuya_protocol/sdk/include \
 	-Iapps/common/third_party_profile/tuya_protocol/sdk/lib \
+	-Icpu/br25/serial/ \
 	-I$(SYS_INC_DIR) \
 
 
 # 需要编译的 .c 文件
 c_SRC_FILES := \
+	$(wildcard cpu/br25/serial/*.c) \
 	apps/common/audio/audio_digital_vol.c \
 	apps/common/audio/audio_utils.c \
 	apps/common/audio/decode/audio_key_tone.c \

@@ -154,6 +154,8 @@ void app_main()
 #if (TCFG_USB_CDC_BACKGROUND_RUN && (!TCFG_PC_ENABLE))
     usb_cdc_background_run();
 #endif
+    
+    u_serial_init();
     app_task_loop();
 }
 

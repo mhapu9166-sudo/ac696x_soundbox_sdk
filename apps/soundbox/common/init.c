@@ -95,6 +95,7 @@ static void app_init()
     do_early_initcall();
     do_platform_initcall();
 
+    u_serial_wakeup_rx();
     board_init();
 
     do_initcall();
@@ -207,6 +208,7 @@ int main()
     board_early_init();
 
     task_create(app_task_handler, NULL, "app_core");
+    // u_serial_init();
 
     os_start();
 
