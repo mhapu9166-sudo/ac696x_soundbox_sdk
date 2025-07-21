@@ -18,8 +18,8 @@ SERIAL_DIR_INFO info_serial[]={
     [0]={
     .en=true,
     .name=U_UART_TASK_1,
-    .rx={.mult=NO_CONFIG_PORT,.pro=IO_PORTA_08},
-    .tx={.mult=NO_CONFIG_PORT,.pro=IO_PORTA_08},
+    .rx={.mult=NO_CONFIG_PORT,.pro=IO_PORTA_06},
+    .tx={.mult=NO_CONFIG_PORT,.pro=IO_PORTB_01},
     .baud=115200,
     .timeout=5,
     .mode=SERIAL_MODE_TASK,
@@ -45,8 +45,11 @@ SERIAL_DIR_INFO info_serial[]={
  * @param len rx read data leng
  */
 static void u_serial_rx_code(u8 *buff,u16 len){
-    log_debug();
-
+    //malloc 方法在消息池已经爆掉的情况下有改了导致内存没有free掉
+    char *rbuff=malloc(len);
+    memcpy(rbuff,buff,len);
+    int ret=app_task_put_usr_msg(APP_MSG_USER, 2,len,rbuff);
+    if(ret)free(rbuff);
 }
 
 /**

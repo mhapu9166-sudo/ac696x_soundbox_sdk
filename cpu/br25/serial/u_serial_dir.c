@@ -113,7 +113,7 @@ void u_comm_gpio_set(u32 gpio,GPIO_CTL ctl,int delay_cnt){
 static void u_serial_dir_rx_code(u8 *buff,u16 len){
     log_debug();
     for(int i=0;i<len;i++){
-        my_put_u8hex(buff);
+        my_put_u8hex(buff+i);
     }
 }
 

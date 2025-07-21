@@ -7,6 +7,9 @@
 #include "malloc.h"//打印内存使用情况
 #include "system/includes.h"
 #include "generic/log.h"
+#include "app_msg.h"
+#include "key_event_deal.h"
+#include "app_task.h"
 
 #ifndef log_dbg
 #define log_dbg(x, ...)  printf("\e[31m\e[1m" "[Debug]:  fun=%s Row=[%d]" x "\e[0m",__FUNCTION__,__LINE__, ## __VA_ARGS__)

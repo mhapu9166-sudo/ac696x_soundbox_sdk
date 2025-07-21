@@ -1181,6 +1181,14 @@ void app_bt_task()
                 app_default_event_deal((struct sys_event *)(&msg[1]));
             }
             break;
+        case APP_MSG_USER:
+            printf("APP_MSG_USER 0x%x 0x%x",msg[1],msg[2]);
+            char *buff=msg[2];
+            int len=msg[1];
+            put_buf(buff,len);
+            free(buff);
+            tone_play_by_path(TONE_BT_CONN, 1);
+            break;
         default:
             break;
         }
