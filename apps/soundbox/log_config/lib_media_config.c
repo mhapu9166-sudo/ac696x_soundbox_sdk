@@ -287,7 +287,7 @@ const int config_dts_dec_use_malloc     = 0;
 const int config_amr_dec_use_malloc     = 0;
 const int config_flac_dec_use_malloc    = 0;
 const int config_ape_dec_use_malloc     = 0;
-const int config_aac_dec_use_malloc     = 0;
+const int config_aac_dec_use_malloc     = 1;
 const int config_aptx_dec_use_malloc    = 0;
 const int config_midi_dec_use_malloc    = 0;
 #endif

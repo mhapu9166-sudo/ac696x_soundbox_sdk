@@ -146,6 +146,8 @@ static void u_task(void *arg){
         //uart_bus->read()在尚未收到串口数据时会pend信号量，挂起task，直到UART_RX_PND或UART_RX_OT_PND中断发生，post信号量，唤醒task
         info_dir->packer_rx.length = uart_bus->read(info_dir->buff->pRxBuffe, info_dir->buff->leng_rx, 0);
         if(!info_dir->packer_rx.length)continue;
+        // memcpy(info_dir->buff->pTxBuffe,info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
+        // uart_bus->write(info_dir->buff->pTxBuffe,info_dir->packer_rx.length);
         if(info_dir->rx_code){
             info_dir->rx_code(info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
         }else{

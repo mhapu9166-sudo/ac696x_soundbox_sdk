@@ -18,8 +18,8 @@ SERIAL_DIR_INFO info_serial[]={
     [0]={
     .en=true,
     .name=U_UART_TASK_1,
-    .rx={.mult=NO_CONFIG_PORT,.pro=IO_PORTA_06},
-    .tx={.mult=NO_CONFIG_PORT,.pro=IO_PORTB_01},
+    .rx={.mult=NO_CONFIG_PORT,.pro=IO_PORTB_05},
+    .tx={.mult=NO_CONFIG_PORT,.pro=NO_CONFIG_PORT},
     .baud=115200,
     .timeout=5,
     .mode=SERIAL_MODE_TASK,
