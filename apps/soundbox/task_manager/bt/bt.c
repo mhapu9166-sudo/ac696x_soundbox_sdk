@@ -562,6 +562,10 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
     case BT_STATUS_A2DP_MEDIA_STOP:
         log_info(" BT_STATUS_A2DP_MEDIA_STOP");
         bt_status_a2dp_media_stop(bt);
+        if (dev_manager_get_total(0)) {
+            y_printf("APP_MUSIC_TASK");
+            app_task_switch_to(APP_MUSIC_TASK);
+        }
         break;
     case BT_STATUS_SCO_STATUS_CHANGE:
         log_info(" BT_STATUS_SCO_STATUS_CHANGE");
@@ -814,9 +818,10 @@ int bt_background_event_handler_filter(struct sys_event *event)
             ret = 2;
             break;
         // 不需要处理的命令
-        case BT_STATUS_INIT_OK:
-            bt_status_init_ok_background(&event->u.bt);
-            break;
+        // case BT_STATUS_INIT_OK:
+        //     y_printf("BT_STATUS_INIT_OK11111111111111111");
+        //     bt_status_init_ok_background(&event->u.bt);
+        //     break;
         case BT_STATUS_A2DP_MEDIA_STOP:
             bt_drop_a2dp_frame_stop();
         case BT_STATUS_CALL_VOL_CHANGE:

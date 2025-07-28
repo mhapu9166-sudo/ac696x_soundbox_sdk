@@ -26,11 +26,11 @@
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
 #define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_LINEIN_EN					0
+#define TCFG_APP_FM_EN					    0
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -43,7 +43,7 @@
 //*********************************************************************************//
 #define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
 #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
-#define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
+#define TCFG_UART0_TX_PORT  				IO_PORTA_04                            //串口发送脚配置
 #define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
 
 //*********************************************************************************//
@@ -124,7 +124,7 @@
 #define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
 #define TCFG_SD0_PORTS						'D'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
-#define TCFG_SD0_DET_MODE                   SD_CLK_DECT
+#define TCFG_SD0_DET_MODE                   SD_CMD_DECT
 #define TCFG_SD0_DET_IO 					IO_PORT_DM//当SD_DET_MODE为2时有效
 #define TCFG_SD0_DET_IO_LEVEL				0//IO检查，0：低电平检测到卡。 1：高电平(外部电源)检测到卡。 2：高电平(SD卡电源)检测到卡。
 #define TCFG_SD0_CLK						(3000000*2L)
@@ -769,10 +769,10 @@ DAC硬件上的连接方式,可选的配置：
 #define BT_SUPPORT_DISPLAY_BAT              1   //是否使能电量检测
 #define BT_SUPPORT_MUSIC_VOL_SYNC           1   //是否使能音量同步
 
-#define TCFG_BLUETOOTH_BACK_MODE			0	//不支持后台模式
+#define TCFG_BLUETOOTH_BACK_MODE			1	//不支持后台模式
 
 #if(TCFG_BLUETOOTH_BACK_MODE)
-#error "ont support background mode!!!!"
+// #error "ont support background mode!!!!"
 #endif
 
 #if (TCFG_BLUETOOTH_BACK_MODE == 0)
@@ -1110,7 +1110,7 @@ DAC硬件上的连接方式,可选的配置：
  2.如果FM模式没有录音的功能，即FM和SD不会有同时工作的情况，那么 SD IO可以使用PB0,PB2,PB3这组口，
    但SD就不能使用CMD检测。要用CLK或IO检测，这样就要有硬件上的支持，如3.3K电阻或者牺牲另一个引脚做IO检测*
  */
-#error "SD IO使用D组口 引脚干扰FM的问题 ！！！"
+// #error "SD IO使用D组口 引脚干扰FM的问题 ！！！"
 #endif
 
 

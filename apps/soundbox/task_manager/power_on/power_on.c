@@ -61,21 +61,15 @@ static int power_on_init(void)
     return 0;
 #endif
 
-#if TCFG_APP_BT_EN
-    app_task_switch_to(APP_BT_TASK);
-#else
+    if (dev_manager_get_total(0)) {
+        y_printf("APP_MUSIC_TASK");
+        bt_direct_init();
+        app_task_switch_to(APP_MUSIC_TASK);
+    }else{
+        y_printf("APP_BT_TASK");
+        app_task_switch_to(APP_BT_TASK);
+    }
 
-#if TCFG_USB_APPLE_DOCK_EN //苹果iap协议使用pc模式
-    app_task_switch_to(APP_PC_TASK);
-#else
-    app_task_switch_to(APP_SLEEP_TASK);
-    /* app_task_switch_to(APP_PC_TASK); */
-    /* app_task_switch_to(APP_MUSIC_TASK); */
-    /* app_task_switch_to(APP_IDLE_TASK); */
-    /* app_task_switch_to(APP_LINEIN_TASK);//如果带检测，设备不在线，则不跳转 */
-#endif
-
-#endif
 
     return 0;
 }

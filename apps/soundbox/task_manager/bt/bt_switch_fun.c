@@ -168,6 +168,18 @@ static void a2dp_media_packet_play_start(void *p)
     }
 }
 
+void a2dp_media_packet_play_start2(void)
+{
+    y_printf("a2dp_media_packet_play_start2");
+    y_printf("__this->exit_flag:%d", __this->exit_flag);
+    app_task_switch_to(APP_BT_TASK);
+    struct sys_event event;
+    event.type = SYS_BT_EVENT;
+    event.arg = (void *)SYS_BT_EVENT_TYPE_CON_STATUS;
+    event.u.bt.event = BT_STATUS_A2DP_MEDIA_START;
+    event.u.bt.value = __this->a2dp_decoder_type;
+    sys_event_notify(&event);
+}
 /*----------------------------------------------------------------------------*/
 /**@brief  蓝牙模式发起播放命令
    @param
@@ -370,19 +382,22 @@ int a2dp_media_packet_user_handler(u8 *data, u16 size)
             //其它格式不方便做能量检测。简易判断，该标志成立就直接认为是有效声音
         }
     }
-    /* log_info("sbc_filter: %d ", energy); */
+    // log_info("__this->sbc_packet_step: %d ", __this->sbc_packet_step);
     if (__this->sbc_packet_step == 1) {
         // 退出
         if ((cur_time > __this->no_sbc_packet_to) || ((cur_time > __this->sbc_packet_filter_to))) {
             // 转换为后台模式
             log_debug("goto back mode \n");
+            __this->cmd_flag = 1;
+            __this->tws_local_back_role = 0;
             __this->sbc_packet_step = 2;
             __this->no_sbc_packet_to = cur_time;
             __this->sbc_packet_filter_to = cur_time + SBC_FILTER_TIME_MS;
             __this->a2dp_decoder_type = a2dp_media_packet_codec_type(data);
+            a2dp_media_packet_play_start2();
         } else {
             // 还在退出
-            /* log_info("exit,, "); */
+            log_info("exit,, ");
             __this->no_sbc_packet_to = cur_time + NO_SBC_TIME_MS;
             if (energy > 1000) {
                 __this->sbc_packet_filter_to = cur_time + SBC_ZERO_TIME_MS;
@@ -505,7 +520,7 @@ static u8 bt_background_exit()
     u8 suepend_rx_bulk = 1;
     __this->cmd_flag = 0;
     __this->call_flag = 0;
-
+   
     u32 cur_time = timer_get_ms();
     local_irq_disable();
     __this->exit_flag = 1;

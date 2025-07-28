@@ -18,9 +18,9 @@
 
 #define PHONE_CALL_FORCE_POWEROFF     0   //通话时候强制关机
 
-#define SBC_FILTER_TIME_MS			  1000	//后台音频过滤时间ms
+#define SBC_FILTER_TIME_MS			  0//1000	//后台音频过滤时间ms
 #define SBC_ZERO_TIME_MS			  500		//静音多长时间认为已经退出
-#define NO_SBC_TIME_MS				  200		//无音频时间ms
+#define NO_SBC_TIME_MS				  50		//无音频时间ms
 
 #define SNIFF_CNT_TIME                5/////<空闲5S之后进入sniff模式
 #define SNIFF_MAX_INTERVALSLOT        800
