@@ -80,7 +80,7 @@ static void input_number_deal(u32 num)
     }
     UI_SHOW_MENU(MENU_FILENUM, 4 * 1000, input_number, NULL);
 }
-
+extern void midi_paly_test(u32 key);
 int app_common_key_msg_deal(struct sys_event *event)
 {
     int ret = false;
@@ -186,6 +186,7 @@ int app_common_key_msg_deal(struct sys_event *event)
     case KEY_U_OKON:
         r_printf("KEY_U_OKON");    
         midi_paly_test(KEY_IR_NUM_2);   
+        tone_play_by_path(tone_table[IDEX_TONE_BT_MODE], 0);
         break;
 #else
     case KEY_U_TONE_MIDI:
@@ -204,6 +205,9 @@ int app_common_key_msg_deal(struct sys_event *event)
         }
         break;
 #endif
+    case KEY_U_TONE_PLAY_MP3:
+        tone_play_by_path("mnt/sdfile/res/tone/w_00191.mp3", 0);
+        break;
     case KEY_CHANGE_MODE:
 #if (TCFG_DEC2TWS_ENABLE)
         if (!key->init) {

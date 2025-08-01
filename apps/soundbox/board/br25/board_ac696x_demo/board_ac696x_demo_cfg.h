@@ -26,11 +26,11 @@
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
 #define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_LINEIN_EN					0
+#define TCFG_APP_FM_EN					    0
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -426,9 +426,9 @@ DAC硬件上的连接方式,可选的配置：
 #define VOL_TYPE_DIGGROUP       4   //独立通道数字音量
 
 //每个解码通道都开启数字音量管理,音量类型为VOL_TYPE_DIGGROUP时要使能
-#define SYS_DIGVOL_GROUP_EN     DISABLE
+#define SYS_DIGVOL_GROUP_EN     1//DISABLE
 
-#define SYS_VOL_TYPE            VOL_TYPE_ANALOG
+#define SYS_VOL_TYPE            VOL_TYPE_DIGGROUP//VOL_TYPE_ANALOG
 
 #if  (SYS_VOL_TYPE == VOL_TYPE_DIGGROUP)
 #undef SYS_DIGVOL_GROUP_EN
@@ -505,7 +505,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						0//ENABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
@@ -572,11 +572,11 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_AUDIO_MIC_EFFECT_POST_EQ_ENABLE	0	  //MIC音效后置EQ使能(includes DRC)
 
 
-#define EQ_SECTION_MAX                      20//eq 段数
+#define EQ_SECTION_MAX                      10//eq 段数
 #define TCFG_DYNAMIC_EQ_ENABLE              0     //动态eq使能，接在eq后，需输入32bit位宽数据
 #endif//TCFG_EQ_ENABLE
 
-#define TCFG_DRC_ENABLE						0 	  //DRC 总使能
+#define TCFG_DRC_ENABLE						1 	  //DRC 总使能
 #define TCFG_AUDIO_MDRC_ENABLE              0     //多带drc使能  0:关闭多带drc，  1：使能多带drc  2：使能多带drc 并且 多带drc后再做一次全带的drc
 #if TCFG_DRC_ENABLE
 #define TCFG_BT_MUSIC_DRC_ENABLE            1     //支持蓝牙音乐DRC
@@ -728,7 +728,7 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
 #define TCFG_SYS_LVD_EN						1   //电量检测使能
 #define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
-#define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
+#define TWFG_APP_POWERON_IGNORE_DEV         0//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 
 #define TCFG_AUDIO_DEC_OUT_TASK				0	// 解码使用单独任务做输出
 
@@ -779,7 +779,7 @@ DAC硬件上的连接方式,可选的配置：
 //696非后台解码库空间使用overlay
 #ifdef TCFG_MEDIA_LIB_USE_MALLOC
 #undef TCFG_MEDIA_LIB_USE_MALLOC
-#define TCFG_MEDIA_LIB_USE_MALLOC			0
+#define TCFG_MEDIA_LIB_USE_MALLOC			1
 #endif//TCFG_MEDIA_LIB_USE_MALLOC
 #endif//(TCFG_BLUETOOTH_BACK_MODE == 0)
 

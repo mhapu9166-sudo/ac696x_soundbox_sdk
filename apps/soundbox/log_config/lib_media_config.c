@@ -276,8 +276,8 @@ const int config_aac_dec_use_malloc     = 1;
 const int config_aptx_dec_use_malloc    = 1;
 const int config_midi_dec_use_malloc    = 1;
 #else
-const int config_mp3_dec_use_malloc     = 0;
-const int config_mp3pick_dec_use_malloc = 0;
+const int config_mp3_dec_use_malloc     = 1;
+const int config_mp3pick_dec_use_malloc = 1;
 const int config_wma_dec_use_malloc     = 0;
 const int config_wmapick_dec_use_malloc = 0;
 const int config_m4a_dec_use_malloc     = 0;

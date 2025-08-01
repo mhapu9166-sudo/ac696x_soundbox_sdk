@@ -55,6 +55,9 @@ static void  lcd_ui_power_on()
 
 static int power_on_init(void)
 {
+    
+//    app_audio_set_volume(APP_AUDIO_STATE_MUSIC, get_max_sys_vol()/2, 1);
+//    app_audio_set_volume(SYS_DEFAULT_TONE_VOL, get_max_sys_vol()/3, 1);
     // midi_ctrl_dec_open(16000, SDFILE_RES_ROOT_PATH"MIDI.bin\0");
     // tone_play_by_path(SDFILE_RES_ROOT_PATH"04.mid\0",0);
     // return 0;

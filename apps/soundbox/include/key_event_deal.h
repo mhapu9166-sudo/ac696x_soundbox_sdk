@@ -184,6 +184,7 @@ enum {
     KEY_U_OPEN_MIDI,
     KEY_U_TONE_MIDI,
     KEY_U_OKON,
+    KEY_U_TONE_PLAY_MP3,
 
     KEY_NULL = 0xFFFF,
 

@@ -7,8 +7,10 @@ copy ..\..\uboot.boot .
 copy ..\..\ota.bin .
 copy ..\..\eq_cfg_hw.bin .
 
-set "MY_MIDI= MIDI.bin  midi.mid "
-..\..\isd_download.exe -tonorflash -dev br25 -boot 0x12000 -div8 -wait 300 -uboot uboot.boot -app app.bin -res tone.cfg %MY_MIDI% cfg_tool.bin eq_cfg_hw.bin -uboot_compress 
+@REM set "MY_MIDI= MIDI.bin  midi.mid "
+set "MY_MIDI= MIDI.bin"
+@REM ..\..\isd_download.exe -tonorflash -dev br25 -boot 0x12000 -div8 -wait 300 -uboot uboot.boot -app app.bin -res tone.cfg %MY_MIDI% cfg_tool.bin eq_cfg_hw.bin -uboot_compress  
+..\..\isd_download.exe -tonorflash -dev br25 -boot 0x12000 -div8 -wait 300 -uboot uboot.boot -app app.bin -res tone.cfg %MY_MIDI% cfg_tool.bin eq_cfg_hw.bin -uboot_compress  -format all
 :: -format all
 ::-reboot 2500
 
