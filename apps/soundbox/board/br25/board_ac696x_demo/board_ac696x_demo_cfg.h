@@ -25,12 +25,12 @@
 //                                  app 配置                                       //
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
-#define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
+#define TCFG_APP_MUSIC_EN			        0
+#define TCFG_APP_LINEIN_EN					0
+#define TCFG_APP_FM_EN					    0
 #define TCFG_APP_PC_EN					    1
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -191,6 +191,7 @@
 
 #endif
 
+#define     USB_DEVICE_CLASS_CONFIG (MASSSTORAGE_CLASS|SPEAKER_CLASS|MIC_CLASS|HID_CLASS)
 //*********************************************************************************//
 //                                 fat_FLASH 配置                                      //
 //*********************************************************************************//
@@ -256,7 +257,7 @@
 #define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY 和 LED SPI IO复用
 #define TCFG_ADKEY_PORT                     IO_PORTA_06         //AD按键端口(需要注意选择的IO口是否支持AD功能)
 #define TCFG_ADKEY_AD_CHANNEL               AD_CH_PA6
-#define TCFG_ADKEY_EXTERN_UP_ENABLE         ENABLE_THIS_MOUDLE //是否使用外部上拉
+#define TCFG_ADKEY_EXTERN_UP_ENABLE         0//ENABLE_THIS_MOUDLE //是否使用外部上拉
 
 #if TCFG_ADKEY_EXTERN_UP_ENABLE
 #define R_UP    220                 //22K，外部上拉阻值在此自行设置
@@ -426,9 +427,9 @@ DAC硬件上的连接方式,可选的配置：
 #define VOL_TYPE_DIGGROUP       4   //独立通道数字音量
 
 //每个解码通道都开启数字音量管理,音量类型为VOL_TYPE_DIGGROUP时要使能
-#define SYS_DIGVOL_GROUP_EN     DISABLE
+#define SYS_DIGVOL_GROUP_EN     1//DISABLE
 
-#define SYS_VOL_TYPE            VOL_TYPE_ANALOG
+#define SYS_VOL_TYPE            VOL_TYPE_DIGGROUP
 
 #if  (SYS_VOL_TYPE == VOL_TYPE_DIGGROUP)
 #undef SYS_DIGVOL_GROUP_EN
@@ -456,7 +457,7 @@ DAC硬件上的连接方式,可选的配置：
  */
 #define TCFG_SUPPORT_MIC_CAPLESS			ENABLE_THIS_MOUDLE
 //省电容MIC使能
-#define TCFG_MIC_CAPLESS_ENABLE				DISABLE_THIS_MOUDLE
+#define TCFG_MIC_CAPLESS_ENABLE				1//DISABLE_THIS_MOUDLE
 //AudioEffects代码链接管理
 #define AUDIO_EFFECTS_DRC_AT_RAM			0
 #define AUDIO_EFFECTS_REVERB_AT_RAM			0
@@ -505,7 +506,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 				0//		ENABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
@@ -726,9 +727,9 @@ DAC硬件上的连接方式,可选的配置：
 //                                  系统配置                                         //
 //*********************************************************************************//
 #define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
-#define TCFG_SYS_LVD_EN						1   //电量检测使能
+#define TCFG_SYS_LVD_EN						0   //电量检测使能
 #define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
-#define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
+#define TWFG_APP_POWERON_IGNORE_DEV         1//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 
 #define TCFG_AUDIO_DEC_OUT_TASK				0	// 解码使用单独任务做输出
 

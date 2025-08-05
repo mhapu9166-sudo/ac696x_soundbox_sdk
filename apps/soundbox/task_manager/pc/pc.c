@@ -149,7 +149,17 @@ static int pc_key_event_opr(struct sys_event *event)
 #if TCFG_USB_SLAVE_HID_ENABLE
     case  KEY_MUSIC_PP:
         log_info("KEY_MUSIC_PP\n");
-        hid_key_handler(0, USB_AUDIO_PP);
+        // hid_key_handler(0, USB_AUDIO_PP);
+        {
+            static u8 gain=100;
+            if(100==gain){
+                gain=10;
+            }else{
+                gain=100;
+            }
+            r_printf("mic gain=%d",gain);
+            usb_audio_mic_set_gain(gain);
+        }
         break;
     case  KEY_MUSIC_PREV:
         log_info("KEY_MUSIC_PREV\n");

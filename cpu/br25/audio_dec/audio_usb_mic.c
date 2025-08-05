@@ -405,7 +405,9 @@ void usb_audio_mic_set_gain(int gain)
         r_printf("usb_mic_hdl NULL gain");
         return;
     }
+    r_printf("set usb mic gain=%d",gain);
     gain = uac_mic_vol_switch(gain);
+    g_printf("set usb mic gain=%d",gain);
     audio_adc_mic_set_gain(&usb_mic_hdl->mic_ch, gain);
     usb_audio_mic_gain_change(gain);
 }
