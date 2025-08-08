@@ -1371,16 +1371,32 @@ static void search_and_connectable_switch(void *_sw)
             timeout = 5000;
             tws_wait_pair_and_wait_conn(2);
         } else {
-            if (bt_user_priv_var.search_counter > 0) {
-                printf("here22\n");
-                tws_api_search_sibling_by_code(bt_get_tws_device_indicate(NULL), 15000);
-                timeout = 1000 + (rand32() % 4 + 1) * 500;
+            if(!(tws_api_get_tws_state() & TWS_STA_PHONE_CONNECTED)){
+                if (bt_user_priv_var.search_counter > 0) {
+                    printf("here22\n");
+                    tws_api_search_sibling_by_code(bt_get_tws_device_indicate(NULL), 15000);
+                    timeout = 1000 + (rand32() % 4 + 1) * 500;
 
-            } else {
-                printf("here33\n");
-                tws_api_search_sibling_by_code(bt_get_tws_device_indicate(NULL), 2000);
-                return;
+                } else {
+                    printf("here33\n");
+                    tws_api_search_sibling_by_code(bt_get_tws_device_indicate(NULL), 2000);
+                    return;
+                }
+            }else{
+                if (bt_user_priv_var.search_counter > 0) {
+                    printf("here44\n");
+                    // bt_set_pair_code_en(0);
+                    tws_wait_pair_and_wait_conn(2);
+                    timeout = 1000 + (rand32() % 4 + 1) * 500;
+
+                } else {
+                    printf("here55\n");
+                    bt_set_pair_code_en(0);
+                    tws_wait_pair_and_wait_conn(2);
+                    return;
+                }
             }
+
         }
         bt_user_priv_var.search_counter--;
     }
@@ -1896,6 +1912,7 @@ void tws_page_scan_deal_by_esco(u8 esco_flag)
         if (esco_flag) {
             bt_tws_delete_pair_timer();
             bt_close_tws_wait_pair();
+            bt_set_pair_code_en(0);
         } else {
             bt_open_tws_wait_pair();
 

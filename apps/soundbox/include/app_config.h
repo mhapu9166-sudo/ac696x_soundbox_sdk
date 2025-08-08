@@ -7,7 +7,7 @@
 
 
 #ifdef CONFIG_RELEASE_ENABLE
-#define LIB_DEBUG    0
+#define LIB_DEBUG    1
 #else
 #define LIB_DEBUG    1
 #endif
@@ -170,13 +170,13 @@
 #define CONFIG_TWS_USE_COMMMON_ADDR             0      /* tws 使用公共地址 */
 #define CONFIG_TWS_COMMON_ADDR_SELECT           CONFIG_TWS_COMMON_ADDR_USED_LEFT
 #else
-#define CONFIG_TWS_USE_COMMMON_ADDR             1      /* tws 使用公共地址 */
+#define CONFIG_TWS_USE_COMMMON_ADDR             0      /* tws 使用公共地址 */
 #define CONFIG_TWS_COMMON_ADDR_SELECT           CONFIG_TWS_COMMON_ADDR_AUTO
 #endif
 //*********************************************************************************//
 //                                 对耳配置方式配置                                    //
 //*********************************************************************************//
-#define CONFIG_TWS_CONNECT_SIBLING_TIMEOUT    4    /* 开机或超时断开后对耳互连超时时间，单位s */
+#define CONFIG_TWS_CONNECT_SIBLING_TIMEOUT    8    /* 开机或超时断开后对耳互连超时时间，单位s */
 #define CONFIG_TWS_REMOVE_PAIR_ENABLE              /* 不连手机的情况下双击按键删除配对信息 */
 #define CONFIG_TWS_POWEROFF_SAME_TIME         1    /*按键关机时两个耳机同时关机*/
 
@@ -189,9 +189,9 @@
 #define CONFIG_TWS_PAIR_BY_FAST_CONN        2      /* 开机快速连接,连接速度比自动配对快,不支持取消配对操作 */
 #define CONFIG_TWS_PAIR_MODE                CONFIG_TWS_PAIR_BY_CLICK
 
-#define CONFIG_TWS_PAIR_ALL_WAY             0      /* tws 任何时候 链接搜索  */
+#define CONFIG_TWS_PAIR_ALL_WAY             1      /* tws 任何时候 链接搜索  */
 
-#define CONFIG_TWS_PAIR_BY_BOTH_SIDES       0      /* tws 要两边同时按下才能进行配对 */
+#define CONFIG_TWS_PAIR_BY_BOTH_SIDES       1      /* tws 要两边同时按下才能进行配对 */
 #define CONFIG_TWS_DISCONN_NO_RECONN        0      /* 按键断开tws 不会回连 调用  tws_api_detach(TWS_DETACH_BY_REMOVE_NO_RECONN);*/
 
 
@@ -204,7 +204,7 @@
 #define CONFIG_TWS_EXTERN_UP_AS_LEFT          5 //外部有上拉电阻作为左耳
 #define CONFIG_TWS_EXTERN_DOWN_AS_LEFT        6 //外部有下拉电阻作为左耳
 #define CONFIG_TWS_SECECT_BY_CHARGESTORE      7 //充电仓决定左右耳
-#define CONFIG_TWS_CHANNEL_SELECT             CONFIG_TWS_LEFT_START_PAIR //配对方式选择
+#define CONFIG_TWS_CHANNEL_SELECT             CONFIG_TWS_MASTER_AS_LEFT     //配对方式选择
 
 #define CONFIG_TWS_CHANNEL_CHECK_IO           IO_PORTA_07					//上下拉电阻检测引脚
 
