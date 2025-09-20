@@ -72,7 +72,7 @@
 #define	TCFG_HW_SPI1_ENABLE		ENABLE_THIS_MOUDLE
 //A组IO:    DI: PB2     DO: PB1     CLK: PB0
 //B组IO:    DI: PC3     DO: PC5     CLK: PC4
-#define TCFG_HW_SPI1_PORT		'A'
+#define TCFG_HW_SPI1_PORT		'B'
 #define TCFG_HW_SPI1_BAUD		4000000L
 #define TCFG_HW_SPI1_MODE		SPI_MODE_BIDIR_1BIT
 #define TCFG_HW_SPI1_ROLE		SPI_ROLE_MASTER
@@ -88,9 +88,9 @@
 //*********************************************************************************//
 //                                 FLASH 配置                                      //
 //*********************************************************************************//
-#define TCFG_NORFLASH_DEV_ENABLE		    DISABLE_THIS_MOUDLE //需要关闭SD0
+#define TCFG_NORFLASH_DEV_ENABLE		    1//DISABLE_THIS_MOUDLE //需要关闭SD0
 #define TCFG_FLASH_DEV_SPI_HW_NUM			1// 1: SPI1    2: SPI2
-#define TCFG_FLASH_DEV_SPI_CS_PORT	    	IO_PORTA_03
+#define TCFG_FLASH_DEV_SPI_CS_PORT	    	IO_PORTC_02
 
 
 //*********************************************************************************//
@@ -121,7 +121,7 @@
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						0//ENABLE_THIS_MOUDLE
 #define TCFG_SD0_PORTS						'D'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
@@ -199,8 +199,8 @@
 #define FLASH_INSIDE_REC_ENABLE             0
 
 #if  TCFG_NORFLASH_DEV_ENABLE
-#define TCFG_NOR_FAT                    0//ENABLE
-#define TCFG_NOR_FS                     1//ENABLE
+#define TCFG_NOR_FAT                    1//ENABLE
+#define TCFG_NOR_FS                     0//ENABLE
 #define TCFG_NOR_REC                    0//ENABLE
 #else
 #define TCFG_NOR_FAT                    0//ENABLE
@@ -505,7 +505,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						0//ENABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示

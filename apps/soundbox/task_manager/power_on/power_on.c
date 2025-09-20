@@ -126,11 +126,89 @@ static void  tone_play_end_callback(void *priv, int flag)
 }
 
 
+
+// 嵌入式系统中带打印的fwrite验证代码
+int fwrite_test_demo(void) {
+    // 测试数据 - 简洁的验证字符串
+    const char test_data[] = "FWRITE_OK";
+    const int data_len = strlen(test_data);
+    int result = 0; // 0表示成功，非0表示错误码
+    char user_file_path[48] = "storage/fat_nor/C/test.txt";         //路径
+    // 尝试打开文件
+    printf("开始fwrite验证测试...\n");
+    FILE *file = fopen(user_file_path, "w+");
+    if (file == NULL) {
+        printf("错误：无法打开文件进行写入\n");
+        return 1; // 返回错误码
+    }
+    
+    // 执行写入操作
+    size_t written = fwrite(file,test_data, data_len);
+    fclose(file);
+    printf("尝试写入 %d 字节，实际写入 %zu 字节\n", data_len, written);
+    
+    // 验证写入长度
+    if (written != data_len) {
+        printf("错误：写入长度不匹配\n");
+        return 2; // 返回错误码
+    }
+    
+    // 读取数据进行验证
+    char read_data[data_len + 1];
+    file = fopen(user_file_path, "rb");
+    if (file == NULL) {
+        printf("错误：无法打开文件进行读取验证\n");
+        return 3; // 返回错误码
+    }
+    
+    size_t read = fread(file,read_data, data_len);
+    fclose(file);
+    read_data[data_len] = '\0'; // 确保字符串结束
+    printf("尝试读取 %d 字节，实际读取 %zu 字节\n", data_len, read);
+    
+    // 验证读取内容
+    if (read != data_len) {
+        printf("错误：读取长度不匹配\n");
+        return 4; // 返回错误码
+    }
+    
+    if (memcmp(test_data, read_data, data_len) != 0) {
+        printf("错误：数据不匹配 - 写入: %s, 读取: %s\n", test_data, read_data);
+        return 5; // 返回错误码
+    }
+    
+    // 所有测试通过
+    printf("验证成功：fwrite工作正常，数据完全一致\n");
+    return 0; // 成功返回
+}
+    
+    
+
 void app_poweron_task()
 {
     int msg[32];
 
     UI_SHOW_MENU(MENU_POWER_UP, 0, 0, NULL);
+    printf("KEY_FREAD_FILE\n");
+    char user_file_path[48] = "storage/fat_nor/C/MIDI11.BIN";         //路径
+    FILE *fd = fopen(user_file_path, "r");                      //检查文件是否存在
+    if (fd) {
+        u8 buf[512]={0};
+        int len;
+        fseek(fd,128,SEEK_CUR);                                     //偏移128个字节
+        len = fread(fd, buf, sizeof(buf));                          //读取内容
+        r_printf("read file len %d",len);
+        put_buf(buf,sizeof(buf));                                   //打印每一个字节
+        //r_printf("read file data %s",buf);                        //不建议用这个方式去打印buf
+        fclose(fd);
+        r_printf("open %s file success!!!\n",user_file_path);
+    }else{
+        r_printf("open %s file err!!!\n",user_file_path);
+    }
+
+
+    // 运行所有测试
+    fwrite_test_demo();
 
     int err =  tone_play_with_callback_by_name(tone_table[IDEX_TONE_POWER_ON], 1, tone_play_end_callback, (void *)IDEX_TONE_POWER_ON);
     /* if (err) { //提示音没有,播放失败，直接init流程 */
