@@ -23,10 +23,10 @@ struct logbuf {
 #define __LOG_LEVEL 0
 #endif
 
-#ifdef CONFIG_RELEASE_ENABLE
-#undef __LOG_LEVEL
-#define __LOG_LEVEL 0xff
-#endif
+// #ifdef CONFIG_RELEASE_ENABLE
+// #undef __LOG_LEVEL
+// #define __LOG_LEVEL 0xff
+// #endif
 
 #if __LOG_LEVEL > __LOG_VERB
 #define log_v(...) do {} while (0)

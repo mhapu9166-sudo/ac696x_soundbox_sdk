@@ -12,6 +12,7 @@
 #include "ui/ui_api.h"
 #include "app_task.h"
 #include "key_event_deal.h"
+#include "file_manager.h"
 
 
 #define LOG_TAG_CONST       APP_IDLE
@@ -53,6 +54,7 @@ static void  lcd_ui_power_on()
 #endif
 }
 
+
 static int power_on_init(void)
 {
     ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
@@ -60,7 +62,15 @@ static int power_on_init(void)
     lcd_ui_power_on();//由ui决定切换的模式
     return 0;
 #endif
-
+    printf("------del usb .123\r\n");
+    #if ((defined(USER_DEL_FILE_LFN_MODE))&&USER_DEL_FILE_LFN_MODE)
+    char path[64]={".123"};
+    file_manager_delete_dir("udisk0",path,strlen(path));
+    #else
+    char path[64] = {'\\','U',0x2E,00,0x31,00,0x32,00,0x33,00};
+    file_manager_delete_dir("udisk0",path,sizeof(path));
+    #endif
+    // char path[128]={".123"};
 #if TCFG_APP_BT_EN
     app_task_switch_to(APP_BT_TASK);
 #else

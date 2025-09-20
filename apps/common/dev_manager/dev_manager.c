@@ -1008,7 +1008,7 @@ static void dev_manager_task(void *p)
 	int res = 0;
 	int msg[8] = {0};
 	///过滤隐藏 和 .开头名名的字文件
-	hidden_file(1);
+	hidden_file(0);
 	///设备初始化，
 	devices_init();
 
