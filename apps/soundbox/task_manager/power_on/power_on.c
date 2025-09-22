@@ -78,7 +78,7 @@ static int power_on_init(void)
 #if TCFG_USB_APPLE_DOCK_EN //苹果iap协议使用pc模式
     app_task_switch_to(APP_PC_TASK);
 #else
-    app_task_switch_to(APP_SLEEP_TASK);
+    // app_task_switch_to(APP_SLEEP_TASK);
     /* app_task_switch_to(APP_PC_TASK); */
     /* app_task_switch_to(APP_MUSIC_TASK); */
     /* app_task_switch_to(APP_IDLE_TASK); */
