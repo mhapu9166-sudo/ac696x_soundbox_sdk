@@ -165,6 +165,13 @@ int app_common_key_msg_deal(struct sys_event *event)
     case KEY_IR_NUM_7:
     case KEY_IR_NUM_8:
     case KEY_IR_NUM_9:
+    {
+        static u8 phone_num=0;
+        phone_num=key_event - KEY_IR_NUM_0+'0';
+        r_printf("phone num=%d",phone_num);
+        user_send_cmd_prepare(USER_CTRL_HFP_DTMF_TONES,1,(u8 *)&phone_num);
+        break;
+    }
         input_number_deal(key_event - KEY_IR_NUM_0);
         break;
 
