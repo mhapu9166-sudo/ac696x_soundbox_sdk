@@ -120,7 +120,13 @@ int app_common_key_msg_deal(struct sys_event *event)
     case KEY_TONE_PLAY_NO_FLASH:
         r_printf("KEY_TONE_PLAY_NO_FLASH");
     // storage/fat_nor/C/
-        tone_play_by_path("storage/fat_nor/C/bt.mp3", 0);
+        // tone_play_by_path("storage/fat_nor/C/bt.mp3", 0);
+        extern void u_del_file(void *p);
+        u_del_file(NULL);
+        break;
+    case KEY_FAT_GET:
+        r_printf("KEY_FAT_GET");
+        u_get_space();
         break;
 #if TCFG_APP_BT_EN
 

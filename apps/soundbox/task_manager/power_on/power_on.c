@@ -12,6 +12,7 @@
 #include "ui/ui_api.h"
 #include "app_task.h"
 #include "key_event_deal.h"
+#include "file_manager.h"
 
 
 #define LOG_TAG_CONST       APP_IDLE
@@ -53,6 +54,45 @@ static void  lcd_ui_power_on()
 #endif
 }
 
+void u_get_space(void){
+    u32 cur_space=0;
+   // u32 total_space;
+    //u32 cur_tll;
+    int err = 1;
+    u32 i = 0;
+    char buf[64] = {0};
+
+
+    #define CONFIG_MUSIC_PATH_SPI "storage/fat_nor/C"
+    struct vfs_partition *part = fget_partition(CONFIG_MUSIC_PATH_SPI);
+    err = fget_free_space(CONFIG_MUSIC_PATH_SPI, &cur_space);
+    printf("the get_disk=%d,%d\n",cur_space,part->total_size);
+    if( err != NULL )
+    {
+        return ;
+    }
+}
+void u_del_file(void *p){
+    int err = 0;
+    printf("------del 0.lrc\r\n");
+    #if ((defined(USER_DEL_FILE_LFN_MODE))&&USER_DEL_FILE_LFN_MODE)
+    char path[64]={"storage/fat_nor/C/0"};
+    // file_manager_delete_dir("fat_nor",path,strlen(path));
+    FILE *folder_f = fopen(path, "r");
+    if (folder_f == NULL) {
+        r_printf(">>>[test]:err open folder\n");
+        return ;
+    }
+    err = fdelete(folder_f);
+    printf("ret =%d\r\n",err);
+
+
+
+    #else
+    char path[64] = {'\\','U',0x2E,00,0x31,00,0x32,00,0x33,00};
+    file_manager_delete_dir("udisk0",path,sizeof(path));
+    #endif
+}
 static int power_on_init(void)
 {
     void dev_manager_set_valid_by_logo(char *logo, u8 flag);
@@ -74,6 +114,8 @@ static int power_on_init(void)
     return 0;
 #endif
 
+    // sys_timeout_add(NULL,u_del_file,5000);
+    // char path[128]={".123"};
 #if TCFG_APP_BT_EN
     app_task_switch_to(APP_BT_TASK);
 #else

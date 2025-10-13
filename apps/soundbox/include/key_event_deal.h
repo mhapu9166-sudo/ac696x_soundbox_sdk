@@ -182,6 +182,7 @@ enum {
     KEY_TONE_PLAY,
 
     KEY_TONE_PLAY_NO_FLASH,
+    KEY_FAT_GET,
 
     KEY_NULL = 0xFFFF,
 

@@ -20,6 +20,8 @@
 //#define CONFIG_DEBUG_LITE_ENABLE  //轻量级打印开关, 默认关闭
 #endif
 
+#define USER_DEL_FILE_EN  1//删除文件夹使能 必须为长路径
+#define USER_DEL_FILE_LFN_MODE  1//被删除的文件名 0：手动使用 Unicode 编码  1：传入 ASCII  自动把编码转换为 Unicode 编码
 //*********************************************************************************//
 //						APP应用默认配置	                                           //
 //注意！！！注意！！！注意！！！         	                                       //
