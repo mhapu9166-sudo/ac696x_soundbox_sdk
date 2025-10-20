@@ -176,6 +176,8 @@ void bredr_handle_register()
     ////获取歌曲信息回调
     /* bt_music_info_handle_register(user_get_bt_music_info); */
 
+    user_hid_descriptor_init();
+
     BT_BREDR_HANDLE_REG();
 }
 

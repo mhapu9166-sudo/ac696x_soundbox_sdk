@@ -29,6 +29,7 @@ extern const u8 sdp_avctp_ta_service_data[];
 extern const u8 sdp_hfp_service_data[];
 extern const u8 sdp_spp_service_data[];
 extern const u8 sdp_hid_service_data[];
+extern const u8 sdp_make_hid_service_data[];
 extern service_record_item_t  sdp_record_item_begin[];
 extern service_record_item_t  sdp_record_item_end[];
 
@@ -109,7 +110,7 @@ SDP_RECORD_HANDLER_REGISTER(spp_sdp_record_item) = {
 #if (USER_SUPPORT_PROFILE_HID==1)
 u8 hid_profile_support = 1;
 SDP_RECORD_HANDLER_REGISTER(hid_sdp_record_item) = {
-    .service_record = (u8 *)sdp_hid_service_data,
+    .service_record = (u8 *)sdp_make_hid_service_data,
     .service_record_handle = 0x00010006,
 };
 #endif
@@ -122,7 +123,12 @@ SDP_RECORD_HANDLER_REGISTER(pbap_sdp_record_item) = {
 };
 #endif
 /*注意hid_conn_depend_on_dev_company置1之后，安卓手机会默认断开HID连接 */
-const u8 hid_conn_depend_on_dev_company = 1;
+/**
+ * 0 - 不区分设备类型的hid连接， 
+ * 1 - 区分设备类别的设备连接，安卓访问不到HID服务。 
+ * 2 - 和其他都差不多效果了，区分苹果和其他设备类型，安卓能访问HID，不断开安卓
+ */
+const u8 hid_conn_depend_on_dev_company = 2;
 const u8 sdp_get_remote_pnp_info = 0;
 
 #ifdef CONFIG_256K_FLASH

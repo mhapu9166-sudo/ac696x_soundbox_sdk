@@ -17,7 +17,7 @@
 
 #define log_info printf
 
-#define HID_CHANGE_DESCRIPTOR          0
+#define HID_CHANGE_DESCRIPTOR          1
 #define TEST_USER_HID_EN               0
 
 #define HID_DATA            0xA0     /*Device&host*/
@@ -517,7 +517,7 @@ void user_hid_descriptor_init(void)
 {
 
     //__change_hci_class_type(0x240418);  /*需要更换手机显示图标的可以自己改成以前的值*/
-    user_hid_init();
+    user_hid_init(NULL);
     user_hid_sdp_init(use_hid_descriptor, sizeof(use_hid_descriptor));
 }
 
