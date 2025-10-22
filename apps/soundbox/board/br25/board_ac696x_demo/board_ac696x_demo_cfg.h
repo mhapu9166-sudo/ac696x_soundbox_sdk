@@ -25,12 +25,12 @@
 //                                  app 配置                                       //
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
-#define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_MUSIC_EN			        0
+#define TCFG_APP_LINEIN_EN					0
+#define TCFG_APP_FM_EN					    0
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -43,7 +43,7 @@
 //*********************************************************************************//
 #define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
 #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
-#define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
+#define TCFG_UART0_TX_PORT  				IO_PORTA_04                            //串口发送脚配置
 #define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
 
 //*********************************************************************************//
@@ -97,7 +97,7 @@
 //                                  充电参数配置                                   //
 //*********************************************************************************//
 //是否支持芯片内置充电
-#define TCFG_CHARGE_ENABLE					ENABLE_THIS_MOUDLE
+#define TCFG_CHARGE_ENABLE					0//ENABLE_THIS_MOUDLE
 //是否支持开机充电
 #define TCFG_CHARGE_POWERON_ENABLE			ENABLE
 //是否支持拔出充电自动开机功能
@@ -157,7 +157,7 @@
 //                                 USB 配置                                        //
 //*********************************************************************************//
 #define TCFG_PC_ENABLE						TCFG_APP_PC_EN//PC模块使能
-#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U盘模块使能
+#define TCFG_UDISK_ENABLE					0//ENABLE_THIS_MOUDLE//U盘模块使能
 #define TCFG_HOST_AUDIO_ENABLE				DISABLE_THIS_MOUDLE
 #define TCFG_HID_HOST_ENABLE				DISABLE_THIS_MOUDLE
 #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
@@ -505,7 +505,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						0//ENABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
@@ -736,7 +736,7 @@ DAC硬件上的连接方式,可选的配置：
 //                                  蓝牙配置                                       //
 //*********************************************************************************//
 #define TCFG_USER_TWS_ENABLE                0   //tws功能使能
-#define TCFG_USER_BLE_ENABLE                0   //BLE功能使能
+#define TCFG_USER_BLE_ENABLE                1   //BLE功能使能
 #define TCFG_USER_BT_CLASSIC_ENABLE         1   //经典蓝牙功能使能
 #define TCFG_BT_SUPPORT_AAC                 0   //AAC格式支持
 #define TCFG_USER_EMITTER_ENABLE            0   //(暂不支持)emitter功能使能
@@ -750,6 +750,9 @@ DAC硬件上的连接方式,可选的配置：
 #define USER_SUPPORT_PROFILE_PNP    1
 #define USER_SUPPORT_PROFILE_PBAP   0
 
+#define TRANS_MULTI_BLE_EN                1 //蓝牙BLE多连:1主1从,或者2主
+#define TRANS_MULTI_BLE_SLAVE_NUMS        1//range(0~1)
+#define TRANS_MULTI_BLE_MASTER_NUMS       1//2 //range(0~2)
 
 #define TCFG_VIRTUAL_FAST_CONNECT_FOR_EMITTER      0
 
@@ -765,8 +768,8 @@ DAC硬件上的连接方式,可选的配置：
 
 #define BT_INBAND_RINGTONE                  0   //是否播放手机自带来电铃声
 #define BT_PHONE_NUMBER                     1   //是否播放来电报号
-#define BT_SYNC_PHONE_RING                  1   //是否TWS同步播放来电铃声
-#define BT_SUPPORT_DISPLAY_BAT              1   //是否使能电量检测
+#define BT_SYNC_PHONE_RING                  0   //是否TWS同步播放来电铃声
+#define BT_SUPPORT_DISPLAY_BAT              0   //是否使能电量检测
 #define BT_SUPPORT_MUSIC_VOL_SYNC           1   //是否使能音量同步
 
 #define TCFG_BLUETOOTH_BACK_MODE			0	//不支持后台模式
@@ -805,7 +808,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 #define RECORDER_MIX_EN						DISABLE//混合录音使能, 需要录制例如蓝牙、FM、 LINEIN才开
 #define TCFG_RECORD_FOLDER_DEV_ENABLE       DISABLE//ENABLE//音乐播放录音区分使能
-#define RECORDER_MIX_BT_PHONE_EN			ENABLE//电话录音使能
+#define RECORDER_MIX_BT_PHONE_EN			0//ENABLE//电话录音使能
 
 #if RECORDER_MIX_EN
 #undef TCFG_DRC_ENABLE
@@ -844,9 +847,9 @@ DAC硬件上的连接方式,可选的配置：
 //                                  music 配置                                     //
 //*********************************************************************************//
 #define TCFG_DEC_G729_ENABLE                ENABLE
-#define TCFG_DEC_MP3_ENABLE					ENABLE
-#define TCFG_DEC_WMA_ENABLE					ENABLE
-#define TCFG_DEC_WAV_ENABLE					ENABLE
+#define TCFG_DEC_MP3_ENABLE					0//ENABLE
+#define TCFG_DEC_WMA_ENABLE					0//ENABLE
+#define TCFG_DEC_WAV_ENABLE					0//ENABLE
 #define TCFG_DEC_FLAC_ENABLE				DISABLE
 #define TCFG_DEC_APE_ENABLE					DISABLE
 #define TCFG_DEC_M4A_ENABLE					DISABLE
@@ -974,8 +977,8 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 #define TCFG_ENC_CVSD_ENABLE                ENABLE
 #define TCFG_ENC_MSBC_ENABLE                ENABLE
-#define TCFG_ENC_MP3_ENABLE                 ENABLE
-#define TCFG_ENC_ADPCM_ENABLE               ENABLE
+#define TCFG_ENC_MP3_ENABLE                 0//ENABLE
+#define TCFG_ENC_ADPCM_ENABLE               0//ENABLE
 #define TCFG_ENC_SBC_ENABLE                 ENABLE
 #define TCFG_ENC_OPUS_ENABLE                DISABLE
 #define TCFG_ENC_SPEEX_ENABLE               DISABLE
@@ -989,7 +992,7 @@ DAC硬件上的连接方式,可选的配置：
 #if (DUEROS_DMA_EN || TRANS_DATA_EN || ANCS_CLIENT_EN)
 #define BT_FOR_APP_EN			   1
 #else
-#define BT_FOR_APP_EN			   0
+#define BT_FOR_APP_EN			   1
 #endif
 
 //*********************************************************************************//

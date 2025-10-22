@@ -542,6 +542,7 @@ static void client_search_profile_start(void)
         user_client_set_search_complete();
     }
 }
+#define GETALL_PRINTF  1
 
 //------------------------------------------------------------
 static bool resolve_adv_report(u8 *adv_address, u8 data_length, u8 *data, s8 rssi)
@@ -551,7 +552,18 @@ static bool resolve_adv_report(u8 *adv_address, u8 data_length, u8 *data, s8 rss
     u8 find_remoter = 0;
     /* u8 tmp_addr[6]; */
     u32 tmp32;
+    static int ret = 0;
+    ret++;
+#if GETALL_PRINTF
+    if(ret%100 == 0){
+        y_printf("\ngetbleaddr:  %d",ret);
+    }
+    
 
+    // put_buf(adv_address,6);
+    // printf("\n%d_data:",data_length);
+    // put_buf(data,data_length);
+#endif // GETALL_PRINTF
     if (check_device_is_match(CLI_CREAT_BY_ADDRESS, adv_address, 6)) {
         find_remoter = 1;
     }
@@ -590,14 +602,15 @@ static bool resolve_adv_report(u8 *adv_address, u8 data_length, u8 *data, s8 rss
             /* log_info_hexdump(adv_address, 6); */
             adv_data_pt[lenght - 1] = tmp32;
             //-------
-#if SUPPORT_TEST_BOX_BLE_MASTER_TEST_EN
-#define TEST_BOX_BLE_NAME		"JLBT_TESTBOX"
-#define TEST_BOX_BLE_NAME_LEN	0xc
-            if (0 == memcmp(adv_data_pt, TEST_BOX_BLE_NAME, TEST_BOX_BLE_NAME_LEN)) {
-                find_remoter = 1;
-                break;
-            }
-#endif
+//#if SUPPORT_TEST_BOX_BLE_MASTER_TEST_EN
+//#define TEST_BOX_BLE_NAME		"JLBT_TESTBOX"
+//#define TEST_BOX_BLE_NAME_LEN	0xc
+//            if (0 == memcmp(adv_data_pt, TEST_BOX_BLE_NAME, TEST_BOX_BLE_NAME_LEN)) {
+//                find_remoter = 2;
+//                printf("find_remoter2\n");
+//                break;
+//            }
+//#endif
             /* log_info("target name:%s", client_config->compare_data); */
             if (check_device_is_match(CLI_CREAT_BY_NAME, adv_data_pt, lenght - 1)) {
                 find_remoter = 1;
@@ -651,6 +664,7 @@ static void client_report_adv_data(adv_report_t *report_pt, u16 len)
                 && 0 == memcmp(report_pt->address, &conn_pair_info_table[i].peer_address_info[1], 6)) {
                 find_tag = 1;
                 log_info("find paired dev to connect\n");
+                printf("find paired dev to connect\n");
             }
         }
     }
@@ -934,7 +948,6 @@ void client_cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *p
     int mtu;
     u32 tmp;
     u8 status;
-
     switch (packet_type) {
     case HCI_EVENT_PACKET:
         switch (hci_event_packet_get_type(packet)) {
@@ -944,10 +957,12 @@ void client_cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *p
         case ATT_EVENT_HANDLE_VALUE_INDICATION_COMPLETE:
             log_info("ATT_EVENT_HANDLE_VALUE_INDICATION_COMPLETE\n");
         case ATT_EVENT_CAN_SEND_NOW:
+            printf("ATT_EVENT_CAN_SEND_NOW\n");
             can_send_now_wakeup();
             break;
 
         case HCI_EVENT_LE_META:
+            printf("HCI_EVENT_LE_META\n");
             switch (hci_event_le_meta_get_subevent_code(packet)) {
 
             case HCI_SUBEVENT_LE_ENHANCED_CONNECTION_COMPLETE: {
@@ -1113,11 +1128,14 @@ void client_cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *p
         break;
 
         case GAP_EVENT_ADVERTISING_REPORT:
+//            printf("GAP_EVENT_ADVERTISING_REPORT\n");
             /* putchar('@'); */
             client_report_adv_data((void *)&packet[2], packet[1]);
             break;
 
-        case HCI_EVENT_ENCRYPTION_CHANGE: {
+        case HCI_EVENT_ENCRYPTION_CHANGE:
+            printf("HCI_EVENT_ENCRYPTION_CHANGE\n");
+            {
             u16 tmp_handle = little_endian_read_16(packet, 3);
             s8 tmp_cid = mul_get_dev_index(tmp_handle, MULTI_ROLE_CLIENT);
             if (tmp_cid != -1) {
@@ -1251,9 +1269,89 @@ static void scanning_setup_init(void)
     ble_op_set_scan_param(SET_SCAN_TYPE, SET_SCAN_INTERVAL, SET_SCAN_WINDOW);
 }
 
+typedef struct {
+    u16 period_ms;
+    u16 high_ms; // 高优先级占用时间，单位ms
+    void (*set_high)(void);
+    void (*set_low)(void);
+    u16 timer_id;
+    u8 state;
+} duty_cycle_hdl_t;
+
+static void ble_dyn_prio_handler(void *priv)
+{
+    duty_cycle_hdl_t *hdl = (duty_cycle_hdl_t *)priv;
+    hdl->timer_id = 0;
+    if (hdl->state) {
+        hdl->set_low();
+        hdl->state = 0;
+        u16 low_time = hdl->period_ms - hdl->high_ms;
+        if (low_time > 0) {
+            hdl->timer_id = sys_timeout_add(hdl, ble_dyn_prio_handler, low_time);
+        }
+    } else {
+        hdl->set_high();
+        hdl->state = 1;
+        u16 high_time = hdl->high_ms;
+        if (high_time > 0) {
+            hdl->timer_id = sys_timeout_add(hdl, ble_dyn_prio_handler, high_time);
+        }
+    }
+}
+
+// 启动动态优先级
+static void ble_dyn_prio_start(duty_cycle_hdl_t *hdl)
+{
+    if (hdl->timer_id) {
+        sys_timeout_del(hdl->timer_id);
+        hdl->timer_id = 0;
+    }
+    hdl->state = 1;
+    hdl->set_high();
+    u16 high_time = hdl->high_ms;
+    if (high_time > 0) {
+        hdl->timer_id = sys_timeout_add(hdl, ble_dyn_prio_handler, high_time);
+        log_info("%s, high_time = %d", __func__, high_time);
+    }
+}
+
+// 停止动态优先级
+static void ble_dyn_prio_stop(duty_cycle_hdl_t *hdl)
+{
+    if (hdl->timer_id) {
+        sys_timeout_del(hdl->timer_id);
+        hdl->timer_id = 0;
+    }
+    hdl->set_low();
+    hdl->state = 0;
+    log_info("%s", __func__);
+}
+
+// 动态调整高优先级时间
+static void ble_update_duty_cycle(duty_cycle_hdl_t *hdl, u16 new_high_ms)
+{
+    hdl->high_ms = new_high_ms;
+    ble_dyn_prio_start(hdl);
+    log_info("%s, new_high_ms = %d", __func__, new_high_ms);
+}
+extern void set_leagcy_scan_priority(u8 set_pr);
+static void ble_set_high_priority(void) { set_leagcy_scan_priority(9); }
+static void ble_set_low_priority(void) { set_leagcy_scan_priority(13); }
+
+static duty_cycle_hdl_t g_dyn_prio_hdl = {
+    .period_ms = 80, // 调整该参数控制优先级翻转的频率
+    .high_ms = 40,    // 高优先级占有时间，单位ms
+    .set_high = ble_set_high_priority,
+    .set_low = ble_set_low_priority,
+    .timer_id = 0,
+    .state = 0,
+};
+
 static int bt_ble_scan_enable(void *priv, u32 en)
 {
+    printf("bt_ble_scan_enable en = %d\n",en);
     ble_state_e next_state, cur_state;
+    // return 0;
 
     if (!scan_ctrl_en) {
         return 	APP_BLE_OPERATION_ERROR;
@@ -1300,6 +1398,11 @@ static int bt_ble_scan_enable(void *priv, u32 en)
         scanning_setup_init();
     }
     ble_op_scan_enable2(en, 0);
+    if(en){
+        y_printf("HHM  scan_en:%d\n", en);
+        // set_leagcy_scan_priority(13);
+        ble_dyn_prio_start(&g_dyn_prio_hdl);
+    }
 #endif /* EXT_ADV_MODE_EN */
 
     return APP_BLE_NO_ERROR;
