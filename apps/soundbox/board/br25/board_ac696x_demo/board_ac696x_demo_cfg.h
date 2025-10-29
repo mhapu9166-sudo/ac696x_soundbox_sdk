@@ -26,9 +26,9 @@
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
 #define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_LINEIN_EN					0
+#define TCFG_APP_FM_EN					    0
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
 #define TCFG_APP_RECORD_EN				    1
 #define TCFG_APP_SPDIF_EN                   0
@@ -88,7 +88,7 @@
 //*********************************************************************************//
 //                                 FLASH 配置                                      //
 //*********************************************************************************//
-#define TCFG_NORFLASH_DEV_ENABLE		    DISABLE_THIS_MOUDLE //需要关闭SD0
+#define TCFG_NORFLASH_DEV_ENABLE		    1 //需要关闭SD0
 #define TCFG_FLASH_DEV_SPI_HW_NUM			1// 1: SPI1    2: SPI2
 #define TCFG_FLASH_DEV_SPI_CS_PORT	    	IO_PORTA_03
 
@@ -121,7 +121,7 @@
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						0
 #define TCFG_SD0_PORTS						'D'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
@@ -200,8 +200,8 @@
 
 #if  TCFG_NORFLASH_DEV_ENABLE
 #define TCFG_NOR_FAT                    0//ENABLE
-#define TCFG_NOR_FS                     1//ENABLE
-#define TCFG_NOR_REC                    0//ENABLE
+#define TCFG_NOR_FS                     0//ENABLE
+#define TCFG_NOR_REC                    1//ENABLE
 #else
 #define TCFG_NOR_FAT                    0//ENABLE
 #define TCFG_NOR_FS                     0//ENABLE
@@ -505,7 +505,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						0 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
 #define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
@@ -728,7 +728,7 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
 #define TCFG_SYS_LVD_EN						1   //电量检测使能
 #define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
-#define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
+#define TWFG_APP_POWERON_IGNORE_DEV         0//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 
 #define TCFG_AUDIO_DEC_OUT_TASK				0	// 解码使用单独任务做输出
 
@@ -779,7 +779,7 @@ DAC硬件上的连接方式,可选的配置：
 //696非后台解码库空间使用overlay
 #ifdef TCFG_MEDIA_LIB_USE_MALLOC
 #undef TCFG_MEDIA_LIB_USE_MALLOC
-#define TCFG_MEDIA_LIB_USE_MALLOC			0
+#define TCFG_MEDIA_LIB_USE_MALLOC			1
 #endif//TCFG_MEDIA_LIB_USE_MALLOC
 #endif//(TCFG_BLUETOOTH_BACK_MODE == 0)
 

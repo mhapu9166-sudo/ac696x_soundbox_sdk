@@ -155,7 +155,18 @@ int app_common_key_msg_deal(struct sys_event *event)
         power_off_deal(event, key_event - KEY_POWEROFF);
         break;
 
-    case KEY_IR_NUM_0:
+    case KEY_USER_NUM_0:
+        y_printf("KEY_USER_NUM_0\n");
+        user_record_start();
+        break;
+    case KEY_USER_NUM_1:
+        y_printf("KEY_USER_NUM_1\n");
+        user_record_stop();
+        break;
+    case KEY_USER_NUM_2:
+        y_printf("KEY_USER_NUM_2\n");
+        user_record_play();
+        break;
     case KEY_IR_NUM_1:
     case KEY_IR_NUM_2:
     case KEY_IR_NUM_3:

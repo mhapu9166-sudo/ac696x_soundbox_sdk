@@ -274,7 +274,39 @@ static int record_sys_event_handler(struct sys_event *event)
 
     return false;
 }
+void user_record_start(void)
+{
+    if (!recorder_is_encoding())
+    {
+        record_file_close();
+        record_mic_start();
+        printf("mic record start\n");
+    }
+}
 
+void user_record_stop(void)
+{
+    if (recorder_is_encoding())
+    {
+        printf("mic record stop\n");
+        record_mic_stop();
+    }
+}
+
+void user_record_play(void)
+{
+    if (recorder_is_encoding())
+    {
+        y_printf("mic record replay1\n");
+        record_mic_stop();
+        record_file_play();
+    }
+    else
+    {
+        y_printf("mic record replay2\n");
+        record_file_play();
+    }
+}
 //*----------------------------------------------------------------------------*/
 /**@brief    record 在线检测  切换模式判断使用
    @param    无
