@@ -310,6 +310,18 @@ int app_common_key_msg_deal(struct sys_event *event)
         /* linein_tone_play(IDEX_TONE_NORMAL,1);//模拟linein模式下播提示音的时候要用这个接口,播正弦波 */
         /* linein_tone_play(IDEX_TONE_BT_CONN,1);//模拟linein模式下播提示音的时候要用这个接口,播提示音文件 */
         break;
+    case USER_FORMAT_DEMO:
+        static int clust_size = 0;
+        clust_size += 512;
+        printf("clust_size: %d\n", clust_size);
+        // int err =f_format("storage/udisk0/C/", "fat", clust_size);
+        int err =f_format("storage/fat_nor/C/", "fat", clust_size);
+		if(!err){
+			printf("f_format udisk0 success\n");
+		}else{
+			printf("f_format udisk0 fail\n");
+		}
+        break;
 
     default:
         ui_key_msg_post(key_event);

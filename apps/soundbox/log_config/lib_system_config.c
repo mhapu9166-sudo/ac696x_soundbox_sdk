@@ -46,8 +46,10 @@ const int VIRFAT_FLASH_ENABLE = 1;
 const int VIRFAT_FLASH_ENABLE = 0;
 #endif
 
-const int FATFS_LONG_NAME_ENABLE = 0;
-const int FATFS_RENAME_ENABLE = 0;
+const int FATFS_WRITE = 1; // 控制fatfs写功能开关。
+const int FILT_0SIZE_ENABLE = 1; //是否过滤0大小文件
+const int FATFS_LONG_NAME_ENABLE = 1;
+const int FATFS_RENAME_ENABLE = 1;
 const int FATFS_FGET_PATH_ENABLE = 0;
 const int FATFS_SAVE_FAT_TABLE_ENABLE = 1;
 

@@ -1021,7 +1021,20 @@ static void dev_manager_task(void *p)
 #endif
 
 #if TCFG_NOR_FAT
-    dev_manager_add("fat_nor");
+	int err = dev_manager_add("fat_nor");
+	if(!err){
+		printf("dev_manager_add fat_nor success\n");
+		//dev_manager_set_valid_by_logo("fat_nor", 0);///将设备设置为无效设备
+	}else
+	{
+		printf("dev_manager_add fat_nor fail\n");
+		err =f_format("storage/fat_nor/C/", "fat", 4*1024);
+		if(!err){
+			printf("f_format fat_nor success\n");
+		}else{
+			printf("f_format fat_nor fail\n");
+		}
+	}
 #endif
 
 #if TCFG_NOR_FS
