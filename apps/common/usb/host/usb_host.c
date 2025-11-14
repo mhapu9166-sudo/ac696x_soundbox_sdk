@@ -70,6 +70,7 @@ int usb_sem_init(struct usb_host_device  *host_dev)
 int usb_sem_pend(struct usb_host_device  *host_dev, u32 timeout)
 {
     if (host_dev->sem == NULL) {
+        DBG();
         return 1;
     }
     int ret = os_sem_pend(host_dev->sem, timeout);
@@ -371,9 +372,11 @@ static u32 _usb_host_mount(const usb_dev usb_id, u32 retry, u32 reset_delay, u32
     struct usb_private_data *private_data = &host_dev->private_data;
 
 
+    DBG("usb_host_mount id=%d retry=%d reset_delay=%d mount_timeout=%d", usb_id,retry,reset_delay,mount_timeout);
     for (int i = 0; i < retry; i++) {
         usb_h_sie_init(usb_id);
         ret = usb_host_init(usb_id, reset_delay, mount_timeout);
+        DBG("usb_host_init ret=%d", ret);
         if (ret) {
             reset_delay += 10;
             continue;
@@ -392,23 +395,34 @@ static u32 _usb_host_mount(const usb_dev usb_id, u32 retry, u32 reset_delay, u32
         private_data->devnum = 0;
         private_data->ep0_max_packet_size = 8;
         ret = usb_get_device_descriptor(host_dev, &device_desc);
+        DBG("get device desc ret=%d", ret);
+
+        u32 reg = usb_read_power(usb_id);
+        usb_write_power(usb_id, reg | BIT(3));
+        usb_mdelay(20);
+        reg = usb_read_power(usb_id);
+        reg &= ~BIT(3);
+        usb_write_power(usb_id, reg);
 
         /**********set address*********/
         usb_mdelay(20);
         u8 devnum = rand32() % 16 + 1;
         ret = set_address(host_dev, devnum);
+        DBG("set address ret=%d", ret);
         check_usb_mount(ret);
         private_data->devnum = devnum ;
 
         /**********get device descriptor*********/
         usb_mdelay(20);
         ret = usb_get_device_descriptor(host_dev, &device_desc);
+        DBG("get device desc2 ret=%d", ret);
         check_usb_mount(ret);
         private_data->ep0_max_packet_size = device_desc.bMaxPacketSize0;
 
         /**********get config descriptor*********/
         struct usb_config_descriptor cfg_desc;
         ret = get_config_descriptor(host_dev, &cfg_desc, USB_DT_CONFIG_SIZE);
+        DBG("get config desc ret=%d", ret);
         check_usb_mount(ret);
 
 #if USB_H_MALLOC_ENABLE
@@ -420,12 +434,15 @@ static u32 _usb_host_mount(const usb_dev usb_id, u32 retry, u32 reset_delay, u32
 #endif
 
         ret = get_config_descriptor(host_dev, desc_buf, cfg_desc.wTotalLength);
+        DBG("get full config desc ret=%d", ret);
         check_usb_mount(ret);
 
         /**********set configuration*********/
         ret = set_configuration(host_dev);
+        DBG("set configuration ret=%d", ret);
         /* printf_buf(desc_buf, cfg_desc.wTotalLength); */
         ret |= usb_descriptor_parser(host_dev, desc_buf, cfg_desc.wTotalLength, &device_desc);
+        DBG("descriptor parser ret=%d", ret);
 #if USB_H_MALLOC_ENABLE
         log_info("free:desc_buf= %x\n", desc_buf);
         free(desc_buf);
@@ -434,7 +451,7 @@ static u32 _usb_host_mount(const usb_dev usb_id, u32 retry, u32 reset_delay, u32
 
         break;//succ
     }
-
+    DBG("usb_host_mount final ret=%d", ret);
     if (ret) {
         goto __exit_fail;
     }

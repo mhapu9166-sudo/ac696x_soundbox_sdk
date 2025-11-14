@@ -55,6 +55,7 @@ static void  lcd_ui_power_on()
 
 static int power_on_init(void)
 {
+    return 0;
     ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
 #if (TCFG_SPI_LCD_ENABLE)
     lcd_ui_power_on();//由ui决定切换的模式

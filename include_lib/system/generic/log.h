@@ -85,6 +85,26 @@ struct logbuf {
 #define g_f_printf(x, ...)  log_i("\e[32m\e[5m\e[1m" x "\e[0m", ## __VA_ARGS__)
 #define y_f_printf(x, ...)  log_i("\e[33m\e[5m\e[1m" x "\e[0m", ## __VA_ARGS__)
 
+
+// -- output terminal color
+#define RedBold             "\033[31;1m" // 红色加粗
+#define RedBoldBlink        "\033[31;1;5m" // 红色加粗、闪烁
+#define GreenBold             "\033[32;1m" // 绿色加粗
+#define GreenBoldBlink        "\033[32;1;5m" // 绿色加粗、闪烁
+#define YellowBold             "\033[33;1m" // 红色加粗
+#define YellowBoldBlink        "\033[33;1;5m" // 红色加粗、闪烁
+#define BlueBold            "\033[34;1m" // 蓝色加粗
+#define BlueBoldBlink       "\033[34;1;5m" // 蓝色加粗、闪烁
+#define PurpleBold          "\033[35;1m"   // 紫色加粗
+#define PurpleBoldBlink     "\033[35;1;5m" // 紫色加粗、闪烁
+#define DGreenBold             "\033[36;1m" // 红色加粗
+#define DGreenBoldBlink        "\033[36;1;5m" // 红色加粗、闪烁
+#define WhiteBold             "\033[37;1m" // 红色加粗
+#define WhiteBoldBlink        "\033[37;1;5m" // 红色加粗、闪烁
+#define Reset_               "\033[0;25m"   // 颜色复位
+#define DBG(x, ...)  printf("fun=" GreenBold "%s" Reset_ " Row=" GreenBold"[%d]"Reset_ RedBold  x Reset_ "\r\n",__FUNCTION__,__LINE__, ## __VA_ARGS__)
+
+
 #ifndef __LOG_ENABLE
 #define log_dump(a, b)              do {} while(0)
 #define log_putchar()               do {} while(0)

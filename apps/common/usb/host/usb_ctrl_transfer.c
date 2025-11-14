@@ -12,6 +12,7 @@
 #include "device_drive.h"
 #include "gpio.h"
 #include "usb/scsi.h"
+#include "log.h"
 
 #define LOG_TAG_CONST       USB
 #define LOG_TAG             "[USB]"
@@ -93,6 +94,7 @@ static int usb_ctlXfer(struct usb_host_device *host_dev, struct ctlXfer *urb)
         if (usb_host_timeout(ot)) {
             log_error("time out %x\n", reg);
             ret = -DEV_ERR_TIMEOUT;
+            DBG("ret=%d", ret);
             goto __exit;
         }
         if (usb_h_dev_status(usb_id)) {
@@ -103,6 +105,7 @@ static int usb_ctlXfer(struct usb_host_device *host_dev, struct ctlXfer *urb)
         if (((usb_read_devctl(usb_id) & BIT(2)) == 0) || (st > 1000)) {
             log_error("usb%d_offline\n", usb_id);
             ret = -DEV_ERR_OFFLINE;
+            DBG("ret=%d", ret);
             goto __exit;
         }
 
@@ -111,6 +114,7 @@ static int usb_ctlXfer(struct usb_host_device *host_dev, struct ctlXfer *urb)
         if (ret) {
             log_error("usb%d_offline\n", usb_id);
             ret = -DEV_ERR_OFFLINE;
+            DBG("ret=%d", ret);
             goto __exit;
         }
 #endif
@@ -119,12 +123,14 @@ static int usb_ctlXfer(struct usb_host_device *host_dev, struct ctlXfer *urb)
         if (reg & CSR0H_RxStall) {
             log_error(" rxStall CSR0:0x%x", reg);
             ret = -DEV_ERR_CONTROL_STALL;
+            DBG("ret=%d", ret);
             goto __exit;
         }
         if (reg & CSR0H_Error) {
             log_error(" Error CSR0:0x%x", reg);
             usb_write_csr0(usb_id, 0);
             ret = -DEV_ERR_CONTROL;
+            DBG("ret=%d", ret);
             goto __exit;
         }
         if (USB_PID_IN == urb->stage) {
@@ -174,7 +180,7 @@ static int usb_control_transfers(struct usb_host_device *host_dev, struct ctlXfe
     urb->stage = USB_PID_SETUP;		//SETUP transaction
 
     res = usb_ctlXfer(host_dev, urb);
-
+    DBG("setup res=%d", res);
     if (res) {
         return res;
     }

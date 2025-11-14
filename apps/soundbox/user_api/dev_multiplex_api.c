@@ -133,6 +133,7 @@ void mult_usb_suspend(usb_dev id)
         printf("mult_usb_suspend\n");
         usb_otg_io_suspend(id);
     }
+    DBG("-----");
 #endif
 }
 
