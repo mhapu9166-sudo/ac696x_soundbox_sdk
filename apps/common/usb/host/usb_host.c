@@ -394,8 +394,14 @@ static u32 _usb_host_mount(const usb_dev usb_id, u32 retry, u32 reset_delay, u32
         private_data->status = 0;
         private_data->devnum = 0;
         private_data->ep0_max_packet_size = 8;
+        usb_h_set_timeout(usb_id, 10);
         ret = usb_get_device_descriptor(host_dev, &device_desc);
+        usb_h_set_timeout(usb_id, 250);
         DBG("get device desc ret=%d", ret);
+        if(ret){
+            u32 r=usb_host_init(usb_id, reset_delay, mount_timeout);
+            DBG("retry get device desc ret=%d", r);
+        }
 
         u32 reg = usb_read_power(usb_id);
         usb_write_power(usb_id, reg | BIT(3));

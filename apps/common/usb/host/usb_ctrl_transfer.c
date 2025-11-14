@@ -24,7 +24,10 @@
 #include "debug.h"
 
 #if USB_HOST_ENABLE
-
+static u8 usb_h_timer=250;
+void usb_h_set_timeout(struct usb_host_device *host_dev,u32 timeout){
+    usb_h_timer=timeout;
+}
 _WEAK_
 void usb_dis_ep0_txdly(const usb_dev id)
 {
@@ -110,7 +113,7 @@ static int usb_ctlXfer(struct usb_host_device *host_dev, struct ctlXfer *urb)
         }
 
 #if USB_HOST_ASYNC
-        ret = usb_sem_pend(host_dev, 250); //wait isr
+        ret = usb_sem_pend(host_dev, usb_h_timer); //wait isr
         if (ret) {
             log_error("usb%d_offline\n", usb_id);
             ret = -DEV_ERR_OFFLINE;
