@@ -187,7 +187,8 @@ void bredr_handle_register()
     ////获取歌曲信息回调
     /* bt_music_info_handle_register(user_get_bt_music_info); */
 
-    bt_testbox_ex_info_get_handle_register(TESTBOX_INFO_SDK_VERSION,user_bt_get_sdk_ver_info);
+    // extern u8 *user_bt_get_sdk_ver_info(u8 *len);
+    // bt_testbox_ex_info_get_handle_register(TESTBOX_INFO_SDK_VERSION,user_bt_get_sdk_ver_info);
     BT_BREDR_HANDLE_REG();
 }
 

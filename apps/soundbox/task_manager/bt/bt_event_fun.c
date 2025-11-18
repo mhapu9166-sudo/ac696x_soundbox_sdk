@@ -513,6 +513,19 @@ void bt_read_remote_name(u8 status, u8 *addr, u8 *name)
 #endif
 }
 
+//回调函数例子：
+u8 *user_bt_get_sdk_ver_info(u8 *len)
+{
+    y_printf("获取版本号\n");
+    const char *p = sdk_version_info_get();
+    if (len) {
+        *len = strlen(p);
+    }
+
+    log_info("sdk_ver:%s %x\n", p, *len);
+    return (u8 *)p;
+}
+
 
 /*----------------------------------------------------------------------------*/
 /**@brief    蓝牙歌词信息获取回调

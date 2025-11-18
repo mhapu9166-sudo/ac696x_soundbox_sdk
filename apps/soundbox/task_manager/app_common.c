@@ -342,12 +342,19 @@ int app_common_key_msg_deal(struct sys_event *event)
             break;
         }
 
-        if(!(tws_api_get_role() == TWS_ROLE_SLAVE) ){
             if(tws_api_get_tws_state() & TWS_STA_SIBLING_DISCONNECTED){
                 printf("    KEY TWS SEARCH PAIR \n");
                 bt_tws_start_search_and_pair();
             }else if(tws_api_get_tws_state() & TWS_STA_SIBLING_CONNECTED){
-                bt_tws_remove_tws_pair();
+                if(!(tws_api_get_role() == TWS_ROLE_SLAVE) ){
+                    //测试：没有使能TWS_DISCONN_NO_RECONN，才会取消配对
+                    bt_tws_remove_tws_pair();
+                }else{
+#if CONFIG_TWS_DISCONN_NO_RECONN
+                    // 只有从机才会断开连接
+                    printf("TWS_DETACH_BY_REMOVE_NO_RECONN\n");
+                    tws_api_detach(TWS_DETACH_BY_REMOVE_NO_RECONN);
+#endif
             }
         }
         break;
