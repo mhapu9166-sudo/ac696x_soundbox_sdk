@@ -120,7 +120,68 @@ struct app_bt_opr app_bt_hdl = {
 
 BT_USER_PRIV_VAR bt_user_priv_var;
 
+/*----------------------------------------------------------------------------*/
+/**@brief    主动获取本机号码
+   @param    无
+   @return   无
+   @note     发"AT+CNUM\r\0"获取
+*/
+/*----------------------------------------------------------------------------*/
+u8 user_at_cmd_send_support = 1;
+extern int user_send_at_cmd_prepare(u8 *data,u16 len);
 
+/*----------------------------------------------------------------------------*/
+/**@brief    获取本机号码
+   @param    无
+   @return   无
+   @note
+*/
+/*----------------------------------------------------------------------------*/
+void user_get_parse_cnum(u8 *addr, u8 *number, u16 len)
+{
+    printf("get self phone number");
+    put_buf(number , len);
+}
+
+/*----------------------------------------------------------------------------*/
+/**@brief    获取手机状态
+   @param    无
+   @return   
+   @note    type为数据类型:0为电池电量改变，1为网络信号改变，para为数值
+            这个接口用于获取手机的状态变化，手机有状态自己下发的，没有主动获取的命令
+*/
+/*----------------------------------------------------------------------------*/
+void hfp_special_msg_for_addr(u8*addr, u8 type, u32 para)
+{
+    printf("----hfp_special_msg_for_addr----%d---%d",type, para );
+}
+
+/*----------------------------------------------------------------------------*/
+/**@brief    开关A2DP
+   @param    无
+   @return   
+   @note    
+*/
+/*----------------------------------------------------------------------------*/
+u8 a2dp_switch_flag = 1;
+extern void bt_set_a2dp_not_support_remote_connect(bool flag);
+void bt_a2dp_switch()
+{
+    if(a2dp_switch_flag){
+        printf("local set not support A2DP connect");
+        a2dp_switch_flag = 0;
+        bt_set_a2dp_not_support_remote_connect(1);
+        user_send_cmd_prepare(USER_CTRL_DISCONN_A2DP, 0, NULL);
+    }else{
+        printf("local set support A2DP connect");
+        a2dp_switch_flag = 1;
+        bt_set_a2dp_not_support_remote_connect(0);
+        if (get_curr_channel_state() & HFP_CH) {
+            //当前HFP连着，发起A2DP的连接 
+            user_send_cmd_prepare(USER_CTRL_CONN_A2DP, 0, NULL);
+        }
+    }
+}
 
 /*----------------------------------------------------------------------------*/
 /**@brief    蓝牙模式变量初始化
@@ -175,6 +236,7 @@ void bredr_handle_register()
 
     ////获取歌曲信息回调
     /* bt_music_info_handle_register(user_get_bt_music_info); */
+    user_hid_descriptor_init();
 
     BT_BREDR_HANDLE_REG();
 }
@@ -935,23 +997,28 @@ int bt_key_event_handler(struct sys_event *event)
 
     case  KEY_MUSIC_PP:
         log_info("   KEY_MUSIC_PP  \n");
-        bt_key_music_pp();
+//        bt_key_music_pp();
+        edr_hid_send_pp();
         break;
     case  KEY_MUSIC_PREV:
         log_info("    KEY_MUSIC_PREV \n");
-        bt_key_music_prev();
+//        bt_key_music_prev();
+        edr_hid_send_prev();
         break;
     case  KEY_MUSIC_NEXT:
         log_info("    KEY_MUSIC_NEXT \n");
-        bt_key_music_next();
+//        bt_key_music_next();
+        edr_hid_send_next();
         break;
     case  KEY_VOL_UP:
         log_info("    KEY_VOL_UP \n");
-        bt_key_vol_up();
+//        bt_key_vol_up();
+        edr_hid_send_voladd();
         break;
     case  KEY_VOL_DOWN:
         log_info("    KEY_VOL_DOWN \n");
-        bt_key_vol_down();
+//        bt_key_vol_down();
+        edr_hid_send_volsub();
         break;
     case  KEY_CALL_LAST_NO:
         log_info("    KEY_CALL_LAST_NO \n");

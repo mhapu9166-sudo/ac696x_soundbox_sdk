@@ -12,7 +12,7 @@
 
 
 #if TCFG_APP_BT_EN
-
+extern u8 sdp_make_hid_service_data[0x200];
 typedef struct {
     // linked list - assert: first field
     void *offset_item;
@@ -109,7 +109,7 @@ SDP_RECORD_HANDLER_REGISTER(spp_sdp_record_item) = {
 #if (USER_SUPPORT_PROFILE_HID==1)
 u8 hid_profile_support = 1;
 SDP_RECORD_HANDLER_REGISTER(hid_sdp_record_item) = {
-    .service_record = (u8 *)sdp_hid_service_data,
+    .service_record = (u8 *)sdp_make_hid_service_data,
     .service_record_handle = 0x00010006,
 };
 #endif
@@ -122,7 +122,7 @@ SDP_RECORD_HANDLER_REGISTER(pbap_sdp_record_item) = {
 };
 #endif
 /*注意hid_conn_depend_on_dev_company置1之后，安卓手机会默认断开HID连接 */
-const u8 hid_conn_depend_on_dev_company = 1;
+const u8 hid_conn_depend_on_dev_company = 0;
 const u8 sdp_get_remote_pnp_info = 0;
 
 #ifdef CONFIG_256K_FLASH

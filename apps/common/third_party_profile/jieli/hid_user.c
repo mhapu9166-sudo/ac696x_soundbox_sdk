@@ -17,7 +17,7 @@
 
 #define log_info printf
 
-#define HID_CHANGE_DESCRIPTOR          0
+#define HID_CHANGE_DESCRIPTOR          1
 #define TEST_USER_HID_EN               0
 
 #define HID_DATA            0xA0     /*Device&host*/
@@ -278,7 +278,8 @@ int user_hid_send_data(u8 *buf, u32 len)
     if (!hid_channel) {
         return -1;
     }
-
+//    printf("user_hid_send_data\n");
+//    put_buf(buf,len);
     s_par.chl_id = hid_channel;
     s_par.data_len = len;
     s_par.data_ptr = buf;
@@ -318,7 +319,11 @@ static void user_hid_msg_handler(u32 msg, u8 *packet, u32 packet_size)
         break;
     }
 }
-
+void user_hid_interrupt_handler(u8 *packet, u16 size)
+{
+    y_printf("user_hid_interrupt_handler");
+    put_buf(packet, size);
+}
 void user_hid_init(void (*user_hid_interrupt_handler)(u8 *packet, u16 size))
 {
     log_info("%s\n", __FUNCTION__);
@@ -413,66 +418,248 @@ int edr_hid_tx_buff_is_ok(void)
     }
     return 1;
 }
+#define TEST_TAB    0
 
 #if HID_CHANGE_DESCRIPTOR
+//const u8 use_hid_descriptor[] = {
+//    0x05, 0x01,
+//    0x09, 0x02,
+//    0xA1, 0x01,
+//    0x85, 0x01,
+//    0x05, 0x09,
+//    0x19, 0x01,
+//    0x29, 0x03,
+//    0x15, 0x00,
+//    0x25, 0x01,
+//    0x95, 0x03,
+//    0x75, 0x01,
+//    0x81, 0x02,
+//    0x75, 0x05,
+//    0x95, 0x01,
+//    0x81, 0x03,
+//    0x05, 0x01,
+//    0x09, 0x01,
+//    0xA1, 0x00,
+//    0x09, 0x30,
+//    0x09, 0x31,
+//    0x16, 0x00, 0xD8,
+//    0x26, 0x00, 0x28,
+//    0x75, 0x10,
+//    0x95, 0x02,
+//    0x81, 0x06,
+//    0xC0,
+//    0xC0,
+//
+//    0x05, 0x0C,
+//    0x09, 0x01,
+//    0xA1, 0x01,
+//    0x85, 0x02,
+//    0x15, 0x00,
+//    0x25, 0x01,
+//    0x09, 0x34,
+//    0x09, 0x40,
+//    0x0A, 0x23, 0x02,
+//    0x0A, 0x24, 0x02,
+//    0x09, 0xE9,
+//    0x09, 0xEA,
+//    0x09, 0xB0,
+//    0x09, 0xB1,
+//    0x09, 0xB3,
+//    0x09, 0xB4,
+//    0x09, 0xB5,
+//    0x09, 0xB6,
+//    0x09, 0xB7,
+//    0x09, 0xCD,
+//    0x75, 0x01,
+//    0x95, 0x0E,
+//    0x81, 0x22,
+//    0x75, 0x01,
+//    0x95, 0x02,
+//    0x81, 0x02,
+//    0xC0
+//};
+#if TEST_TAB
 const u8 use_hid_descriptor[] = {
-    0x05, 0x01,
-    0x09, 0x02,
-    0xA1, 0x01,
-    0x85, 0x01,
-    0x05, 0x09,
-    0x19, 0x01,
-    0x29, 0x03,
-    0x15, 0x00,
-    0x25, 0x01,
-    0x95, 0x03,
-    0x75, 0x01,
-    0x81, 0x02,
-    0x75, 0x05,
-    0x95, 0x01,
-    0x81, 0x03,
-    0x05, 0x01,
-    0x09, 0x01,
-    0xA1, 0x00,
-    0x09, 0x30,
-    0x09, 0x31,
-    0x16, 0x00, 0xD8,
-    0x26, 0x00, 0x28,
-    0x75, 0x10,
-    0x95, 0x02,
-    0x81, 0x06,
-    0xC0,
-    0xC0,
+//0x05, 0x0C,        // Usage Page (Consumer)
+//0x09, 0x01,        // Usage (Consumer Control)
+//0xA1, 0x01,        // Collection (Application)
+//0x85, 0x01,        //   Report ID (1)
+//0x15, 0x00,        //   Logical Minimum (0)
+//0x25, 0x01,        //   Logical Maximum (1)
+//0x09, 0x34,        //   Usage (Sleep Mode)
+//0x09, 0x40,        //   Usage (Menu)
+//0x0A, 0x23, 0x02,  //   Usage (AC Home)
+//0x0A, 0x24, 0x02,  //   Usage (AC Back)
+//0x09, 0xE9,        //   Usage (Volume Increment)
+//0x09, 0xEA,        //   Usage (Volume Decrement)
+//0x09, 0xB0,        //   Usage (Play)
+//0x09, 0xB1,        //   Usage (Pause)
+//0x09, 0xB3,        //   Usage (Fast Forward)
+//0x09, 0xB4,        //   Usage (Rewind)
+//0x09, 0xB5,        //   Usage (Scan Next Track)
+//0x09, 0xB6,        //   Usage (Scan Previous Track)
+//0x09, 0xB7,        //   Usage (Stop)
+//0x09, 0xCD,        //   Usage (Play/Pause)
+//0x75, 0x01,        //   Report Size (1)
+//0x95, 0x0E,        //   Report Count (14)
+//0x81, 0x22,        //   Input (Data,Var,Abs,No Wrap,Linear,No Preferred State,No Null Position)
+//0x75, 0x01,        //   Report Size (1)
+//0x95, 0x02,        //   Report Count (2)
+//0x81, 0x02,        //   Input (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position)
+//0xC0,              // End Collection
+//
+//// 55 bytes
+0x05, 0x0C,        // Usage Page (Consumer)
+0x09, 0x01,        // Usage (Consumer Control)
+0xA1, 0x01,        // Collection (Application)
+0x85, 0x01,        //   Report ID (1)
+0x15, 0x00,        //   Logical Minimum (0)
+0x25, 0x01,        //   Logical Maximum (1)
+0x09, 0x34,        //   Usage (Sleep Mode)
+0x09, 0x40,        //   Usage (Menu)
+0x0A, 0x23, 0x02,  //   Usage (AC Home)
+0x0A, 0x24, 0x02,  //   Usage (AC Back)
+0x09, 0xE9,        //   Usage (Volume Increment)
+0x09, 0xEA,        //   Usage (Volume Decrement)
+0x09, 0xB0,        //   Usage (Play)
+0x09, 0xB1,        //   Usage (Pause)
+0x09, 0xB3,        //   Usage (Fast Forward)
+0x09, 0xB4,        //   Usage (Rewind)
+0x09, 0xB5,        //   Usage (Scan Next Track)
+0x09, 0xB6,        //   Usage (Scan Previous Track)
+0x09, 0xB7,        //   Usage (Stop)
+0x09, 0xCD,        //   Usage (Play/Pause)
+0x75, 0x01,        //   Report Size (1)
+0x95, 0x0E,        //   Report Count (14)
+0x81, 0x22,        //   Input (Data,Var,Abs,No Wrap,Linear,No Preferred State,No Null Position)
+0x75, 0x01,        //   Report Size (1)
+0x95, 0x02,        //   Report Count (2)
+0x81, 0x02,        //   Input (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position)
+0xC0,              // End Collection
 
-    0x05, 0x0C,
-    0x09, 0x01,
-    0xA1, 0x01,
-    0x85, 0x02,
-    0x15, 0x00,
-    0x25, 0x01,
-    0x09, 0x34,
-    0x09, 0x40,
-    0x0A, 0x23, 0x02,
-    0x0A, 0x24, 0x02,
-    0x09, 0xE9,
-    0x09, 0xEA,
-    0x09, 0xB0,
-    0x09, 0xB1,
-    0x09, 0xB3,
-    0x09, 0xB4,
-    0x09, 0xB5,
-    0x09, 0xB6,
-    0x09, 0xB7,
-    0x09, 0xCD,
-    0x75, 0x01,
-    0x95, 0x0E,
-    0x81, 0x22,
-    0x75, 0x01,
-    0x95, 0x02,
-    0x81, 0x02,
-    0xC0
+// 55 bytes
 };
+#endif
 
+#if TEST_TAB
+
+//0x0001 息屏
+//0x0002 没反应
+//0x0004 返回桌面
+//0x0008 返回
+//0x0010 vol+
+//0x0020 vol-
+//0x0040 播放
+//0x0080 //苹果手机暂停 安卓鸿蒙没反应
+//0x0100//没反应
+//0x0400 下一曲
+//0x0800 上一曲
+//0x1000 stop
+//0x2000 播放暂停
+#define HID_VOLADD_KEY  0x0010
+#define HID_VOLSUB_KEY  0x0020
+#define HID_STOP_KEY  0x1000 //stop
+#define HID_PP_KEY  0x2000 //播放/暂停
+#define HID_PLAY_KEY  0x0040//播放
+#define HID_PAUSE_KEY  0x0080//苹果手机暂停 安卓鸿蒙没反应
+//#define HID_MUTE_KEY  0x0008
+#define HID_PREV_KEY  0x0800
+#define HID_NEXT_KEY  0x0400
+#else
+//#define HID_VOLADD_KEY             0x0001
+//#define HID_VOLSUB_KEY             0x0002
+//#define HID_PLAY_KEY             0x0100
+//#define HID_PAUSE_KEY                   0x0200
+//#define HID_PP_KEY             0x0004
+//#define CONSUMER_MUTE                   0x0008
+//#define HID_PREV_KEY        0x0010
+//#define HID_NEXT_KEY        0x0020
+//
+////#define CONSUMER_SCAN_FRAME_FORWARD     0x0040
+////#define CONSUMER_SCAN_FRAME_BACK        0x0080
+//const u8 use_hid_descriptor[] = {
+//    0x05, 0x0C,        // Usage Page (Consumer)
+//    0x09, 0x01,        // Usage (Consumer Control)
+//    0xA1, 0x01,        // Collection (Application)
+//    0x85, 0x01,        //   Report ID (1)
+//    0x09, 0xE9,        //   Usage (Volume Increment)
+//    0x09, 0xEA,        //   Usage (Volume Decrement)
+//    0x09, 0xCD,        //   Usage (Play/Pause)
+//    0x09, 0xE2,        //   Usage (Mute)
+//    0x09, 0xB6,        //   Usage (Scan Previous Track)
+//    0x09, 0xB5,        //   Usage (Scan Next Track)
+//    0x09, 0xB3,        //   Usage (Fast Forward)
+//    0x09, 0xB4,        //   Usage (Rewind)
+//    0x15, 0x00,        //   Logical Minimum (0)
+//    0x25, 0x01,        //   Logical Maximum (1)
+//    0x75, 0x01,        //   Report Size (1)
+//    0x95, 0x10,        //   Report Count (16)
+//    0x81, 0x02,        //   Input (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position)
+//    0xC0,              // End Collection
+//    // 35 bytes
+//};
+#define HID_VOLADD_KEY             0x0001
+#define HID_VOLSUB_KEY             0x0002
+#define HID_PP_KEY                 0x0004
+#define CONSUMER_MUTE              0x0008
+#define HID_PREV_KEY               0x0010
+#define HID_NEXT_KEY               0x0020
+#define HID_PLAY_KEY               0x0100
+#define HID_PAUSE_KEY              0x0200
+//#define CONSUMER_SCAN_FRAME_FORWARD     0x0040
+//#define CONSUMER_SCAN_FRAME_BACK        0x0080
+const u8 use_hid_descriptor[] = {
+    0x05, 0x0C,        // Usage Page (Consumer)
+    0x09, 0x01,        // Usage (Consumer Control)
+    0xA1, 0x01,        // Collection (Application)
+    0x85, 0x01,        //   Report ID (1)
+    0x09, 0xE9,        //   Usage (Volume Increment)
+    0x09, 0xEA,        //   Usage (Volume Decrement)
+    0x09, 0xCD,        //   Usage (Play/Pause)
+    0x09, 0xE2,        //   Usage (Mute)
+    0x09, 0xB6,        //   Usage (Scan Previous Track)
+    0x09, 0xB5,        //   Usage (Scan Next Track)
+    0x09, 0xB3,        //   Usage (Fast Forward)
+    0x09, 0xB4,        //   Usage (Rewind)
+    0x09, 0xB0,        //   Usage (Play)
+    0x09, 0xB1,        //   Usage (Pause)
+    0x15, 0x00,        //   Logical Minimum (0)
+    0x25, 0x01,        //   Logical Maximum (1)
+    0x75, 0x01,        //   Report Size (1)
+    0x95, 0x0A,        //   Report Count (10)
+    0x81, 0x02,        //   Input (Data,Var,Abs,No Wrap,Linear,Preferred State,No Null Position)
+    0xC0,              // End Collection
+    // 35 bytes
+};
+#endif
+void edr_hid_send_pp(void)
+{
+    edr_hid_key_deal_test(HID_PP_KEY);
+}
+void edr_hid_send_play(void)
+{
+    edr_hid_key_deal_test(HID_PLAY_KEY);
+}
+void edr_hid_send_pause(void)
+{
+    edr_hid_key_deal_test(HID_PAUSE_KEY);
+}
+void edr_hid_send_voladd(void)
+{
+    edr_hid_key_deal_test(HID_VOLADD_KEY);
+}
+void edr_hid_send_volsub(void)
+{
+    edr_hid_key_deal_test(HID_VOLSUB_KEY);
+}
+void edr_hid_send_prev(void)
+{
+    edr_hid_key_deal_test(HID_PREV_KEY);
+}
+void edr_hid_send_next(void)
+{
+    edr_hid_key_deal_test(HID_NEXT_KEY);
+}
 struct user_hid_consumer_cmd {
     //Bluetooth HID Protocol Message Header Octet
     u8 HIDP_Hdr;
@@ -517,7 +704,8 @@ void user_hid_descriptor_init(void)
 {
 
     //__change_hci_class_type(0x240418);  /*需要更换手机显示图标的可以自己改成以前的值*/
-    user_hid_init();
+//    user_hid_init();
+    user_hid_init(user_hid_interrupt_handler);
     user_hid_sdp_init(use_hid_descriptor, sizeof(use_hid_descriptor));
 }
 
