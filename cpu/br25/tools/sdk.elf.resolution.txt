@@ -3546,7 +3546,7 @@ objs/apps/soundbox/task_manager/app_common.c.o
 -r=objs/apps/soundbox/task_manager/app_common.c.o,key_is_ui_takeover,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,ui_key_msg_post,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,log_print,l
--r=objs/apps/soundbox/task_manager/app_common.c.o,u_del_file,l
+-r=objs/apps/soundbox/task_manager/app_common.c.o,tone_play_by_path,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,u_get_space,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,bt_direct_init,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,bt_direct_close,l
@@ -3559,7 +3559,6 @@ objs/apps/soundbox/task_manager/app_common.c.o
 -r=objs/apps/soundbox/task_manager/app_common.c.o,app_audio_get_max_volume,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,app_audio_volume_down,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,eq_mode_sw,l
--r=objs/apps/soundbox/task_manager/app_common.c.o,tone_play_by_path,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,ui_simple_key_msg_post,l
 -r=objs/apps/soundbox/task_manager/app_common.c.o,app_power_user_event_handler,pl
 -r=objs/apps/soundbox/task_manager/app_common.c.o,app_power_event_handler,l
