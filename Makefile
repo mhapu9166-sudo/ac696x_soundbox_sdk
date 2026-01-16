@@ -143,6 +143,19 @@ DEFINES := \
 
 DEFINES += $(EXT_CFLAGS) # 额外的一些定义
 
+TUYA_AI_INC_ROOT := apps/common/third_party_profile/tuya_protocol_ai
+
+# 使用 wildcard 函数查找各级子目录
+TUYA_AI_INC_DIRS := \
+	$(TUYA_AI_INC_ROOT) \
+	$(wildcard $(TUYA_AI_INC_ROOT)/*) \
+	$(wildcard $(TUYA_AI_INC_ROOT)/*/*) \
+	$(wildcard $(TUYA_AI_INC_ROOT)/*/*/*) \
+	$(wildcard $(TUYA_AI_INC_ROOT)/*/*/*/*) \
+	$(wildcard $(TUYA_AI_INC_ROOT)/*/*/*/*/*)
+
+# 生成头文件搜索路径
+TUYA_AI_INCLUDES += $(foreach dir,$(TUYA_AI_INC_DIRS),-I$(dir))
 # 头文件搜索路径
 INCLUDES := \
 	-Iinclude_lib \
@@ -210,17 +223,19 @@ INCLUDES := \
 	-Iapps/soundbox/smartbox/smartbox_update \
 	-Iapps/soundbox/smartbox/file_transfer \
 	-Iapps/soundbox/smartbox/tuya \
+	-Iapps/soundbox/smartbox/tuya_ai \
 	-Iapps/soundbox/include/ui/color_led \
-	-Iapps/common/third_party_profile/tuya_protocol \
-	-Iapps/common/third_party_profile/tuya_protocol/app/demo \
-	-Iapps/common/third_party_profile/tuya_protocol/app/product_test \
-	-Iapps/common/third_party_profile/tuya_protocol/app/uart_common \
-	-Iapps/common/third_party_profile/tuya_protocol/extern_components/mbedtls \
-	-Iapps/common/third_party_profile/tuya_protocol/port \
-	-Iapps/common/third_party_profile/tuya_protocol/sdk/include \
-	-Iapps/common/third_party_profile/tuya_protocol/sdk/lib \
+	$(TUYA_AI_INCLUDES) \
 	-I$(SYS_INC_DIR) \
 
+
+TUYA_AI_SRC_DIR := apps/common/third_party_profile/tuya_protocol_ai
+# 使用 wildcard 函数递归查找指定目录下的所有 .c 文件
+tuya_ai_c_SRC_FILES := \
+	$(wildcard $(TUYA_AI_SRC_DIR)/*.c) \
+	$(wildcard $(TUYA_AI_SRC_DIR)/*/*.c) \
+	$(wildcard $(TUYA_AI_SRC_DIR)/*/*/*.c) \
+	$(wildcard $(TUYA_AI_SRC_DIR)/*/*/*/*.c) \
 
 # 需要编译的 .c 文件
 c_SRC_FILES := \
@@ -322,40 +337,8 @@ c_SRC_FILES := \
 	apps/common/third_party_profile/jieli/multi_demo/le_multi_client.c \
 	apps/common/third_party_profile/jieli/multi_demo/le_multi_common.c \
 	apps/common/third_party_profile/jieli/multi_demo/le_multi_trans.c \
-	apps/common/third_party_profile/jieli/online_db/online_db_deal.c \
-	apps/common/third_party_profile/jieli/online_db/spp_online_db.c \
-	apps/common/third_party_profile/jieli/trans_data_demo/le_trans_data.c \
-	apps/common/third_party_profile/jieli/trans_data_demo/spp_trans_data.c \
-	apps/common/third_party_profile/tuya_protocol/app/demo/tuya_ble_app_demo.c \
-	apps/common/third_party_profile/tuya_protocol/app/demo/tuya_ota.c \
-	apps/common/third_party_profile/tuya_protocol/app/demo/tuya_usertask.c \
-	apps/common/third_party_profile/tuya_protocol/app/product_test/tuya_ble_app_production_test.c \
-	apps/common/third_party_profile/tuya_protocol/app/uart_common/tuya_ble_app_uart_common_handler.c \
-	apps/common/third_party_profile/tuya_protocol/extern_components/mbedtls/aes.c \
-	apps/common/third_party_profile/tuya_protocol/extern_components/mbedtls/ccm.c \
-	apps/common/third_party_profile/tuya_protocol/extern_components/mbedtls/hmac.c \
-	apps/common/third_party_profile/tuya_protocol/extern_components/mbedtls/md5.c \
-	apps/common/third_party_profile/tuya_protocol/extern_components/mbedtls/sha1.c \
-	apps/common/third_party_profile/tuya_protocol/extern_components/mbedtls/sha256.c \
-	apps/common/third_party_profile/tuya_protocol/port/tuya_ble_port.c \
-	apps/common/third_party_profile/tuya_protocol/port/tuya_ble_port_AD697x.c \
-	apps/common/third_party_profile/tuya_protocol/port/tuya_ble_port_peripheral.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_api.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_bulk_data.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_data_handler.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_event.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_event_handler.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_event_handler_weak.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_feature_weather.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_gatt_send_queue.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_heap.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_main.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_mem.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_mutli_tsf_protocol.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_queue.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_storage.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_unix_time.c \
-	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_utils.c \
+	apps/soundbox/smartbox/tuya_ai/tuya_demo_app.c \
+	$(tuya_ai_c_SRC_FILES) \
 	apps/common/ui/lcd/lcd_ui_api.c \
 	apps/common/ui/lcd_simple/lcd_simple_api.c \
 	apps/common/ui/lcd_simple/ui.c \
@@ -813,7 +796,7 @@ LFLAGS := \
 	include_lib/liba/br25/drc.a \
 	include_lib/liba/br25/DynamicEQ.a \
 	include_lib/liba/br25/VirtualBass.a \
-	apps/common/third_party_profile/tuya_protocol/sdk/lib/libtuya_lib.a \
+	apps/common/third_party_profile/tuya_protocol_ai/vendor_sdk_lib/tuyaos_ble_sdk_lib_for_ac695x.a \
 	include_lib/liba/br25/lib_midi_dec.a \
 	include_lib/liba/br25/btstack.a \
 	include_lib/liba/br25/btctrler.a \

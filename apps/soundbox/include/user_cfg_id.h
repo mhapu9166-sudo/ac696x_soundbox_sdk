@@ -42,6 +42,10 @@
 #define     VM_COLOR_LED_SETTING			 35
 #define     VM_KARAOKE_EQ_SETTING			 36
 
+// #define     CFG_USER_TUYA_INFO_AUTH         30
+// #define     CFG_USER_TUYA_INFO_AUTH_BK      (31)
+// #define     CFG_USER_TUYA_INFO_SYS          32
+// #define     CFG_USER_TUYA_INFO_SYS_BK       33
 // #define 	CFG_FLASH_BREAKPOINT			 29
 // #define 	CFG_USB_BREAKPOINT				 30
 // #define 	CFG_SD0_BREAKPOINT				 31

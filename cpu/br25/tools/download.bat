@@ -13,7 +13,7 @@ set OBJDUMP=C:\JL\pi32\bin\llvm-objdump.exe
 set OBJCOPY=C:\JL\pi32\bin\llvm-objcopy.exe
 set ELFFILE=sdk.elf
 
-REM %OBJDUMP% -D -address-mask=0x1ffffff -print-dbg $1.elf > $1.lst
+%OBJDUMP% -D -address-mask=0x1ffffff -print-dbg sdk.elf > sdk.lst
 %OBJCOPY% -O binary -j .text %ELFFILE% text.bin
 %OBJCOPY% -O binary -j .data %ELFFILE% data.bin
 %OBJCOPY% -O binary -j .data_code %ELFFILE% data_code.bin
@@ -52,7 +52,6 @@ copy .\effect_file\music_base.bin eq_cfg_hw.bin
 
 
 copy /b text.bin+data.bin+data_code.bin+aec.bin+wav.bin+ape.bin+flac.bin+m4a.bin+amr.bin+dts.bin+fm.bin+mp3.bin+wma.bin+bank.bin app.bin
-copy app.bin soundbox\standard\app.bin
-copy br25loader.bin soundbox\standard\br25loader.bin
-
-soundbox\standard\download.bat
+copy app.bin soundbox\ai_single_bank\app.bin
+copy br25loader.bin soundbox\ai_single_bank\br25loader.bin
+soundbox\ai_single_bank\download.bat

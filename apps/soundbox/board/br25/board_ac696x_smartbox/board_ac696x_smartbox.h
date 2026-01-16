@@ -698,8 +698,9 @@ DAC硬件上的连接方式,可选的配置：
 #define    TRANS_DATA_EN             0
 #define	   ANCS_CLIENT_EN			 0
 #define	   BLE_CLIENT_EN 			 0
-#define	   AI_APP_PROTOCOL 			 1
+#define	   AI_APP_PROTOCOL 			 0
 #define    TUYA_DEMO_EN              0
+#define	   TUYA_NEW_DEMO_EN			 1
 #else
 #define    SMART_BOX_EN 			 0
 #define    TRANS_DATA_EN             0

@@ -29,6 +29,9 @@
 #define DEF_BLE_ANCS_ADV				  9
 #define DEF_BLE_DEMO_MULTI                11 //
 #define DEF_BLE_DEMO_TUYA                 12 //
+#define DEF_BLE_DEMO_TUYA_MULTI			  13
+#define DEF_BLE_DEMO_AI_TUYA_DEMO		14
+
 
 //配置选择的demo
 #if TCFG_USER_BLE_ENABLE
@@ -43,6 +46,11 @@
 #define TCFG_BLE_DEMO_SELECT          DEF_BLE_DEMO_ADV_RCSP
 
 
+#elif TUYA_DEMO_EN
+#define TCFG_BLE_DEMO_SELECT          DEF_BLE_DEMO_TUYA
+
+#elif TUYA_NEW_DEMO_EN
+#define TCFG_BLE_DEMO_SELECT          DEF_BLE_DEMO_AI_TUYA_DEMO
 
 #elif BLE_CLIENT_EN
 #define TCFG_BLE_DEMO_SELECT          DEF_BLE_DEMO_CLIENT
