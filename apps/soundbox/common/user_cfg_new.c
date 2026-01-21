@@ -153,7 +153,7 @@ const char *bt_get_local_name()
 
 const char *bt_get_pin_code()
 {
-    return "0000";
+    return "1234";
 }
 
 

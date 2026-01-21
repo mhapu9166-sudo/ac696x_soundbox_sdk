@@ -193,6 +193,26 @@
 EXTERN(
 _start
 
+
+
+
+tws_local_media_sync
+tws_afh_sync
+tws_ci_data
+tws_acl_data_sync
+tws_event_sync
+tws_conn_sync
+tws_lmp_slot_sync
+tws_low_latency
+tws_media_sync
+tws_power_balance
+tws_sync_call
+tws_tx_sync
+tws_link_sync
+
+
+
+
 fat_vfs_ops
 fat_sdfile_fat_ops
 
@@ -238,19 +258,6 @@ cvsd_encoder
 
 
 msbc_encoder
-
-
-
-mp3_encoder
-
-
-
-
-
-
-
-adpcm_encoder
-sbc_encoder
 );
 
 UPDATA_SIZE = 0x80;
@@ -403,6 +410,23 @@ SECTIONS
   *(.cbuf_code)
   *(.fm_data_code)
   . = ALIGN(4);
+
+
+
+
+
+
+  . = ALIGN(4);
+        *(.gpio_ram)
+  . = ALIGN(4);
+        *(.LED_code)
+
+
+
+
+
+
+
   . = ALIGN(4);
 
         __movable_region_start = .;
@@ -1902,10 +1926,10 @@ SECTIONS
      *(.cbuf_const)
   *(.fm_data_const)
 
-
-
-
-
+  . = ALIGN(4);
+        *(.LED_const)
+  . = ALIGN(4);
+        *(.gpio_const_ram)
 
   . = ALIGN(4);
 
@@ -1933,16 +1957,6 @@ SECTIONS
         *(.chargebox_code)
 
         *(.fat_data_code)
-  . = ALIGN(4);
-        *(.gpio_const_ram)
-  . = ALIGN(4);
-        *(.gpio_ram)
-  . = ALIGN(4);
-        *(.LED_code)
-  . = ALIGN(4);
-        *(.LED_const)
-
-
   . = ALIGN(4);
         *(.movable.stub.1)
         *(.movable.stub.2)
@@ -1990,7 +2004,7 @@ SECTIONS
             acl_tx_pool = .;
             *(.bredr_tx_bulk)
 
-            acl_tx_pool_end = acl_tx_pool + (2 * 1024);
+            acl_tx_pool_end = acl_tx_pool + (3 * 1024);
 
 
 
@@ -2008,9 +2022,9 @@ SECTIONS
 
             tws_bulk_pool = .;
 
+            tws_bulk_pool_end = tws_bulk_pool + (2 * 1024);
 
 
-            tws_bulk_pool_end = tws_bulk_pool;
 
             . = tws_bulk_pool_end;
 

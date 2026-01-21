@@ -1665,6 +1665,11 @@ void bt_tws_hci_event_connect()
 #ifndef CONFIG_NEW_BREDR_ENABLE
     tws_remote_state_clear();
 #endif
+    if (gtws.state & BT_TWS_UNPAIRED) {
+            tws_auto_pair_enable = 1;
+            tws_le_acc_generation_init();
+            bt_tws_connect_sibling(6);
+    }
 }
 
 /*----------------------------------------------------------------------------*/
@@ -1746,7 +1751,11 @@ void bt_tws_phone_disconnected()
 
     bt_user_priv_var.auto_connection_counter = 0;
     if (!(gtws.state & BT_TWS_SIBLING_CONNECTED)) {
+        y_printf("**** bt_tws_phone_disconnected: %x\n", gtws.state);
+        user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_ENABLE, 0, NULL);
+        user_send_cmd_prepare(USER_CTRL_WRITE_CONN_ENABLE, 0, NULL);
         bt_tws_connect_and_connectable_switch();
+
     }
 }
 

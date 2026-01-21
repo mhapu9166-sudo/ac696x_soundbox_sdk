@@ -471,6 +471,15 @@ void bt_function_select_init()
 #if (CONFIG_BT_MODE != BT_NORMAL)
     set_bt_enhanced_power_control(1);
 #endif
+
+extern void __set_simple_pair_flag(u8 flag);
+  /*
+   0  需要输入OINCODE
+   1  简易配对
+   */
+ __set_simple_pair_flag(0);
+
+
 }
 
 
@@ -668,6 +677,7 @@ static int bt_hci_event_handler(struct bt_event *bt)
 
     case HCI_EVENT_PIN_CODE_REQUEST :
         log_info("HCI_EVENT_PIN_CODE_REQUEST  \n");
+			bt_hci_event_disconnect(bt);
         bt_send_pair(1);
         break;
     case HCI_EVENT_VENDOR_NO_RECONN_ADDR :
@@ -713,6 +723,9 @@ static int bt_hci_event_handler(struct bt_event *bt)
             bt_hci_event_connection_exist(bt);
             break;
         default:
+			///////////////
+			bt_hci_event_disconnect(bt) ;
+			//////////////
             break;
         }
         break;
