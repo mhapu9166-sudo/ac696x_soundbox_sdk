@@ -69,7 +69,7 @@ int last_enc_file_path_get(char path[64])
     index_str[1] = index % 1000 / 100 + '0';
     index_str[2] = index % 100 / 10 + '0';
     index_str[3] = index % 10 + '0';
-    sprintf(path, "%s%s%s%s", dev_manager_get_root_path_by_logo(logo), REC_FOLDER_NAME"/AC69", index_str, ".WAV");
+    sprintf(path, "%s%s%s%s", dev_manager_get_root_path_by_logo(logo), REC_FOLDER_NAME"/AC69", index_str, ".mp3");
 #endif
     printf("rec file =%s\n", path);
     return 0;

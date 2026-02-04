@@ -31,6 +31,7 @@
 int phone_offset_addr = 0;
 int max_rec_len = 0;
 static int sdfile_rec_index = 0;
+static u8 flash_page_mode_flag = 0;
 
 
 
@@ -147,7 +148,7 @@ void phonefs_mutex_exit(void)       ///<释放信号量
 /*----------------------------------------------------------------------------*/
 u16 phone_recfs_read(RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
 {
-    putchar('r');
+    // putchar('r');
     phonefs_mutex_enter();
     pfs->read(buf, addr, len);
     phonefs_mutex_exit();
@@ -187,6 +188,8 @@ u16 phone_recfs_wirte(RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
 /*----------------------------------------------------------------------------*/
 u16 phone_recfs_wirte_align(RECFILESYSTEM *pfs, u32 addr, u8 *buf, u16 len)
 {
+    return phone_recfs_wirte(pfs, addr, buf, len);
+    
     u32 align_addr = addr % FLASH_PAGE_SIZE;
     u16 rlen = FLASH_PAGE_SIZE - align_addr;
     u16 total_len = len;
@@ -905,6 +908,10 @@ s32 hook_sdfile_rec_write(u8 *buf, u32 addr, u32 len)
 
 void hook_sdfile_rec_erase(u32 addr)
 {
+    if (flash_page_mode_flag) {
+        norflash_erase(IOCTL_ERASE_PAGE, addr);
+        return;
+    }
     norflash_erase(IOCTL_ERASE_SECTOR, addr);
 }
 
@@ -921,8 +928,16 @@ u32 phone_init_recfs(void)
 
 u32 sdfile_rec_init(void)
 {
+    if (boot_info.vm.align == 1) {
+        flash_page_mode_flag = 1;
+    }
     phone_init_recfs();
+    printf("flash_page_mode_flag = %d",flash_page_mode_flag);
+     if (flash_page_mode_flag) {
+        phone_init_nor_fs(&phone_recfs, FS_S_SECTOR, (phone_max_rec_capacity / 256 - 1), 8);
+    } else {
     phone_init_nor_fs(&phone_recfs, FS_S_SECTOR, FS_E_SECTOR, 12);
+    }
     phone_recfs_scan(&phone_recfs);
 #if (VFS_ENABLE == 1)
     if (mount(NULL, "mnt/rec_sdfile", "rec_sdfile", 0, NULL)) {
@@ -940,7 +955,7 @@ u32 sdfile_rec_createfile(void)
 {
     int index;
     y_printf(">>>[test]:goto create\n");
-    phone_recfs_idx_clear(&phone_recfs);
+    //phone_recfs_idx_clear(&phone_recfs);
     index = phone_create_recfile(&phone_recfs, &phone_recfile);
     return index;
 
@@ -1143,6 +1158,7 @@ static int get_filename_by_path(char *filename, char *path)
 
 }
 
+static u8 is_read_only = 0;
 static int sdfile_first_flag = 1;
 static int _sdfile_rec_open(FILE *_file, const char *path, const char *mode)
 {
@@ -1178,6 +1194,7 @@ static int _sdfile_rec_open(FILE *_file, const char *path, const char *mode)
             return 1;
         }
         reg = sdfile_rec_open(index);
+        is_read_only = 1;
         return 0;
     }
     return 0;
@@ -1198,6 +1215,12 @@ static int _sdfile_rec_read(FILE *_file, void *buff, u32 len)
 }
 static int _sdfile_rec_close(FILE *_file)
 {
+    if (is_read_only) {
+        phone_recfs.index.index =  phone_recfile.index.index;
+        phone_recfs.index.sector =  phone_recfile.index.sector;
+        is_read_only = 0;
+        return phone_recfile.w_len;
+    }
     return sdfile_rec_close();
 }
 static int _sdfile_rec_seek(FILE *_file, int offsize, int type)

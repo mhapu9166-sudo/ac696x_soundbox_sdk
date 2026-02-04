@@ -83,15 +83,15 @@ static void record_mic_start(void)
     fmt.coding_type = AUDIO_CODING_MP3; //编码格式：AUDIO_CODING_WAV, AUDIO_CODING_MP3
 #endif/*RECORDER_MIX_EN*/
     fmt.channel = 1;                    //声道数： 1：单声道 2：双声道
-    fmt.cut_head_time = 300;            //录音文件去头时间,单位ms
-    fmt.cut_tail_time = 300;            //录音文件去尾时间,单位ms
-    fmt.limit_size = 3000;              //录音文件大小最小限制， 单位byte
+    fmt.cut_head_time = 0;            //录音文件去头时间,单位ms
+    fmt.cut_tail_time = 0;            //录音文件去尾时间,单位ms
+    fmt.limit_size = 1000;              //录音文件大小最小限制， 单位byte
     fmt.gain = 8;
 #if (TCFG_MIC_EFFECT_ENABLE && (RECORDER_MIX_EN == 0))
     fmt.sample_rate = 16000;            //采样率：8000，16000，32000，44100
     fmt.source = ENCODE_SOURCE_MIX;     //录音输入源
 #else
-    fmt.sample_rate = 44100;            //采样率：8000，16000，32000，44100
+    fmt.sample_rate = 16000;            //采样率：8000，16000，32000，44100
     fmt.source = ENCODE_SOURCE_MIC;     //录音输入源
 #endif//TCFG_MIC_EFFECT_ENABLE
     fmt.err_callback = NULL;
@@ -148,9 +148,11 @@ static void  record_tone_play_end_callback(void *priv, int flag)
         log_e("tone callback task out \n");
         return;
     }
-    switch (index == IDEX_TONE_RECORD) {
+    r_printf("record_tone_play_end_callback %d\n",index);
+    switch (index) {
     case IDEX_TONE_RECORD:
-        log_i("IDEX_TONE_RECORD end\n");
+        r_printf("IDEX_TONE_RECORD end\n");
+        app_task_put_key_msg(KEY_ENC_CHECK,1); 
         break;
     }
 }
@@ -183,6 +185,16 @@ static int record_key_event_opr(struct sys_event *event)
     case KEY_ENC_START:
         log_i("  KEY_ENC_START \n");
         record_key_pp();
+        return true;
+    case KEY_ENC_PLAY:
+        log_i("  KEY_ENC_PLAY \n");
+        record_mic_stop();
+        record_file_play();
+        return true;
+    case KEY_ENC_CHECK:
+        log_i("  KEY_ENC_CHECK \n");
+        record_file_close();
+        record_mic_start();
         return true;
 
 #if 0//(TCFG_MIC_EFFECT_ENABLE)

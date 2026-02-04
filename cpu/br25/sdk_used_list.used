@@ -4,6 +4,10 @@ fat_sdfile_fat_ops
 
 
 sdfile_vfs_ops
+inside_nor_fs_vfs_ops
+
+
+
 sbc_decoder
 
 

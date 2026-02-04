@@ -9,6 +9,7 @@
 #include "clock_cfg.h"
 #include "audio_config.h"
 #include "audio_track.h"
+#include "audio_tomcat.h"
 #define LADC_MIC_BUF_NUM        2
 #define LADC_MIC_CH_NUM         1
 #define LADC_MIC_IRQ_POINTS     256
@@ -408,7 +409,7 @@ void fm_sample_close(void *hdl, u8 source)
 
 /* #define RECORD_PLAYER_DEFULT_SAMPLERATE	(44100L) */
 #define RECORD_PLAYER_DEFULT_SAMPLERATE	(16000L)
-#define RECORD_PLAYER_DEFULT_BITRATE	(128L)
+#define RECORD_PLAYER_DEFULT_BITRATE	(32L)
 #define RECORD_PLAYER_DEFULT_ADPCM_BLOCKSIZE (1024L) //256/512/1024/2048
 #define RECORD_PLAYER_MIXER_CHANNELS		 1     //mixer record single channel
 
@@ -553,12 +554,31 @@ static void adc_output_to_enc(void *priv, s16 *data, int len)
         return ;
     }
 
+    extern int tomcat_rec_deal(s16 *data, u16 len, u8 channels);
+    #include "key_event_deal.h"
+    u8 ret;
+    int wlen;
+    ret = tomcat_rec_deal(data,len,1);
+    if(ret){
+        // void enc_change_status(void *hdl);
+        // enc_change_status(rec_hdl->file);
+        if(ret == TOMCAT_PLAYING){
+            app_task_put_key_msg(KEY_ENC_PLAY,1); 
+        }
+    }
+
     switch (rec_hdl->source) {
     case ENCODE_SOURCE_MIC:
     case ENCODE_SOURCE_LINE0_LR:
     case ENCODE_SOURCE_LINE1_LR:
     case ENCODE_SOURCE_LINE2_LR:
-        pcm2file_enc_write_pcm(rec_hdl->file, data, len * adc_hdl.channel);
+        if(tomcat_pram.workmode != TOMCAT_LISTENING){
+            wlen = pcm2file_enc_write_pcm(rec_hdl->file, data, len * adc_hdl.channel);
+            if((wlen == 0) && (tomcat_pram.workmode == TOMCAT_SPEAKING)){
+                app_task_put_key_msg(KEY_ENC_PLAY,1);
+            }
+        }
+
         break;
     default:
         break;
@@ -600,7 +620,8 @@ int recorder_encode_start(struct record_file_fmt *f)
     struct record_file_fmt fmt;
     u32 cut_tail_size = 0;
     struct record_hdl *rec = NULL;
-
+    r_printf("recorder_encode_start\n");
+    tomcat_pram.workmode = TOMCAT_LISTENING;
     vddiom_set_dynamic(TCFG_VDDIO_DEV_ACCESS_LEVEL);
     memcpy((u8 *)&fmt, (u8 *)f, sizeof(struct record_file_fmt));
     if ((fmt.coding_type == AUDIO_CODING_WAV) || fmt.coding_type == AUDIO_CODING_G726) {

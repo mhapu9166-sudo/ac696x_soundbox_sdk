@@ -40,12 +40,18 @@ void record_file_close(void)
    @note
 */
 /*----------------------------------------------------------------------------*/
+#include "key_event_deal.h"
+static void rec_test(void *priv){
+    app_task_put_key_msg(KEY_ENC_CHECK,1);
+}
+
 static void record_file_play_evt_handler(void *priv, int argc, int *argv)
 {
     /* printf("fun = %s\n", __FUNCTION__); */
     u8 event = (u8)argv[0];
     if (event == AUDIO_DEC_EVENT_END) {
         record_file_close();
+        sys_timeout_add(NULL,rec_test,100);
     }
 }
 

@@ -537,7 +537,7 @@ void audio_encoder_task_close(void)
 #if TCFG_MIC_EFFECT_ENABLE
 #define MIC_ADC_IRQ_POINTS    256 //((MIC_EFFECT_SAMPLERATE/1000)*4)  //不能随便更改
 #else
-#define MIC_ADC_IRQ_POINTS     256
+#define MIC_ADC_IRQ_POINTS     4*1024
 #endif
 #define MIC_ADC_BUFS_SIZE      (MIC_ADC_BUF_NUM * MIC_ADC_IRQ_POINTS)
 

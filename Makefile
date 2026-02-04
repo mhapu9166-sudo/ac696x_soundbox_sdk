@@ -655,6 +655,7 @@ c_SRC_FILES := \
 	cpu/br25/audio_enc/audio_cvp.c \
 	cpu/br25/audio_enc/audio_dongle_codec.c \
 	cpu/br25/audio_enc/audio_enc.c \
+	cpu/br25/audio_enc/audio_tomcat.c \
 	cpu/br25/audio_enc/audio_enc_file.c \
 	cpu/br25/audio_enc/audio_enc_recoder.c \
 	cpu/br25/audio_enc/audio_mic_codec.c \

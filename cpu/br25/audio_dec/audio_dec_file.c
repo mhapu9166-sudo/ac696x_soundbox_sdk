@@ -545,8 +545,8 @@ __open_ok:
 
 #if TCFG_SPEED_PITCH_ENABLE
     static	PS69_CONTEXT_CONF pitch_param;
-    pitch_param.pitchV = 32768;//32767 是原始音调  >32768是音调变高，《32768 音调变低，建议范围20000 - 50000
-    pitch_param.speedV = 40;//>80变快,<80 变慢，建议范围30-130
+    pitch_param.pitchV = 50000;//32767 是原始音调  >32768是音调变高，《32768 音调变低，建议范围20000 - 50000
+    pitch_param.speedV = 80;//>80变快,<80 变慢，建议范围30-130
     pitch_param.sr = dec->file_dec.sample_rate ;
     pitch_param.chn = dec->file_dec.output_ch_num ;
     dec->p_pitchspeed_hdl = open_pitchspeed(&pitch_param, NULL);

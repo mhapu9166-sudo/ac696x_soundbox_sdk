@@ -1038,7 +1038,7 @@ static void dev_manager_task(void *p)
 #endif
 
 #if FLASH_INSIDE_REC_ENABLE
-    set_rec_capacity(512*1024);//需要先设置容量,注意要小于Ini文件设置大小.
+    set_rec_capacity(128*1024);//需要先设置容量,注意要小于Ini文件设置大小.
     _sdfile_rec_init();
 	dev_manager_add("rec_sdfile");
 #endif

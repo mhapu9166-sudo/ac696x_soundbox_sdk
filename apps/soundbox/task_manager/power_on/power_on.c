@@ -62,7 +62,7 @@ static int power_on_init(void)
 #endif
 
 #if TCFG_APP_BT_EN
-    app_task_switch_to(APP_BT_TASK);
+    app_task_switch_to(APP_RECORD_TASK);
 #else
 
 #if TCFG_USB_APPLE_DOCK_EN //苹果iap协议使用pc模式
