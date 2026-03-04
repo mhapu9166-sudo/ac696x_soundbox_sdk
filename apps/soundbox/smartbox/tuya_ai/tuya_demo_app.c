@@ -1189,6 +1189,7 @@ void bt_ble_init(void)
 void bt_ble_exit(void)
 {
     log_info("***** ble_exit******\n");
+    ble_module_enable(0);
 
 }
 

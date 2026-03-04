@@ -2183,6 +2183,8 @@ tuya_ble_status_t tuya_ble_sdk_init(tuya_ble_device_param_t * param_data)
 
     tuya_ble_adv_change();
 
+    // 初始化时，清零记录的回调函数数量，避免反复断开再回连出现判断错误
+    m_callback_numbers = 0;
     tuya_ble_event_init();
 
     tuya_ble_gatt_send_queue_init();
