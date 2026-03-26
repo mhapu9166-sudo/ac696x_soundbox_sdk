@@ -206,15 +206,18 @@ static int linein_sample_mult_sd(void *arg)
     if (linein_dev->ad_channel == (u8)NO_CONFIG_PORT) {
         cur_stu = gpio_read(linein_dev->port) ? false : true;
     } else {
+        u_app_mutex_pend();
         adc_enter_occupy_mode(linein_dev->ad_channel);
         if (adc_occupy_run()) {
             ad_value = adc_get_occupy_value();
             cur_stu = ad_value > linein_dev->ad_vol ? false : true;
             /* printf("\n<%d>\n", ad_value); */
+            // printf("\n<%d>\n", ad_value);
         } else {
             cur_stu = __this->stu;
         }
         adc_exit_occupy_mode();
+        u_app_mutex_post();
     }
 
     /* putchar('A'+cur_stu); */

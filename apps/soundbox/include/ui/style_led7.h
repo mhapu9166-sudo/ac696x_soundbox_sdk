@@ -70,6 +70,7 @@ enum {
 
 
     MENU_RECORD,
+    MENU_ADC_VOL,
 
     MENU_SEC_REFRESH = 0x80,
     MENU_REFRESH,

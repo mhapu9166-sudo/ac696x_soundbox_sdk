@@ -525,6 +525,29 @@ __attribute__((weak)) u8 led7_skip_vm_flag(void)
     return 1;
 }
 
+
+#define DIFFERENCE(A,B) ((A)>(B)?(A)-(B):(B)-(A))
+
+static OS_MUTEX mutex;
+static volatile s32 adc_value = 0;
+#define GPIO_PIN IO_PORTA_06
+#define GPIO_ADC_CH AD_CH_PA6
+void u_io_mult_init(int gpio){
+    //设置复用io状态
+    gpio_set_die(gpio, 0);
+    gpio_set_direction(gpio, 1);
+    gpio_set_pull_down(gpio, 0);
+    gpio_set_pull_up(gpio, 0);//实际使用
+
+    // gpio_set_pull_up(gpio, 1);//测试
+}
+void u_app_mutex_pend(void){
+    os_mutex_pend(&mutex,0);
+}
+
+void u_app_mutex_post(void){
+    os_mutex_post(&mutex);
+}
 /*----------------------------------------------------------------------------*/
 /**@brief   LED扫描函数
    @param   void
@@ -536,6 +559,8 @@ __attribute__((weak)) u8 led7_skip_vm_flag(void)
 AT_LED_CODE
 static void __led7_scan(void *param)
 {
+    static bool get_adc_flag = false;
+    static u32 uptdate_ui = 0;
     static u8 cnt = 0;
     u8 seg, i;
 
@@ -545,6 +570,38 @@ static void __led7_scan(void *param)
     }
 
     __ui_led7_clear_all();
+
+    if(!cnt&&!get_adc_flag){
+        extern int u_adc_enter_occupy_mode(u32 ch);
+        u_io_mult_init(GPIO_PIN);
+        u_app_mutex_pend();
+        if(0==u_adc_enter_occupy_mode(GPIO_ADC_CH)){
+            get_adc_flag = true;
+            return;        
+        }
+        __ui_led7_clear_all();
+    }
+
+    if(get_adc_flag){
+        get_adc_flag = false;
+        s32 value = u_adc_occupy_run();
+        adc_exit_occupy_mode();
+        u_app_mutex_post();
+        delay(35);
+        //获取到的adc值，根据实际情况做滤波
+        if(value>0){
+            //更新adc显示，根据实际情况做滤波
+            if(DIFFERENCE(value,adc_value)>5){//差值大于n，才更新
+                uptdate_ui++;
+                if(uptdate_ui>=5){//5次 都满足更新条件，再更新
+                    adc_value = value;
+                    uptdate_ui = 0;
+                    UI_SHOW_MENU(MENU_ADC_VOL, 5000, adc_value, NULL);
+                }
+            }
+        }
+        // printf("adc_value = %d\n", adc_value);
+    }
 
     /* if (get_vm_statu() && led7_skip_vm_flag()) { */
     /*     return; */
@@ -684,6 +741,9 @@ void *led7_init(const struct led7_platform_data *_data)
     __this->user_data = data;
 
     __ui_led7_clear_all();
+    
+    memset(&mutex, 0, sizeof(mutex));
+    os_mutex_create(&mutex);
 
 #if (TCFG_LED7_RUN_RAM)
     extern void app_timer_led_scan(void (*led_scan)(void *));
@@ -691,6 +751,7 @@ void *led7_init(const struct led7_platform_data *_data)
 #else
     sys_hi_timer_add(NULL, __led7_scan, 2); //2ms
 #endif
+
 
     __this->init = true;
     return (void *)(&LED7_HW);

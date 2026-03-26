@@ -732,3 +732,31 @@ void adc_vbg_init()
     return ;
 }
 //__initcall(adc_vbg_init);
+
+
+int u_adc_enter_occupy_mode(u32 ch){
+    while (JL_ADC->CON & BIT(4)) {
+        return -1;
+    }
+
+    adc_queue[ADC_MAX_CH].ch = ch;
+    cur_ch_value = adc_sample(ch);
+
+    return 0;
+}
+s32 u_adc_occupy_run(void){
+    if (adc_queue[ADC_MAX_CH].ch != -1) {
+        if (_adc_res == (u16) - 1) {
+            // putch('1');
+            return -1;
+        }
+        if (_adc_res == 0) {
+            _adc_res ++;
+        }
+        adc_queue[ADC_MAX_CH].value = _adc_res;
+        _adc_res = cur_ch_value;
+        return adc_queue[ADC_MAX_CH].value;
+    }else{
+        return -2;
+    }
+}

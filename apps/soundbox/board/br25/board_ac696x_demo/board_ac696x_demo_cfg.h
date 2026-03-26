@@ -27,10 +27,10 @@
 #define TCFG_APP_BT_EN			            1
 #define TCFG_APP_MUSIC_EN			        1
 #define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_FM_EN					    0
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -122,7 +122,7 @@
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
 #define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
-#define TCFG_SD0_PORTS						'D'
+#define TCFG_SD0_PORTS						'F'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
 #define TCFG_SD0_DET_IO 					IO_PORT_DM//当SD_DET_MODE为2时有效
@@ -254,9 +254,9 @@
 #define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 LED IO复用，led只能设置蓝灯显示
 #define TCFG_ADKEY_IR_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 红外IO复用
 #define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY 和 LED SPI IO复用
-#define TCFG_ADKEY_PORT                     IO_PORTA_06         //AD按键端口(需要注意选择的IO口是否支持AD功能)
-#define TCFG_ADKEY_AD_CHANNEL               AD_CH_PA6
-#define TCFG_ADKEY_EXTERN_UP_ENABLE         ENABLE_THIS_MOUDLE //是否使用外部上拉
+#define TCFG_ADKEY_PORT                     IO_PORTA_01         //AD按键端口(需要注意选择的IO口是否支持AD功能)
+#define TCFG_ADKEY_AD_CHANNEL               AD_CH_PA1
+#define TCFG_ADKEY_EXTERN_UP_ENABLE         0//ENABLE_THIS_MOUDLE //是否使用外部上拉
 
 #if TCFG_ADKEY_EXTERN_UP_ENABLE
 #define R_UP    220                 //22K，外部上拉阻值在此自行设置
@@ -513,7 +513,7 @@ DAC硬件上的连接方式,可选的配置：
 // #define TCFG_LCD_ST7789VW_ENABLE	        ENABLE_THIS_MOUDLE
 #define TCFG_SPI_LCD_ENABLE                 DISABLE_THIS_MOUDLE //spi lcd开关
 #define TCFG_TFT_LCD_DEV_SPI_HW_NUM			 1// 1: SPI1    2: SPI2 配置lcd选择的spi口
-#define TCFG_LED7_RUN_RAM 					DISABLE_THIS_MOUDLE 	//led7跑ram 不屏蔽中断(需要占据2k附近ram)
+#define TCFG_LED7_RUN_RAM 					1//DISABLE_THIS_MOUDLE 	//led7跑ram 不屏蔽中断(需要占据2k附近ram)
 //*********************************************************************************//
 //                                  时钟配置                                       //
 //*********************************************************************************//
@@ -822,11 +822,11 @@ DAC硬件上的连接方式,可选的配置：
 #else
 #define TCFG_LINEIN_LR_CH					AUDIO_LIN0_LR
 #endif/*RECORDER_MIX_EN*/
-#define TCFG_LINEIN_CHECK_PORT				IO_PORTB_01			// linein检测IO
+#define TCFG_LINEIN_CHECK_PORT				IO_PORTB_06			// linein检测IO
 #define TCFG_LINEIN_PORT_UP_ENABLE        	1					// 检测IO上拉使能
 #define TCFG_LINEIN_PORT_DOWN_ENABLE       	0					// 检测IO下拉使能
-#define TCFG_LINEIN_AD_CHANNEL             	NO_CONFIG_PORT		// 检测IO是否使用AD检测
-#define TCFG_LINEIN_VOLTAGE                	0					// AD检测时的阀值
+#define TCFG_LINEIN_AD_CHANNEL             	AD_CH_PB6		// 检测IO是否使用AD检测
+#define TCFG_LINEIN_VOLTAGE                	900					// AD检测时的阀值
 #if(TCFG_MIC_EFFECT_ENABLE)
 #define TCFG_LINEIN_INPUT_WAY               LINEIN_INPUT_WAY_ANALOG
 #else
@@ -837,7 +837,7 @@ DAC硬件上的连接方式,可选的配置：
 #endif/*RECORDER_MIX_EN*/
 #endif
 #define TCFG_LINEIN_MULTIPLEX_WITH_FM		DISABLE 				// linein 脚与 FM 脚复用
-#define TCFG_LINEIN_MULTIPLEX_WITH_SD		DISABLE 				// linein 检测与 SD cmd 复用
+#define TCFG_LINEIN_MULTIPLEX_WITH_SD		1//DISABLE 				// linein 检测与 SD cmd 复用
 #define TCFG_LINEIN_SD_PORT		            0// 0:sd0 1:sd1     //选择复用的sd
 
 //*********************************************************************************//

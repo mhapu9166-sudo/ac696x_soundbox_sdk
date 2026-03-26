@@ -97,6 +97,19 @@ static void led7_fm_set_freq(void *hd, u32 arg)
 }
 
 
+static void led7_show_adc_volume(void *hd, u32 vol)
+{
+    u8 string[5] = {0};
+    LCD_API *dis = (LCD_API *)hd;
+    dis->lock(1);
+    dis->clear();
+    dis->setXY(0, 0);
+    itoa4(vol, string);
+    // itoa4(u_get_adc_value(), string);
+    dis->show_string(string);
+    // dis->show_string((u8 *)" HI");
+    dis->lock(0);
+}
 
 void ui_common(void *hd, void *private, u8 menu, u32 arg)//公共显示
 {
@@ -108,6 +121,9 @@ void ui_common(void *hd, void *private, u8 menu, u32 arg)//公共显示
     }
 
     switch (menu) {
+    case MENU_ADC_VOL:
+        led7_show_adc_volume(hd, arg );
+        break;
     case MENU_POWER_UP:
         led7_show_hi(hd);
         break;
