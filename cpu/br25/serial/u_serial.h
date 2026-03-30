@@ -24,7 +24,7 @@ typedef struct _SERIAL_INFO_{
     uart_bus_t * udev;
 
     void (*task)(void *arg);
-    void (*rx_code)(u8 *buff,u16 len);//串口接收处理
+    void (*rx_code)(void *arg,u8 *buff,u16 len);//串口接收处理
 }SERIAL_DIR_INFO;
 
 
@@ -68,5 +68,13 @@ int u_serial_init(void);
  */
 void u_serial_close(void);
 
+/**
+ * @brief 发送串口数据
+ * 
+ * @param index 串口索引
+ * @param buf 发送的数据
+ * @param len 发送数据的长度
+ */
+void u_serial_send_data(int index,u8 *buf, u32 len);
 // void u_serial_data_rx_handler(struct device_event *dev);
 #endif
