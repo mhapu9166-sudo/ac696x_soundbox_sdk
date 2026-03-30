@@ -26,11 +26,11 @@
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
 #define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_LINEIN_EN					0
+#define TCFG_APP_FM_EN					    0
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -121,7 +121,7 @@
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						0//ENABLE_THIS_MOUDLE
 #define TCFG_SD0_PORTS						'D'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
@@ -157,7 +157,7 @@
 //                                 USB 配置                                        //
 //*********************************************************************************//
 #define TCFG_PC_ENABLE						TCFG_APP_PC_EN//PC模块使能
-#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U盘模块使能
+#define TCFG_UDISK_ENABLE					0//ENABLE_THIS_MOUDLE//U盘模块使能
 #define TCFG_HOST_AUDIO_ENABLE				DISABLE_THIS_MOUDLE
 #define TCFG_HID_HOST_ENABLE				DISABLE_THIS_MOUDLE
 #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
@@ -250,7 +250,7 @@
 //*********************************************************************************//
 //                                 adkey 配置                                      //
 //*********************************************************************************//
-#define TCFG_ADKEY_ENABLE                   ENABLE_THIS_MOUDLE//是否使能AD按键
+#define TCFG_ADKEY_ENABLE                   0//ENABLE_THIS_MOUDLE//是否使能AD按键
 #define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 LED IO复用，led只能设置蓝灯显示
 #define TCFG_ADKEY_IR_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 红外IO复用
 #define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY 和 LED SPI IO复用
@@ -456,16 +456,16 @@ DAC硬件上的连接方式,可选的配置：
  */
 #define TCFG_SUPPORT_MIC_CAPLESS			ENABLE_THIS_MOUDLE
 //省电容MIC使能
-#define TCFG_MIC_CAPLESS_ENABLE				DISABLE_THIS_MOUDLE
+#define TCFG_MIC_CAPLESS_ENABLE				1//DISABLE_THIS_MOUDLE
 //AudioEffects代码链接管理
-#define AUDIO_EFFECTS_DRC_AT_RAM			0
+#define AUDIO_EFFECTS_DRC_AT_RAM			1
 #define AUDIO_EFFECTS_REVERB_AT_RAM			0
-#define AUDIO_EFFECTS_ECHO_AT_RAM			0
+#define AUDIO_EFFECTS_ECHO_AT_RAM			1
 #define AUDIO_EFFECTS_AFC_AT_RAM			0
-#define AUDIO_EFFECTS_EQ_AT_RAM				0
-#define AUDIO_EFFECTS_NOISEGATE_AT_RAM		0
-#define AUDIO_EFFECTS_MIC_EFFECT_AT_RAM		0
-#define AUDIO_EFFECTS_MIC_STREAM_AT_RAM		0
+#define AUDIO_EFFECTS_EQ_AT_RAM				1
+#define AUDIO_EFFECTS_NOISEGATE_AT_RAM		1
+#define AUDIO_EFFECTS_MIC_EFFECT_AT_RAM		1
+#define AUDIO_EFFECTS_MIC_STREAM_AT_RAM		1
 #define AUDIO_EFFECTS_DEBUG_AT_RAM			0
 #define AUDIO_EFFECTS_SURROUND_AT_RAM       0
 #define AUDIO_EFFECTS_VBASS_AT_RAM          0
@@ -572,19 +572,19 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_AUDIO_MIC_EFFECT_POST_EQ_ENABLE	0	  //MIC音效后置EQ使能(includes DRC)
 
 
-#define EQ_SECTION_MAX                      20//eq 段数
+#define EQ_SECTION_MAX                      10//eq 段数
 #define TCFG_DYNAMIC_EQ_ENABLE              0     //动态eq使能，接在eq后，需输入32bit位宽数据
 #endif//TCFG_EQ_ENABLE
 
-#define TCFG_DRC_ENABLE						0 	  //DRC 总使能
+#define TCFG_DRC_ENABLE						1 	  //DRC 总使能
 #define TCFG_AUDIO_MDRC_ENABLE              0     //多带drc使能  0:关闭多带drc，  1：使能多带drc  2：使能多带drc 并且 多带drc后再做一次全带的drc
 #if TCFG_DRC_ENABLE
-#define TCFG_BT_MUSIC_DRC_ENABLE            1     //支持蓝牙音乐DRC
-#define TCFG_MUSIC_MODE_DRC_ENABLE          1     //支持音乐模式DRC
-#define TCFG_LINEIN_MODE_DRC_ENABLE         1     //支持LINEIN模式DRC
+#define TCFG_BT_MUSIC_DRC_ENABLE            0     //支持蓝牙音乐DRC
+#define TCFG_MUSIC_MODE_DRC_ENABLE          0     //支持音乐模式DRC
+#define TCFG_LINEIN_MODE_DRC_ENABLE         0     //支持LINEIN模式DRC
 #define TCFG_FM_MODE_DRC_ENABLE             0     //支持FM模式DRC
-#define TCFG_SPDIF_MODE_DRC_ENABLE          1     //支持SPDIF模式DRC
-#define TCFG_PC_MODE_DRC_ENABLE             1     //支持PC模式DRC
+#define TCFG_SPDIF_MODE_DRC_ENABLE          0     //支持SPDIF模式DRC
+#define TCFG_PC_MODE_DRC_ENABLE             0     //支持PC模式DRC
 #define TCFG_AUDIO_OUT_DRC_ENABLE			0 	  //高低音EQ后的drc
 #define TCFG_PHONE_DRC_ENABLE               0     //支持通话近端DRC(下行drc)
 #endif//TCFG_DRC_ENABLE
@@ -595,7 +595,7 @@ DAC硬件上的连接方式,可选的配置：
 //                          新音箱配置工具 && 调音工具                             //
 //*********************************************************************************//
 #define TCFG_SOUNDBOX_TOOL_ENABLE			DISABLE		  	//是否支持音箱在线配置工具
-#define TCFG_EFFECT_TOOL_ENABLE				DISABLE		  	//是否支持在线音效调试,使能该项还需使能EQ总使能TCFG_EQ_ENABL,
+#define TCFG_EFFECT_TOOL_ENABLE				1//DISABLE		  	//是否支持在线音效调试,使能该项还需使能EQ总使能TCFG_EQ_ENABL,
 #define TCFG_NULL_COMM						0				//不支持通信
 #define TCFG_UART_COMM						1				//串口通信
 #define TCFG_USB_COMM						2				//USB通信
@@ -637,8 +637,8 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  混响配置                                   //
 //*********************************************************************************//
-#define TCFG_MIC_EFFECT_ENABLE       0//DISABLE
-#define TCFG_MIC_EFFECT_START_DIR    0//开机直接启动混响
+#define TCFG_MIC_EFFECT_ENABLE       1//DISABLE
+#define TCFG_MIC_EFFECT_START_DIR    1//开机直接启动混响
 
 #define MIC_EFFECT_REVERB             1//混响
 #define MIC_EFFECT_ECHO               2//回声
@@ -726,9 +726,9 @@ DAC硬件上的连接方式,可选的配置：
 //                                  系统配置                                         //
 //*********************************************************************************//
 #define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
-#define TCFG_SYS_LVD_EN						1   //电量检测使能
+#define TCFG_SYS_LVD_EN						0   //电量检测使能
 #define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
-#define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
+#define TWFG_APP_POWERON_IGNORE_DEV         4//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 
 #define TCFG_AUDIO_DEC_OUT_TASK				0	// 解码使用单独任务做输出
 

@@ -1179,8 +1179,9 @@ void *mic_eq_open(u32 sample_rate, u8 ch_num, u8 eq_name)
     parm.channels = ch_num;
     if ((eq_name == AEID_MIC_EQ0) || (eq_name == AEID_MIC_EQ4)) {
         /* parm.out_32bit = 1;//32bit位宽输出 */ //696默认使用16bitEQ
+        parm.out_32bit = 1;//32bit位宽输出
     }
-    parm.no_wait = 0;//同步方式
+    parm.no_wait = 1;//同步方式
     parm.cb = eq_get_filter_info;
     parm.sr = sample_rate;
     parm.eq_name = eq_name;

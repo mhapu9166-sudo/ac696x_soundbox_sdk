@@ -277,7 +277,7 @@ RAM_SIZE = RAM_END - RAM_BEGIN;
 MIC_EFFECT_EQ_SECTION = 3;
 
 
-EQ_SECTION_NUM = 20 +MIC_EFFECT_EQ_SECTION;
+EQ_SECTION_NUM = 25 +MIC_EFFECT_EQ_SECTION;
 MEMORY
 {
 
@@ -398,11 +398,36 @@ SECTIONS
         adapter_encoder_begin = .;
         KEEP(*(.adapter_encoder))
         adapter_encoder_end = .;
+
+
+      *(.usr_timer_const)
+     *(.timer_const)
+     *(.cbuf_const)
+  *(.fm_data_const)
+  . = ALIGN(4);
+
   *(.usr_timer_code)
   *(.timer_code)
   *(.cbuf_code)
   *(.fm_data_code)
   . = ALIGN(4);
+
+
+
+
+
+
+  . = ALIGN(4);
+        *(.gpio_ram)
+  . = ALIGN(4);
+        *(.LED_code)
+
+  . = ALIGN(4);
+        *(.LED_const)
+  . = ALIGN(4);
+        *(.gpio_const_ram)
+
+
   . = ALIGN(4);
 
         __movable_region_start = .;
@@ -750,7 +775,7 @@ SECTIONS
   . = ALIGN(4);
         *(.pcm_code)
 
-
+        *(.pcm_const)
 
 
 
@@ -954,8 +979,8 @@ SECTIONS
   *(.audio_eq_const)
   *(.eq_run_code)
 
-  *(.hw_eq_code)
-  *(.hw_eq_const)
+
+
 
   *(.audio_drc_code)
   *(.audio_drc_const)
@@ -963,8 +988,8 @@ SECTIONS
   *(.sw_drc_code)
   *(.drc_code)
 
-  *(.sw_drc_const)
-  *(.drc_const)
+
+
 
   *(.crossOver_code)
   *(.crossOver_const)
@@ -983,18 +1008,6 @@ SECTIONS
   *(.notchhowling_const)
   *(.notchhowling_sparse_code)
   *(.notchhowling_sparse_const)
-
-
-
-  *(.audio_noisegate_code)
-  *(.audio_noisegate_const)
-
-  *(.noisegate_code)
-  *(.noisegate_const)
-  *(.noisegate_sparse_code)
-  *(.noisegate_sparse_const)
-
-
   *(.audio_output_dac_code)
   *(.audio_output_dac_const)
   *(.audio_pemafrow_code)
@@ -1051,7 +1064,7 @@ SECTIONS
   *(.audio_dec_file_const)
   *(.audio_dec_pcm_code)
 
-
+  *(.audio_dec_pcm_const)
 
   *(.audio_resample_code)
   *(.audio_resample_const)
@@ -1076,7 +1089,7 @@ SECTIONS
   *(.audio_cfifo_const)
   *(.audio_track_code)
 
-
+  *(.audio_track_const)
 
   *(.audio_adc_code)
   *(.audio_adc_const)
@@ -1211,16 +1224,6 @@ SECTIONS
   *(.dynamic_eq_sparse_const)
      *(.dynamic_eq_detect_sparse_code)
   *(.dynamic_eq_detect_sparse_const)
-
-
-  *(.audio_mic_effect_const)
-  *(.audio_mic_effect_code)
-
-
-  *(.audio_mic_stream_const)
-  *(.audio_mic_stream_code)
-
-
   *(.audio_effect_adj_const)
   *(.audio_effect_adj_code)
 
@@ -1862,6 +1865,10 @@ SECTIONS
         . = ALIGN(4);
   *(.non_volatile_ram)
   . = ALIGN(32);
+
+        *(.usb_cdc_dma)
+        *(.usb_config_var)
+        *(.cdc_var)
     } > ram0
 
 
@@ -1878,13 +1885,6 @@ SECTIONS
         media_data_code_start = .;
         . = ALIGN(4);
   *(.sbc_eng_code)
-
-
-        *(.pcm_const)
-
-  *(.audio_dec_pcm_const)
-  *(.audio_track_const)
-
         . = ALIGN(4);
 
 
@@ -1892,29 +1892,33 @@ SECTIONS
 
 
         AudioEffects_data_code_begin = .;
+  *(.sw_drc_const)
+  *(.drc_const)
+  *(.hw_eq_code)
+  *(.hw_eq_const)
+
+
+
+  *(.audio_noisegate_code)
+  *(.audio_noisegate_const)
+
+  *(.noisegate_code)
+  *(.noisegate_const)
+  *(.noisegate_sparse_code)
+  *(.noisegate_sparse_const)
+
+
+
+  *(.audio_mic_effect_const)
+  *(.audio_mic_effect_code)
+
+
+
+  *(.audio_mic_stream_const)
+  *(.audio_mic_stream_code)
         AudioEffects_data_code_end = .;
         AudioEffects_data_code_size = AudioEffects_data_code_end - AudioEffects_data_code_begin;
         media_data_code_end = .;
-
-
-      *(.usr_timer_const)
-     *(.timer_const)
-     *(.cbuf_const)
-  *(.fm_data_const)
-
-
-
-
-
-
-  . = ALIGN(4);
-
-
-
-
-
-
-
   . = ALIGN(4);
         __app_movable_slot_start = .;
         *(.movable.slot.1)
@@ -1933,16 +1937,6 @@ SECTIONS
         *(.chargebox_code)
 
         *(.fat_data_code)
-  . = ALIGN(4);
-        *(.gpio_const_ram)
-  . = ALIGN(4);
-        *(.gpio_ram)
-  . = ALIGN(4);
-        *(.LED_code)
-  . = ALIGN(4);
-        *(.LED_const)
-
-
   . = ALIGN(4);
         *(.movable.stub.1)
         *(.movable.stub.2)
@@ -2131,11 +2125,11 @@ SECTIONS
    *(.fm_mem)
    *(.linein_pcm_mem)
 
-            . = ALIGN(4);
-            __fm_overlay_movable_saddr = .;
-            *(.fm_overlay_movable_code)
-            __fm_overlay_movable_eaddr = __fm_overlay_movable_saddr + (0x3330 + 0x100);
-            . = __fm_overlay_movable_eaddr;
+
+
+
+
+
 
   }
         .overlay_pc
