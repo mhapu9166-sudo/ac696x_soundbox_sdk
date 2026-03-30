@@ -110,7 +110,7 @@ void u_comm_gpio_set(u32 gpio,GPIO_CTL ctl,int delay_cnt){
  * @param buff rx buff
  * @param len rx read data leng
  */
-static void u_serial_dir_rx_code(u8 *buff,u16 len){
+static void u_serial_dir_rx_code(void *arg,u8 *buff,u16 len){
     log_debug();
     for(int i=0;i<len;i++){
         my_put_u8hex(buff+i);
@@ -124,7 +124,7 @@ static void u_serial_dir_rx_code(u8 *buff,u16 len){
  * @param buf 发送的数据
  * @param len 发送数据的长度
  */
-static void u_uart_send_data(void *arg,u8 *buf, u32 len){
+void u_serial_send_data_dir(void *arg,u8 *buf, u32 len){
     SERIAL_DIR_INFO * info_dir=arg;
 	if(info_dir && info_dir->udev && len<=info_dir->buff->leng_tx){
         g_printf("uart send data len=%d",len);
@@ -149,9 +149,9 @@ static void u_task(void *arg){
         // memcpy(info_dir->buff->pTxBuffe,info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
         // uart_bus->write(info_dir->buff->pTxBuffe,info_dir->packer_rx.length);
         if(info_dir->rx_code){
-            info_dir->rx_code(info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
+            info_dir->rx_code(arg,info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
         }else{
-            u_serial_dir_rx_code(info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
+            u_serial_dir_rx_code(arg,info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
         }
     }
 }
@@ -257,9 +257,9 @@ void u_serial_dir_event_handler(struct sys_event *e){
     }
 
     if(info_dir->rx_code){
-        info_dir->rx_code(info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
+        info_dir->rx_code(info_dir,info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
     }else{
-        u_serial_dir_rx_code(info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
+        u_serial_dir_rx_code(info_dir,info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
     }
     return;
 }

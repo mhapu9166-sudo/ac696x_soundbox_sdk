@@ -285,7 +285,15 @@ RAM_SIZE = RAM_END - RAM_BEGIN;
 MIC_EFFECT_EQ_SECTION = 3;
 
 
-EQ_SECTION_NUM = 20 +MIC_EFFECT_EQ_SECTION;
+
+
+EQ_SECTION_NUM = 10+MIC_EFFECT_EQ_SECTION;
+
+
+
+
+
+
 MEMORY
 {
 
@@ -1986,7 +1994,7 @@ SECTIONS
             acl_tx_pool = .;
             *(.bredr_tx_bulk)
 
-            acl_tx_pool_end = acl_tx_pool + (3 * 1024);
+            acl_tx_pool_end = acl_tx_pool + (0);
 
 
 
@@ -1995,7 +2003,7 @@ SECTIONS
             acl_rx_pool = .;
             *(.bredr_rx_bulk)
 
-            acl_rx_pool_end = acl_rx_pool + (12 * 1024);
+            acl_rx_pool_end = acl_rx_pool + (0);
 
 
 
@@ -2004,9 +2012,9 @@ SECTIONS
 
             tws_bulk_pool = .;
 
+            tws_bulk_pool_end = tws_bulk_pool + (0);
 
 
-            tws_bulk_pool_end = tws_bulk_pool;
 
             . = tws_bulk_pool_end;
 

@@ -13,13 +13,13 @@
 #include "u_debug.h"
 
 #ifdef U_SERIAL_MODE_EN
-static void u_serial_rx_code(u8 *buff,u16 len);
+static void u_serial_rx_code(void *arg,u8 *buff,u16 len);
 SERIAL_DIR_INFO info_serial[]={
     [0]={
     .en=true,
     .name=U_UART_TASK_1,
-    .rx={.mult=NO_CONFIG_PORT,.pro=IO_PORTB_05},
-    .tx={.mult=NO_CONFIG_PORT,.pro=NO_CONFIG_PORT},
+    .rx={.mult=NO_CONFIG_PORT,.pro=IO_PORTA_04},
+    .tx={.mult=NO_CONFIG_PORT,.pro=IO_PORTB_04},
     .baud=115200,
     .timeout=5,
     .mode=SERIAL_MODE_TASK,
@@ -44,12 +44,33 @@ SERIAL_DIR_INFO info_serial[]={
  * @param buff rx buff
  * @param len rx read data leng
  */
-static void u_serial_rx_code(u8 *buff,u16 len){
+static void u_serial_rx_code(void *arg,u8 *buff,u16 len){
+    SERIAL_DIR_INFO * info_dir=arg;
+    
+    //回显
+    if(NO_CONFIG_PORT!=info_dir->tx.pro){
+        memcpy(info_dir->buff->pTxBuffe,info_dir->buff->pRxBuffe,info_dir->packer_rx.length);
+        info_dir->udev->write(info_dir->buff->pTxBuffe,info_dir->packer_rx.length);
+    }
+
     //malloc 方法在消息池已经爆掉的情况下有改了导致内存没有free掉
     char *rbuff=malloc(len);
     memcpy(rbuff,buff,len);
     int ret=app_task_put_usr_msg(APP_MSG_USER, 2,len,rbuff);
     if(ret)free(rbuff);
+}
+
+/**
+ * @brief 发送数据
+ * 
+ * @param index 那个串口发送
+ * @param buf 数据
+ * @param len 数据长度
+ * 
+ */
+ void u_serial_send_data(int index,u8 *buf, u32 len){
+    if(index<0 || index>=MY_SIZE(info_serial) || !info_serial[index].en)return;
+    u_serial_send_data_dir(&info_serial[index],buf,len);
 }
 
 /**
@@ -61,6 +82,7 @@ int u_serial_init(void){
 
     #ifdef U_SERIAL_MODE_EN
     log_debug("u serial init ling ----serial number=%d",MY_SIZE(info_serial));
+    sys_clk_set(192*1000000);
     for(int i=0;i<MY_SIZE(info_serial);i++){
         u_serial_dir_open(&info_serial[i]);
     }
@@ -70,8 +92,6 @@ int u_serial_init(void){
     #endif
     return 0;
 }
-
-
 
 /**
  * @brief 串口io设置为io输入下来

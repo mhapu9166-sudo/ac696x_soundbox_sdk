@@ -52,9 +52,19 @@ static void  lcd_ui_power_on()
     sys_timeout_add(NULL, lcd_ui_power_on_timeout, 1000);
 #endif
 }
-
+#include "u_serial.h"
+void u_serial_power_test(void *arg){
+    static int count=0;
+    count++;
+    u8 string[32]={0};
+    sprintf(string,"power test %d\r\n",count);
+    u32 len=sizeof(string);
+    u_serial_send_data(0,string,len);
+}
 static int power_on_init(void)
 {
+    sys_timer_add(NULL,u_serial_power_test,1000);
+    return 0;
     ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
 #if (TCFG_SPI_LCD_ENABLE)
     lcd_ui_power_on();//由ui决定切换的模式
@@ -145,6 +155,14 @@ void app_poweron_task()
             if (poweron_sys_event_handler((struct sys_event *)(msg + 1)) == false) {
                 app_default_event_deal((struct sys_event *)(&msg[1]));    //由common统一处理
             }
+            break;
+        case APP_MSG_USER:
+            // printf("APP_MSG_USER 0x%x 0x%x",msg[1],msg[2]);
+            char *buff=msg[2];
+            int len=msg[1];
+            put_buf(buff,len);
+            free(buff);
+            // tone_play_by_path(TONE_BT_CONN, 1);
             break;
         default:
             break;
