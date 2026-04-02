@@ -104,6 +104,7 @@ enum {
     JL_OPCODE_ONE_FILE_DELETE = 0x23,//删除一个文件
     JL_OPCODE_ONE_FILE_TRANS_BACK = 0x24,//回传一个文件
     JL_OPCODE_ALARM_EXTRA = 0x25,
+    JL_OPCODE_GET_DEVICE_STATUS = 0x26, ////获取设备状态， 读取TF卡容量，已使用容量等
 
     JL_OPCODE_GET_MD5 = 0xD4,
     JL_OPCODE_LOW_LATENCY_PARAM = 0xD5,

@@ -46,6 +46,7 @@ const int VIRFAT_FLASH_ENABLE = 1;
 const int VIRFAT_FLASH_ENABLE = 0;
 #endif
 
+// 传输文件功能需要打开以下配置
 const int FATFS_LONG_NAME_ENABLE = 0;
 const int FATFS_RENAME_ENABLE = 0;
 const int FATFS_FGET_PATH_ENABLE = 0;

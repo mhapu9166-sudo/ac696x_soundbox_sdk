@@ -267,6 +267,12 @@ static u32 common_function_attr_dev_info_get(void *priv, u8 attr, u8 *buf, u16 b
         dev_info.status |= BIT(BS_SD1);
         dev_info.sd1_handle = app_htonl((u32)BS_SD1);
     }
+    //  把flash当做 SD1 传输文件的设备，根据需要打开
+    // if (dev_manager_get_root_path_by_logo("fat_nor")) {
+    //     printf("dev [fat_nor] online\n");
+    //     dev_info.status |= BIT(BS_SD1);
+    //     dev_info.sd1_handle = app_htonl((u32)BS_SD1);
+    // }
 #endif
 
     extern int linein_app_check(void);

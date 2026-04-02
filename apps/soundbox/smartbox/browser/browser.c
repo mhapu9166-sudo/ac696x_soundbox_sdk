@@ -27,6 +27,7 @@ static const char *dev_logo[] = {
     [BS_UDISK] = "udisk0",
     [BS_SD0] = "sd0",
     [BS_SD1] = "sd1",
+    //[BS_SD1] = "fat_nor", // 把flash当做 SD1 传输文件的设备,根据需要打开
     [BS_FLASH] = "flash",
 };
 
