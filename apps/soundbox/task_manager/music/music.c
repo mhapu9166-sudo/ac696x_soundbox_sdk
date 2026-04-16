@@ -599,17 +599,10 @@ static int music_key_event_opr(struct sys_event *event)
         log_i("KEY_MUSIC_PLAYER_START !!\n");
         app_status_handler(APP_STATUS_MUSIC_PLAY);
 
-        dev_manager_set_valid_by_logo("fat_nor",1);
-        dev_manager_set_active_by_logo("fat_nor");
-        {
-        FILE * fopen(const char * path,const char * mode);
-        int fwrite(FILE *file, void *buf, u32 len);
-        int fclose(FILE *file);
-        
-        FILE *file=fopen("storage/fat_nor/C/1.txt","w+");
-        fwrite(file,"cccdsafasl",strlen("cccdsafasl"));
-        fclose(file);
-        }
+		//激活外挂flash设备，并播放
+        // dev_manager_set_valid_by_logo("fat_nor",1);
+        // dev_manager_set_active_by_logo("fat_nor");
+
         app_task_switch_to(APP_MUSIC_TASK);
         // music_player_play_by_path((char *)"fat_nor", "/bt.mp3");///this is a demo
         music_player_play_by_path((char *)"fat_nor", "bt.mp3");///this is a demo

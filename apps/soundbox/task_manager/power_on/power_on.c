@@ -93,6 +93,38 @@ void u_del_file(void *p){
     file_manager_delete_dir("udisk0",path,sizeof(path));
     #endif
 }
+
+#if TCFG_NOR_FAT
+#define DEV_LOGO "fat_nor"
+#elif TCFG_NOR_FS
+#define DEV_LOGO "res_nor"
+#endif
+#define DEV_PATH "storage/" DEV_LOGO "/C/"
+void u_test_file(void){
+    // return ;
+    //dev_manager_set_valid_by_logo(DEV_LOGO,1);
+    //dev_manager_set_active_by_logo(DEV_LOGO);
+    {
+        FILE * fopen(const char * path,const char * mode);
+        int fwrite(FILE *file, void *buf, u32 len);
+        int fclose(FILE *file);
+        
+        printf("u_test_file  PATH=%s\n",DEV_PATH);
+        char path[128]={0};
+        sprintf(path,"%s1.txt",DEV_PATH);
+        // strcpy(path,DEV_PATH);
+        // strcat(path,"1.txt");
+        FILE *file=fopen(path,"w+");
+        if(file==NULL){
+            printf("u_test_file  err open file %s\n",path);
+            return ;
+        }
+        #define WRITE_TXT "oo444444oocccdsafasl"
+        fwrite(file,WRITE_TXT,strlen(WRITE_TXT));
+        printf("-------------------open ok\n");
+        fclose(file);
+    }
+}
 static int power_on_init(void)
 {
     void dev_manager_set_valid_by_logo(char *logo, u8 flag);
@@ -187,6 +219,8 @@ void app_poweron_task()
 
     UI_SHOW_MENU(MENU_POWER_UP, 0, 0, NULL);
 
+    u_test_file();
+    
     int err =  tone_play_with_callback_by_name(tone_table[IDEX_TONE_POWER_ON], 1, tone_play_end_callback, (void *)IDEX_TONE_POWER_ON);
     /* if (err) { //提示音没有,播放失败，直接init流程 */
     /* power_on_init(); */
