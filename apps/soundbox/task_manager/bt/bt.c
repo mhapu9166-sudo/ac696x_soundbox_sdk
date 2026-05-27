@@ -420,7 +420,8 @@ void bt_function_select_init()
     //authentication_requirements: 0:not protect  1 :protect
     __set_simple_pair_param(3, 0, 2);
 
-
+    extern void __set_simple_pair_flag(u8 flag); 
+    __set_simple_pair_flag(0);
 #if (USER_SUPPORT_PROFILE_PBAP==1)
     ////设置蓝牙设备类型
     __change_hci_class_type(BD_CLASS_CAR_AUDIO);
@@ -522,6 +523,16 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
     case BT_STATUS_FIRST_CONNECTED:
         log_info("BT_STATUS_CONNECTED\n");
         bt_status_connect(bt);
+#ifdef CONFIG_DEBUG_ENABLE
+        extern u8* get_last_device_connect_linkkey(u16 * len);
+        u8* test_linkkey;
+        u16 test_linkkey_len = 16;
+        test_linkkey = get_last_device_connect_linkkey(&test_linkkey_len);
+        if (test_linkkey) {
+            printf("test_linkkey================\n");
+            put_buf(test_linkkey, test_linkkey_len);
+        }
+#endif
         break;
     case BT_STATUS_FIRST_DISCONNECT:
     case BT_STATUS_SECOND_DISCONNECT:
