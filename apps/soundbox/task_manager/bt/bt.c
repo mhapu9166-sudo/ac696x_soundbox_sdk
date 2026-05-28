@@ -932,6 +932,13 @@ int bt_key_event_handler(struct sys_event *event)
     }
 
     switch (key_event) {
+#if TCFG_EBIKE_VI_KEY_ENABLE
+    case KEY_TEST_DEMO_2:
+        log_info("KEY_TEST_DEMO_2 \n");
+        extern void ble_hid_key_deal_test(u16 key_msg);
+        ble_hid_key_deal_test(0x0001);
+        break;
+#endif
 
     case  KEY_MUSIC_PP:
         log_info("   KEY_MUSIC_PP  \n");

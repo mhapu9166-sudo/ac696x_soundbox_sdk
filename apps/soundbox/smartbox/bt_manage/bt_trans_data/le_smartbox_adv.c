@@ -45,6 +45,10 @@
 #include "le_smartbox_module.h"
 #include "smartbox_rcsp_manage.h"
 #include "bt/bt_tws.h"
+#include "le_common.h"
+#if TCFG_EBIKE_VI_KEY_ENABLE
+#include "le_ebike_vi_key.h"
+#endif
 
 #include "asm/charge.h"
 
@@ -68,6 +72,8 @@ static u32 ble_timer_handle = 0;
 u16 sibling_ver_info = 0;
 
 #define BLE_TIMER_SET (500)
+
+extern char *smartbox_get_gap_name(void);
 
 struct _bt_adv_handle {
 
@@ -120,6 +126,28 @@ static void rcsp_adv_fill_mac_addr(u8 *mac_addr_buf)
 
 int smartbox_make_set_adv_data(void)
 {
+#if TCFG_EBIKE_VI_KEY_ENABLE
+    u8 offset = 0;
+    u8 *buf = adv_data;
+    u8 *edr_name = (u8 *)smartbox_get_gap_name();
+    u8 name_len = strlen((const char *)edr_name);
+
+    offset += make_eir_packet_val(&buf[offset], offset, HCI_EIR_DATATYPE_FLAGS, 0x06, 1);
+    offset += make_eir_packet_val(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_16BIT_SERVICE_UUIDS, EBIKE_VI_KEY_HID_UUID_16, 2);
+    offset += make_eir_packet_data(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_LOCAL_NAME, (void *)edr_name, name_len);
+    offset += make_eir_packet_val(&buf[offset], offset, HCI_EIR_DATATYPE_APPEARANCE_DATA, EBIKE_VI_KEY_HID_LOGO, 2);
+
+    if (offset > ADV_RSP_PACKET_MAX) {
+        puts("***adv_data overflow!!!!!!\n");
+        return -1;
+    }
+
+    adv_data_len = offset;
+    ble_user_cmd_prepare(BLE_CMD_ADV_DATA, 2, offset, buf);
+    r_printf("ADV data(HID):");
+    put_buf(buf, offset);
+    return 0;
+#else
     u8 i;
     u8 *buf = adv_data;
     buf[0] = 0x1E;
@@ -192,21 +220,29 @@ int smartbox_make_set_adv_data(void)
     r_printf("ADV data():");
     put_buf(buf, 31);
     return 0;
+#endif
 }
 
 int smartbox_make_set_rsp_data(void)
 {
     u8 offset = 0;
     u8 *buf = scan_rsp_data;
-    u8 *edr_name = bt_get_local_name();
+    u8 *edr_name = (u8 *)smartbox_get_gap_name();
+    u8 name_len = strlen((const char *)edr_name);
 
+#if TCFG_EBIKE_VI_KEY_ENABLE
+    u8 vaild_len = ADV_RSP_PACKET_MAX - (offset + 2);
+    if (name_len > vaild_len) {
+        name_len = vaild_len;
+    }
+    offset += make_eir_packet_data(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_LOCAL_NAME, (void *)edr_name, name_len);
+#else
     offset += make_eir_packet_val(&buf[offset], offset, HCI_EIR_DATATYPE_FLAGS, 0x06, 1);
-    offset += make_eir_packet_data(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_LOCAL_NAME, (void *)edr_name, strlen(edr_name));
-    /* ble_printf("RSP data(%d):,offset"); */
-    /* ble_put_buf(buf, offset); */
+    offset += make_eir_packet_data(&buf[offset], offset, HCI_EIR_DATATYPE_COMPLETE_LOCAL_NAME, (void *)edr_name, name_len);
+#endif
 
-    scan_rsp_data_len = 31;
-    ble_user_cmd_prepare(BLE_CMD_RSP_DATA, 2, 31, buf);
+    scan_rsp_data_len = offset;
+    ble_user_cmd_prepare(BLE_CMD_RSP_DATA, 2, offset, buf);
     return 0;
 }
 
@@ -462,6 +498,9 @@ static u8 update_dev_connect_flag(void)
 
 static void bt_ble_rcsp_adv_enable_do(void)
 {
+#if TCFG_EBIKE_VI_KEY_ENABLE
+    return;
+#endif
 #if(TCFG_CHARGE_BOX_ENABLE)
     extern u8 get_tws_ear_status(void);
     if (!get_tws_ear_status()) {
@@ -532,6 +571,9 @@ static void bt_ble_rcsp_adv_enable_do(void)
 
 void bt_ble_rcsp_adv_enable(void)
 {
+#if TCFG_EBIKE_VI_KEY_ENABLE
+    return;
+#endif
 #if (MUTIl_CHARGING_BOX_EN)
 #if (TCFG_CHARGE_BOX_ENABLE)
     extern u8 get_chgbox_lid_status(void);

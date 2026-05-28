@@ -44,6 +44,10 @@
 #include "le_smartbox_adv.h"
 #include "le_smartbox_module.h"
 #include "classic/tws_api.h"
+#if TCFG_EBIKE_VI_KEY_ENABLE
+#include "le_ebike_vi_key.h"
+#include "btstack/le/ble_api.h"
+#endif
 
 #if (TCFG_BLE_DEMO_SELECT == DEF_BLE_DEMO_RCSP_DEMO)
 
@@ -100,7 +104,7 @@ static u8 conn_param_len = sizeof(connection_param_table) / sizeof(struct conn_u
 #endif
 
 
-static char *gap_device_name = "AC697N_ble_test";
+static char gap_device_name[BT_NAME_LEN_MAX] = "jl_ble_test";
 static u8 gap_device_name_len = 0;
 volatile static u8 ble_work_state = 0;
 static u8 test_read_write_buf[4];
@@ -122,6 +126,9 @@ static void advertisements_setup_init();
 extern const char *bt_get_local_name();
 static int set_adv_enable(void *priv, u32 en);
 static int get_buffer_vaild_len(void *priv);
+#if TCFG_EBIKE_VI_KEY_ENABLE && TEST_SEND_DATA_RATE
+static void test_data_send_packet(void);
+#endif
 //------------------------------------------------------
 static void send_request_connect_parameter(u8 table_index)
 {
@@ -209,12 +216,88 @@ static void cbk_sm_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t
     }
 }
 
+#if TCFG_EBIKE_VI_KEY_ENABLE && TEST_SEND_DATA_RATE
+static u32 test_data_count;
+static u32 server_timer_handle = 0;
+static u8 test_data_start;
+
+extern void clr_wdt(void);
+
+static void server_timer_handler(void)
+{
+    if (!con_handle) {
+        test_data_count = 0;
+        test_data_start = 0;
+        return;
+    }
+
+    log_info("peer_rssi = %d\n", ble_vendor_get_peer_rssi(con_handle));
+
+    if (test_data_count) {
+        log_info("\n%d bytes send: %d.%02d KB/s \n", test_data_count, test_data_count / 1000, test_data_count % 1000);
+        test_data_count = 0;
+    }
+}
+
+static void server_timer_start(void)
+{
+    if (server_timer_handle) {
+        return;
+    }
+
+    server_timer_handle = sys_timer_add(NULL, server_timer_handler, 1000);
+}
+
+static void server_timer_stop(void)
+{
+    if (server_timer_handle) {
+        sys_timeout_del(server_timer_handle);
+        server_timer_handle = 0;
+    }
+}
+
+static void test_data_send_packet(void)
+{
+    u32 vaild_len = get_buffer_vaild_len(0);
+
+    if (!test_data_start) {
+        return;
+    }
+
+    if (vaild_len) {
+        if (!app_send_user_data(TEST_SEND_HANDLE_VAL, (void *)&test_data_count, vaild_len, ATT_OP_AUTO_READ_CCC)) {
+            test_data_count += vaild_len;
+        }
+    }
+    clr_wdt();
+}
+
+static void ebike_ae02_ccc_test_handler(u8 enable)
+{
+    if (enable) {
+        server_timer_start();
+    } else {
+        server_timer_stop();
+        test_data_start = 0;
+    }
+
+    test_data_start = 1;
+    if (enable) {
+        test_data_send_packet();
+    }
+}
+#endif
+
 static void can_send_now_wakeup(void)
 {
     putchar('E');
     if (ble_resume_send_wakeup) {
         ble_resume_send_wakeup();
     }
+
+#if TCFG_EBIKE_VI_KEY_ENABLE && TEST_SEND_DATA_RATE
+    test_data_send_packet();
+#endif
 
 }
 
@@ -261,6 +344,10 @@ static void cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *p
                 ble_user_cmd_prepare(BLE_CMD_ATT_SEND_INIT, 4, con_handle, att_ram_buffer, ATT_RAM_BUFSIZE, ATT_LOCAL_PAYLOAD_SIZE);
                 set_ble_work_state(BLE_ST_CONNECT);
 
+#if TCFG_EBIKE_VI_KEY_ENABLE
+                ebike_vi_key_on_connect(con_handle);
+#endif
+
 #if (0 == BT_CONNECTION_VERIFY)
                 JL_rcsp_auth_reset();
 #endif
@@ -277,6 +364,9 @@ static void cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *p
 
         case HCI_EVENT_DISCONNECTION_COMPLETE:
             log_info("HCI_EVENT_DISCONNECTION_COMPLETE: %0x\n", packet[5]);
+#if TCFG_EBIKE_VI_KEY_ENABLE
+            ebike_vi_key_on_disconnect();
+#endif
             con_handle = 0;
 #if RCSP_ADV_MUSIC_INFO_ENABLE
             extern void stop_get_music_timer(u8 en);
@@ -330,6 +420,11 @@ static void cbk_packet_handler(uint8_t packet_type, uint16_t channel, uint8_t *p
 
         case HCI_EVENT_ENCRYPTION_CHANGE:
             log_info("HCI_EVENT_ENCRYPTION_CHANGE= %d\n", packet[2]);
+#if TCFG_EBIKE_VI_KEY_ENABLE
+            if (con_handle) {
+                ebike_vi_key_on_encryption_change(con_handle, packet[2]);
+            }
+#endif
             break;
         }
         break;
@@ -359,6 +454,16 @@ static uint16_t att_read_callback(hci_con_handle_t connection_handle, uint16_t a
 
     log_info("read_callback, handle= 0x%04x,buffer= %08x\n", handle, (u32)buffer);
 
+#if TCFG_EBIKE_VI_KEY_ENABLE
+    {
+        uint16_t hid_value_len = 0;
+        if (ebike_vi_key_att_read(connection_handle, att_handle, offset, buffer, buffer_size, &hid_value_len)) {
+            log_info("att_value_len= %d\n", hid_value_len);
+            return hid_value_len;
+        }
+    }
+#endif
+
     switch (handle) {
     case ATT_CHARACTERISTIC_2a00_01_VALUE_HANDLE:
         att_value_len = strlen(gap_device_name);
@@ -374,6 +479,7 @@ static uint16_t att_read_callback(hci_con_handle_t connection_handle, uint16_t a
         }
         break;
 
+#if !TCFG_EBIKE_VI_KEY_ENABLE
     case ATT_CHARACTERISTIC_ae10_01_VALUE_HANDLE:
         att_value_len = sizeof(test_read_write_buf);
         if ((offset >= att_value_len) || (offset + buffer_size) > att_value_len) {
@@ -394,6 +500,7 @@ static uint16_t att_read_callback(hci_con_handle_t connection_handle, uint16_t a
         buffer[1] = 0;
         att_value_len = 2;
         break;
+#endif
 
     default:
         break;
@@ -424,6 +531,12 @@ static int att_write_callback(hci_con_handle_t connection_handle, uint16_t att_h
 
     /* log_info("write_callback, handle= 0x%04x\n", handle); */
 
+#if TCFG_EBIKE_VI_KEY_ENABLE
+    if (ebike_vi_key_att_write(connection_handle, att_handle, offset, buffer, buffer_size)) {
+        return 0;
+    }
+#endif
+
     switch (handle) {
 
     case ATT_CHARACTERISTIC_2a00_01_VALUE_HANDLE:
@@ -439,6 +552,7 @@ static int att_write_callback(hci_con_handle_t connection_handle, uint16_t att_h
         log_info("\n------write gap_name:");
         break;
 
+#if !TCFG_EBIKE_VI_KEY_ENABLE
     case ATT_CHARACTERISTIC_ae02_01_CLIENT_CONFIGURATION_HANDLE:
     case ATT_CHARACTERISTIC_ae04_01_CLIENT_CONFIGURATION_HANDLE:
     case ATT_CHARACTERISTIC_ae05_01_CLIENT_CONFIGURATION_HANDLE:
@@ -457,6 +571,7 @@ static int att_write_callback(hci_con_handle_t connection_handle, uint16_t att_h
         }
         memcpy(&test_read_write_buf[offset], buffer, buffer_size);
         break;
+#endif
 
     case ATT_CHARACTERISTIC_ae01_01_VALUE_HANDLE:
         /* if (!JL_rcsp_get_auth_flag()) { */
@@ -466,11 +581,20 @@ static int att_write_callback(hci_con_handle_t connection_handle, uint16_t att_h
         if (app_recieve_callback) {
             app_recieve_callback(0, buffer, buffer_size);
         }
+#if TCFG_EBIKE_VI_KEY_ENABLE && TEST_SEND_DATA_RATE
+        if ((buffer_size >= 2) && (buffer[0] == 'A') && (buffer[1] == 'F')) {
+            test_data_start = 1;
+        } else if ((buffer_size >= 2) && (buffer[0] == 'A') && (buffer[1] == 'A')) {
+            test_data_start = 0;
+        }
+#endif
         //		JL_rcsp_auth_recieve(data, len);
         break;
 
+#if !TCFG_EBIKE_VI_KEY_ENABLE
     case ATT_CHARACTERISTIC_ae03_01_VALUE_HANDLE:
         break;
+#endif
 
     default:
         break;
@@ -512,8 +636,12 @@ static int make_set_rsp_data(void)
 
 u8 *ble_get_gatt_profile_data(u16 *len)
 {
+#if TCFG_EBIKE_VI_KEY_ENABLE
+    return ebike_vi_key_get_profile_data(len);
+#else
     *len = sizeof(profile_data);
     return (u8 *)profile_data;
+#endif
 }
 
 //广播参数设置
@@ -554,9 +682,22 @@ void ble_profile_init(void)
 {
     printf("ble profile init\n");
     le_device_db_init();
+#if TCFG_EBIKE_VI_KEY_ENABLE
+    ble_sm_setup_init(IO_CAPABILITY_NO_INPUT_NO_OUTPUT, SM_AUTHREQ_MITM_PROTECTION | SM_AUTHREQ_BONDING, 7, TCFG_BLE_SECURITY_EN);
+    ebike_vi_key_register_send(app_send_user_data);
+    ebike_vi_key_register_smartbox_cb(set_ble_work_state, check_connetion_updata_deal, can_send_now_wakeup);
+#if TEST_SEND_DATA_RATE
+    ebike_vi_key_register_ae02_ccc_test(ebike_ae02_ccc_test_handler);
+#endif
+#else
     ble_sm_setup_init(IO_CAPABILITY_NO_INPUT_NO_OUTPUT, SM_AUTHREQ_BONDING, 7, TCFG_BLE_SECURITY_EN);
+#endif
     /* setup ATT server */
-    att_server_init(profile_data, att_read_callback, att_write_callback);
+    {
+        u16 profile_len = 0;
+        u8 *profile = ble_get_gatt_profile_data(&profile_len);
+        att_server_init(profile, att_read_callback, att_write_callback);
+    }
     att_server_register_packet_handler(cbk_packet_handler);
     /* gatt_client_register_packet_handler(packet_cbk); */
 
@@ -722,21 +863,32 @@ void ble_get_server_operation_table(struct ble_server_operation_t **interface_pt
     *interface_pt = (void *)&ble_operation;
 }
 
+static const char ble_ext_name[] = "(BLE)";
+
 void bt_ble_init(void)
 {
     log_info("***** ble_init******\n");
+    u8 ext_name_len = sizeof(ble_ext_name) - 1;
+    char *name_p;
 
-    gap_device_name = bt_get_local_name();
-    gap_device_name_len = strlen(gap_device_name);
-    if (gap_device_name_len > BT_NAME_LEN_MAX) {
-        gap_device_name_len = BT_NAME_LEN_MAX;
+    name_p = bt_get_local_name();
+    gap_device_name_len = strlen(name_p);
+    if (gap_device_name_len > BT_NAME_LEN_MAX - ext_name_len) {
+        gap_device_name_len = BT_NAME_LEN_MAX - ext_name_len;
     }
+
+    memcpy(gap_device_name, name_p, gap_device_name_len);
+    memcpy(&gap_device_name[gap_device_name_len], "(BLE)", ext_name_len);
+    gap_device_name_len += ext_name_len;
 
     log_info("ble name(%d): %s \n", gap_device_name_len, gap_device_name);
 
     set_ble_work_state(BLE_ST_INIT_OK);
     bt_ble_init_do();
 
+#if TCFG_EBIKE_VI_KEY_ENABLE && TEST_SEND_DATA_RATE
+    server_timer_start();
+#endif
 
     bt_ble_rcsp_adv_enable();
     ble_module_enable(1);
@@ -747,6 +899,9 @@ void bt_ble_init(void)
 void bt_ble_exit(void)
 {
     log_info("***** ble_exit******\n");
+#if TCFG_EBIKE_VI_KEY_ENABLE && TEST_SEND_DATA_RATE
+    server_timer_stop();
+#endif
     ble_module_enable(0);
 #if SMART_BOX_EN
     extern void smartbox_exit(void);
@@ -765,6 +920,10 @@ hci_con_handle_t smartbox_get_con_handle(void)
     return con_handle;
 }
 
+char *smartbox_get_gap_name(void)
+{
+    return gap_device_name;
+}
 
 #endif
 

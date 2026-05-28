@@ -184,6 +184,7 @@ INCLUDES := \
 	-Iapps/common/third_party_profile/jieli/JL_rcsp/adv_rcsp_protocol \
 	-Iapps/common/third_party_profile/jieli/JL_rcsp/adv_app_setting \
 	-Iapps/common/third_party_profile/interface \
+	-Iapps/common/third_party_profile/ebike_vi_key \
 	-Iapps/common/dev_manager \
 	-Iapps/common/file_operate \
 	-Iapps/common/music \
@@ -355,6 +356,7 @@ c_SRC_FILES := \
 	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_storage.c \
 	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_unix_time.c \
 	apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_utils.c \
+	apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c \
 	apps/common/ui/lcd/lcd_ui_api.c \
 	apps/common/ui/lcd_simple/lcd_simple_api.c \
 	apps/common/ui/lcd_simple/ui.c \

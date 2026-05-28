@@ -160,6 +160,7 @@ enum {
 
     KEY_TEST_DEMO_0,
     KEY_TEST_DEMO_1,
+    KEY_TEST_DEMO_2,
 
     KEY_IR_NUM_0,  //中间不允许插入
     KEY_IR_NUM_1,

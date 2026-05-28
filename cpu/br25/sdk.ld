@@ -224,15 +224,7 @@ pcm_decoder
 
 
 mp3_decoder
-
-
-
-
-
-
-wma_decoder
 g729_decoder
-wav_decoder
 cvsd_encoder
 
 
@@ -1360,9 +1352,9 @@ SECTIONS
         . = ALIGN(4);
         *(.data*)
 
-           *(.wav_dec_data)
 
-   *(.wav_data)
+
+
 
         . = ALIGN(4);
 
@@ -1857,8 +1849,8 @@ SECTIONS
  . = ALIGN(4);
 
 
-      *(.wav_bss)
-  *(.wav_dec_bss)
+
+
 
         *(.bss)
         . = ALIGN(4);

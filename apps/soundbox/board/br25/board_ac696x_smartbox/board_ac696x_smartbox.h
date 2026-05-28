@@ -718,10 +718,11 @@ DAC硬件上的连接方式,可选的配置：
 #define RCSP_UPDATE_EN		         1     //是否支持rcsp升级
 #define OTA_TWS_SAME_TIME_ENABLE     0     //是否支持TWS同步升级
 #define UPDATE_MD5_ENABLE            1     //升级是否支持MD5校验
-#define RCSP_FILE_OPT				 1
-#define JL_EARPHONE_APP_EN			 1
-#define TCFG_LFN_EN					 1
-#define TCFG_BS_DEV_PATH_EN			 1
+#define RCSP_FILE_OPT				 0
+#define JL_EARPHONE_APP_EN			 0
+#define TCFG_LFN_EN					 0
+#define TCFG_BS_DEV_PATH_EN			 0
+#define TCFG_EBIKE_VI_KEY_ENABLE     1
 #else
 #define CONFIG_DOUBLE_BANK_ENABLE    1
 #define OTA_TWS_SAME_TIME_ENABLE     0
@@ -757,11 +758,11 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_BT_SNIFF_ENABLE                0   //bt sniff 功能使能
 
 #define USER_SUPPORT_PROFILE_SPP    1
-#define USER_SUPPORT_PROFILE_HFP    1
+#define USER_SUPPORT_PROFILE_HFP    0
 #define USER_SUPPORT_PROFILE_A2DP   1
 #define USER_SUPPORT_PROFILE_AVCTP  1
 #define USER_SUPPORT_PROFILE_HID    0
-#define USER_SUPPORT_PROFILE_PNP    1
+#define USER_SUPPORT_PROFILE_PNP    0
 #define USER_SUPPORT_PROFILE_PBAP   0
 
 //蓝牙多连接
@@ -861,8 +862,8 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 #define TCFG_DEC_G729_ENABLE                ENABLE
 #define TCFG_DEC_MP3_ENABLE					ENABLE
-#define TCFG_DEC_WMA_ENABLE					ENABLE
-#define TCFG_DEC_WAV_ENABLE					ENABLE
+#define TCFG_DEC_WMA_ENABLE					DISABLE
+#define TCFG_DEC_WAV_ENABLE					DISABLE
 #define TCFG_DEC_FLAC_ENABLE				DISABLE
 #define TCFG_DEC_APE_ENABLE					DISABLE
 #define TCFG_DEC_M4A_ENABLE					DISABLE
