@@ -44,7 +44,7 @@
 #define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
 #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
 #define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
-#define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
+#define TCFG_UART0_BAUDRATE  				2000000                                //串口波特率配置
 
 //*********************************************************************************//
 //                                 IIC配置                                        //
@@ -694,11 +694,11 @@ DAC硬件上的连接方式,可选的配置：
 
 ///注意：以下功能配置只选其一
 #ifdef CONFIG_APP_BT_ENABLE
-#define    SMART_BOX_EN 			 0
+#define    SMART_BOX_EN 			 1
 #define    TRANS_DATA_EN             0
 #define	   ANCS_CLIENT_EN			 0
 #define	   BLE_CLIENT_EN 			 0
-#define	   AI_APP_PROTOCOL 			 1
+#define	   AI_APP_PROTOCOL 			 0
 #define    TUYA_DEMO_EN              0
 #else
 #define    SMART_BOX_EN 			 0
@@ -741,7 +741,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  蓝牙配置                                       //
 //*********************************************************************************//
-#define TCFG_USER_TWS_ENABLE                 1   //tws功能使能
+#define TCFG_USER_TWS_ENABLE                 0   //tws功能使能
 #if TCFG_USER_TWS_ENABLE
 #undef CONFIG_DOUBLE_BANK_ENABLE
 #define CONFIG_DOUBLE_BANK_ENABLE    0

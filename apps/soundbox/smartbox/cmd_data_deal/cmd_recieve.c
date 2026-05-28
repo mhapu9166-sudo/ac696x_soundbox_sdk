@@ -308,10 +308,11 @@ void cmd_recieve(void *priv, u8 OpCode, u8 OpCode_SN, u8 *data, u16 len)
     case JL_OPCODE_DEVICE_FORMAT:
         dev_format_start(OpCode_SN, data, len);
         break;
+#if TCFG_RTC_ENABLE
     case JL_OPCODE_ALARM_EXTRA:
         smartbox_alarm_ex(priv, OpCode, OpCode_SN, data, len);
         break;
-
+#endif
     default:
 #if 1//RCSP_SMARTBOX_ADV_EN
         if (0 == JL_smartbox_adv_cmd_resp(priv, OpCode, OpCode_SN, data, len)) {
