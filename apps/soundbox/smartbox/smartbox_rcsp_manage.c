@@ -17,6 +17,10 @@
 #include "smartbox_update.h"
 #include "JL_rcsp_protocol.h"
 #include "file_transfer.h"
+#include "smartbox_bt_manage.h"
+#include "event.h"
+#include "btstack_error.h"
+#include "app_task.h"
 
 #if SMART_BOX_EN
 

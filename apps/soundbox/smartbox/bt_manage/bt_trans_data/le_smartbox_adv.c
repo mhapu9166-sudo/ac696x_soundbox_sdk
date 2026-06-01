@@ -46,6 +46,7 @@
 #include "smartbox_rcsp_manage.h"
 #include "bt/bt_tws.h"
 #include "le_common.h"
+#include "smartbox_bt_manage.h"
 #if TCFG_EBIKE_VI_KEY_ENABLE
 #include "le_ebike_vi_key.h"
 #endif

@@ -15,6 +15,10 @@
 #include "bt_tws.h"
 #include "le_smartbox_adv.h"
 #include "le_smartbox_module.h"
+#include "smartbox_bt_manage.h"
+#include "event.h"
+#include "btstack_error.h"
+#include "app_task.h"
 
 #if SMART_BOX_EN
 

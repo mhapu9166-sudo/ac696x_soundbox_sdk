@@ -8,6 +8,10 @@
 #include "smartbox_adv_bluetooth.h"
 
 #include "smartbox_rcsp_manage.h"
+#include "smartbox_bt_manage.h"
+#include "event.h"
+#include "btstack_error.h"
+#include "app_task.h"
 
 //#if (SMART_BOX_EN && RCSP_SMARTBOX_ADV_EN)
 #if (SMART_BOX_EN)

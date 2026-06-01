@@ -216,25 +216,12 @@ cvsd_decoder
 
 
 pcm_decoder
-
-
-
-
-
-
-
-mp3_decoder
 g729_decoder
 cvsd_encoder
 
 
 
 msbc_encoder
-opus_encoder
-
-
-
-speex_encoder
 );
 
 UPDATA_SIZE = 0x80;
@@ -261,7 +248,15 @@ RAM_SIZE = RAM_END - RAM_BEGIN;
 MIC_EFFECT_EQ_SECTION = 3;
 
 
-EQ_SECTION_NUM = 20 +MIC_EFFECT_EQ_SECTION;
+
+
+EQ_SECTION_NUM = 10+MIC_EFFECT_EQ_SECTION;
+
+
+
+
+
+
 MEMORY
 {
 
@@ -1363,7 +1358,7 @@ SECTIONS
         btstack_data_start = .;
 
 
-        *(.btstack_hdl_pool)
+
 
         *(.bt_stack_data)
         *(.ble_db_data)
@@ -1950,6 +1945,44 @@ SECTIONS
    *(.aec_mem)
             *(.msbc_enc)
    *(.cvsd_bss)
+
+
+
+
+
+            . = ALIGN(4);
+            *(.bd_base)
+
+            *(.bredr_rxtx_bulk)
+            acl_tx_pool = .;
+            *(.bredr_tx_bulk)
+
+            acl_tx_pool_end = acl_tx_pool + (2 * 1024);
+
+
+
+            . = acl_tx_pool_end;
+
+            acl_rx_pool = .;
+            *(.bredr_rx_bulk)
+
+            acl_rx_pool_end = acl_rx_pool + (10 * 1024 + 512);
+
+
+
+            . = acl_rx_pool_end;
+
+
+            tws_bulk_pool = .;
+
+
+
+            tws_bulk_pool_end = tws_bulk_pool;
+
+            . = tws_bulk_pool_end;
+
+            *(.btstack_hdl_pool)
+
   }
 
   .overlay_mp3
@@ -2244,38 +2277,6 @@ SECTIONS
         btctler_bss_start = .;
 
         BTCTLER_CONTROLLER_BSS_START = .;
-
-
-        *(.bd_base)
-
-        *(.bredr_rxtx_bulk)
-        acl_tx_pool = .;
-        *(.bredr_tx_bulk)
-
-        acl_tx_pool_end = acl_tx_pool + (2 * 1024);
-
-
-
-        . = acl_tx_pool_end;
-
-        acl_rx_pool = .;
-        *(.bredr_rx_bulk)
-
-        acl_rx_pool_end = acl_rx_pool + (10 * 1024 + 512);
-
-
-
-        . = acl_rx_pool_end;
-
-
-        tws_bulk_pool = .;
-
-
-
-        tws_bulk_pool_end = tws_bulk_pool;
-
-        . = tws_bulk_pool_end;
-
         *(.bt_rf_bss)
   *(.hci_controller_bss)
   *(.hci_interface_bss)

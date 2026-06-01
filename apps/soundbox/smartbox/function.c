@@ -12,6 +12,7 @@
 
 #include "app_main.h"
 #include "app_action.h"
+#include "app_task.h"
 
 #if (SMART_BOX_EN)
 

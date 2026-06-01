@@ -24,8 +24,8 @@
 //                                  app 配置                                       //
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
-#define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
+#define TCFG_APP_MUSIC_EN			        0
+#define TCFG_APP_LINEIN_EN					0
 #define TCFG_APP_FM_EN					    0
 #define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
@@ -115,7 +115,7 @@
 #define     SD_CLK_DECT  	1
 #define     SD_IO_DECT 		2
 
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						0
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
@@ -134,7 +134,7 @@
 //                                 USB 配置                                        //
 //*********************************************************************************//
 #define TCFG_PC_ENABLE						TCFG_APP_PC_EN//PC模块使能
-#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U盘模块使能
+#define TCFG_UDISK_ENABLE					0//U盘模块使能
 #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
 
 #include "usb_std_class_def.h"
@@ -515,7 +515,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  EQ配置                                         //
 //*********************************************************************************//
-#define TCFG_EQ_ENABLE                      	1     //支持EQ功能,EQ总使能
+#define TCFG_EQ_ENABLE                      	0     //支持EQ功能,EQ总使能
 #if TCFG_EQ_ENABLE
 #define TCFG_BT_MUSIC_EQ_ENABLE             	1     //支持蓝牙音乐EQ
 #define TCFG_PHONE_EQ_ENABLE                	1     //支持通话近端EQ
@@ -683,7 +683,7 @@ DAC硬件上的连接方式,可选的配置：
 //                                  系统配置                                         //
 //*********************************************************************************//
 #define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
-#define TCFG_SYS_LVD_EN						1   //电量检测使能
+#define TCFG_SYS_LVD_EN						0   //电量检测使能
 #define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
 #define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 
@@ -803,7 +803,7 @@ DAC硬件上的连接方式,可选的配置：
 #if (AI_APP_PROTOCOL)
 #define TCFG_BLUETOOTH_BACK_MODE			0
 #else
-#define TCFG_BLUETOOTH_BACK_MODE			1	//后台模式
+#define TCFG_BLUETOOTH_BACK_MODE			0	//后台模式
 #endif
 
 #if (TCFG_BLUETOOTH_BACK_MODE == 0)
@@ -861,7 +861,7 @@ DAC硬件上的连接方式,可选的配置：
 //                                  music 配置                                     //
 //*********************************************************************************//
 #define TCFG_DEC_G729_ENABLE                ENABLE
-#define TCFG_DEC_MP3_ENABLE					ENABLE
+#define TCFG_DEC_MP3_ENABLE					DISABLE
 #define TCFG_DEC_WMA_ENABLE					DISABLE
 #define TCFG_DEC_WAV_ENABLE					DISABLE
 #define TCFG_DEC_FLAC_ENABLE				DISABLE
@@ -996,8 +996,8 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_ENC_MP3_ENABLE                 DISABLE
 #define TCFG_ENC_ADPCM_ENABLE               DISABLE
 #define TCFG_ENC_SBC_ENABLE                 DISABLE
-#define TCFG_ENC_OPUS_ENABLE                ENABLE
-#define TCFG_ENC_SPEEX_ENABLE               ENABLE
+#define TCFG_ENC_OPUS_ENABLE                DISABLE
+#define TCFG_ENC_SPEEX_ENABLE               DISABLE
 
 //*********************************************************************************//
 

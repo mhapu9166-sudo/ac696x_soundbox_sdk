@@ -8,6 +8,10 @@
 #include "smartbox_music_info_setting.h"
 #include "btstack/avctp_user.h"
 #include "bt_tws.h"
+#include "smartbox_bt_manage.h"
+#include "event.h"
+#include "btstack_error.h"
+#include "app_task.h"
 
 #if (SMART_BOX_EN && RCSP_ADV_MUSIC_INFO_ENABLE)
 

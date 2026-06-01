@@ -21,22 +21,9 @@ cvsd_decoder
 
 
 pcm_decoder
-
-
-
-
-
-
-
-mp3_decoder
 g729_decoder
 cvsd_encoder
 
 
 
 msbc_encoder
-opus_encoder
-
-
-
-speex_encoder
