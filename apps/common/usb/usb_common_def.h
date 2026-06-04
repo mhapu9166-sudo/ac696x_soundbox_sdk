@@ -18,7 +18,7 @@
 #define     HID_CLASS           0x00000008
 #define     CDC_CLASS           0x00000010
 
-#define     AUDIO_CLASS         (SPEAKER_CLASS|MIC_CLASS)
+#define     AUDIO_CLASS         (SPEAKER_CLASS|HID_CLASS)//(SPEAKER_CLASS|MIC_CLASS)
 
 
 #define     USB_ROOT2   0

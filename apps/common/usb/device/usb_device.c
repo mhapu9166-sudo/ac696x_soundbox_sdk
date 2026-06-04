@@ -112,15 +112,16 @@ int usb_device_mode(const usb_dev usb_id, const u32 class)
 #endif
 
 #if TCFG_USB_SLAVE_AUDIO_ENABLE
-    if ((class & AUDIO_CLASS) == AUDIO_CLASS) {
-        log_info("add audio desc");
-        usb_add_desc_config(usb_id, class_index++, uac_audio_desc_config);
-        uac_register(usb_id);
-    } else if ((class & SPEAKER_CLASS) == SPEAKER_CLASS) {
+    r_printf("class %x %x %x %x\n", class,class & AUDIO_CLASS,class & SPEAKER_CLASS,class & MIC_CLASS);
+    if ((class & SPEAKER_CLASS) == SPEAKER_CLASS) {
         log_info("add desc speaker");
         usb_add_desc_config(usb_id, class_index++, uac_spk_desc_config);
         uac_register(usb_id);
-    } else if ((class & MIC_CLASS) == MIC_CLASS) {
+    }else if ((class & AUDIO_CLASS) == AUDIO_CLASS) {
+        log_info("add audio desc");
+        usb_add_desc_config(usb_id, class_index++, uac_audio_desc_config);
+        uac_register(usb_id);
+    }else if ((class & MIC_CLASS) == MIC_CLASS) {
         log_info("add desc mic");
         usb_add_desc_config(usb_id, class_index++, uac_mic_desc_config);
         uac_register(usb_id);
