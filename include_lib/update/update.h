@@ -114,6 +114,7 @@ u16 update_result_get(void);
 bool device_is_first_start();
 int update_result_deal();
 void update_result_set(u16 result);
+u8 get_ota_status(void);
 bool update_success_boot_check(void);
 typedef u8(*update_handler_t)(void);
 

@@ -1620,6 +1620,9 @@ objs/apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_utils.c.o
 -r=objs/apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_utils.c.o,tuya_ble_ecc_key_pem2hex_example,pl
 -r=objs/apps/common/third_party_profile/tuya_protocol/sdk/src/tuya_ble_utils.c.o,tuya_ble_ecc_sign_secp256r1_extract_raw_from_der,pl
 objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o
+-r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,ebike_vi_key_ota_hold_set,pl
+-r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,sys_timeout_del,l
+-r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,ebike_vi_key_ota_hold_get,pl
 -r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,le_hogp_set_ReportMap,pl
 -r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,ebike_vi_key_get_profile_data,pl
 -r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,ebike_vi_key_register_send,pl
@@ -1636,6 +1639,8 @@ objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o
 -r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,att_set_ccc_config,l
 -r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,ble_hid_data_send,pl
 -r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,ble_hid_key_deal_test,pl
+-r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,get_ota_status,l
+-r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,sys_timeout_add,l
 -r=objs/apps/common/third_party_profile/ebike_vi_key/le_ebike_vi_key.c.o,ble_user_cmd_prepare,l
 objs/apps/common/ui/lcd/lcd_ui_api.c.o
 -r=objs/apps/common/ui/lcd/lcd_ui_api.c.o,key_is_ui_takeover,pl
@@ -1691,6 +1696,7 @@ objs/apps/common/update/testbox_update.c.o
 -r=objs/apps/common/update/testbox_update.c.o,testbox_update_msg_handle,pl
 -r=objs/apps/common/update/testbox_update.c.o,log_print,l
 -r=objs/apps/common/update/testbox_update.c.o,app_active_update_task_init,l
+-r=objs/apps/common/update/testbox_update.c.o,ebike_vi_key_ota_hold_set,l
 -r=objs/apps/common/update/testbox_update.c.o,testbox_update_init,pl
 -r=objs/apps/common/update/testbox_update.c.o,btctrler_testbox_update_msg_handle_register,l
 -r=objs/apps/common/update/testbox_update.c.o,update_result_set,l

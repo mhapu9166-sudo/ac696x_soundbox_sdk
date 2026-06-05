@@ -15,6 +15,13 @@
 #include "smartbox/smartbox_task.h"
 #endif
 
+#ifndef TCFG_EBIKE_VI_KEY_ENABLE
+#define TCFG_EBIKE_VI_KEY_ENABLE     0
+#endif
+#if TCFG_EBIKE_VI_KEY_ENABLE
+#include "le_ebike_vi_key.h"
+#endif
+
 #define LOG_TAG "[TEST-UPDATE]"
 #define LOG_INFO_ENABLE
 #define LOG_ERROR_ENABLE
@@ -112,7 +119,16 @@ static void testbox_ble_update_state_cbk(int type, u32 state, void *priv)
     update_ret_code_t *ret_code = (update_ret_code_t *)priv;
 
     switch (state) {
+    case UPDATE_CH_INIT:
+#if TCFG_EBIKE_VI_KEY_ENABLE
+        ebike_vi_key_ota_hold_set(1);
+#endif
+        break;
+
     case UPDATE_CH_EXIT:
+#if TCFG_EBIKE_VI_KEY_ENABLE
+        ebike_vi_key_ota_hold_set(0);
+#endif
         if (UPDATE_DUAL_BANK_IS_SUPPORT()) {
             if ((0 == ret_code->stu) && (0 == ret_code->err_code)) {
                 log_info("bt update succ\n");
@@ -171,6 +187,9 @@ void testbox_update_msg_handle(int msg)
 
     case MSG_BLE_TEST_OTA_LOADER_DOWNLOAD_START:
         if (UPDATE_MODULE_IS_SUPPORT(UPDATE_BLE_TEST_EN)) {
+#if TCFG_EBIKE_VI_KEY_ENABLE
+            ebike_vi_key_ota_hold_set(1);
+#endif
             update_mode_info_t info = {
                 .type = BLE_TEST_UPDATA,
                 .state_cbk =  testbox_ble_update_state_cbk,

@@ -15,7 +15,7 @@ const int config_update_mode = UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN;
 #ifdef   CONFIG_BOARD_AC6083A
 const int config_update_mode = UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN;
 #else
-const int config_update_mode = UPDATE_BT_LMP_EN | UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN | UPDATE_APP_EN;
+const int config_update_mode = UPDATE_BT_LMP_EN | UPDATE_STORAGE_DEV_EN | UPDATE_UART_EN | UPDATE_APP_EN | UPDATE_BLE_TEST_EN;
 #endif
 #endif
 #endif

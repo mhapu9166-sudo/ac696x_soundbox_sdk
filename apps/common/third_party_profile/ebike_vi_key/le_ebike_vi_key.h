@@ -69,6 +69,8 @@ void ebike_vi_key_register_ae02_ccc_test(ebike_vi_key_ae02_ccc_fn fn);
 void ebike_vi_key_on_connect(hci_con_handle_t con_handle);
 void ebike_vi_key_on_disconnect(void);
 void ebike_vi_key_on_encryption_change(hci_con_handle_t con_handle, u8 status);
+void ebike_vi_key_ota_hold_set(u8 hold);
+u8 ebike_vi_key_ota_hold_get(void);
 int ebike_vi_key_att_read(hci_con_handle_t connection_handle, uint16_t att_handle,
                            uint16_t offset, uint8_t *buffer, uint16_t buffer_size,
                            uint16_t *att_value_len);

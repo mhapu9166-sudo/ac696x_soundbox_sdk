@@ -3,6 +3,7 @@
 #include "le_common.h"
 #include "btstack/le/ble_api.h"
 #include "3th_profile_api.h"
+#include "update.h"
 
 #if TCFG_EBIKE_VI_KEY_ENABLE
 
@@ -316,6 +317,50 @@ static void (*le_hogp_output_callback)(u8 *buffer, u16 size) = NULL;
 static ebike_vi_key_ae02_ccc_fn ebike_ae02_ccc_test = NULL;
 #endif
 
+#define EBIKE_VI_KEY_OTA_DEFER_MS           500
+static u8 ebike_ota_hold;
+static u16 ebike_defer_resume_timer;
+
+static u8 ebike_vi_key_busy_for_ota(void)
+{
+    return ebike_ota_hold || get_ota_status();
+}
+
+void ebike_vi_key_ota_hold_set(u8 hold)
+{
+    ebike_ota_hold = hold ? 1 : 0;
+    if (hold && ebike_defer_resume_timer) {
+        sys_timeout_del(ebike_defer_resume_timer);
+        ebike_defer_resume_timer = 0;
+    }
+}
+
+u8 ebike_vi_key_ota_hold_get(void)
+{
+    return ebike_ota_hold;
+}
+
+static void resume_all_ccc_enable(void);
+
+static void ebike_deferred_resume_ccc(void *priv)
+{
+    ebike_defer_resume_timer = 0;
+    if (!ebike_vi_key_busy_for_ota()) {
+        resume_all_ccc_enable();
+    }
+}
+
+static void ebike_schedule_resume_ccc(void)
+{
+    if (ebike_vi_key_busy_for_ota()) {
+        return;
+    }
+    if (ebike_defer_resume_timer) {
+        return;
+    }
+    ebike_defer_resume_timer = sys_timeout_add(NULL, ebike_deferred_resume_ccc, EBIKE_VI_KEY_OTA_DEFER_MS);
+}
+
 static void le_hogp_set_ReportMap(u8 *map, u16 size)
 {
     report_map = map;
@@ -380,6 +425,10 @@ void ebike_vi_key_on_connect(hci_con_handle_t con_handle)
 void ebike_vi_key_on_disconnect(void)
 {
     ebike_con_handle = 0;
+    if (ebike_defer_resume_timer) {
+        sys_timeout_del(ebike_defer_resume_timer);
+        ebike_defer_resume_timer = 0;
+    }
 }
 
 void ebike_vi_key_on_encryption_change(hci_con_handle_t con_handle, u8 status)
@@ -387,16 +436,21 @@ void ebike_vi_key_on_encryption_change(hci_con_handle_t con_handle, u8 status)
     att_server_set_check_remote(con_handle, smart_att_check_remote_result);
     log_info("ebike vi key encryption change= %d\n", status);
     if (status == 0) {
-        if (ebike_check_conn_update) {
+        if (!ebike_vi_key_busy_for_ota() && ebike_check_conn_update) {
             ebike_check_conn_update();
         }
         att_server_set_check_remote(con_handle, smart_att_check_remote_result);
-        resume_all_ccc_enable();
+        ebike_schedule_resume_ccc();
     }
 }
 
 static int ebike_vi_key_handle_hid_report_ccc(u16 handle, u8 *buffer)
 {
+    if (ebike_vi_key_busy_for_ota()) {
+        att_set_ccc_config(handle, buffer[0]);
+        return 0;
+    }
+
     if (ebike_set_ble_state) {
         ebike_set_ble_state(BLE_ST_NOTIFY_IDICATE);
     }
@@ -564,6 +618,10 @@ int ebike_vi_key_att_write(hci_con_handle_t connection_handle, uint16_t att_hand
 #if (0 == BT_CONNECTION_VERIFY)
         JL_rcsp_auth_reset();
 #endif
+        if (ebike_vi_key_busy_for_ota()) {
+            att_set_ccc_config(att_handle, buffer[0]);
+            break;
+        }
         if (ebike_set_ble_state) {
             ebike_set_ble_state(BLE_ST_NOTIFY_IDICATE);
         }
