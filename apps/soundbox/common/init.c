@@ -14,6 +14,11 @@ extern void setup_arch();
 extern int audio_dec_init();
 extern int audio_enc_init();
 
+u32 pll_con0 = 0;
+void u_print_pll_con0(void){
+    g_printf("0000000000000000000000000000000000000000000000000   -----  %x %x\n",pll_con0,(pll_con0&BIT(9))>>9);//在串口初始化之后打印PLL_CON的第9位
+}
+
 static void do_initcall()
 {
     __do_initcall(initcall);
@@ -109,6 +114,8 @@ static void app_init()
     if (!UPDATE_SUPPORT_DEV_IS_NULL()) {
         update = update_result_deal();
     }
+    
+    u_print_pll_con0();
 
     app_var.play_poweron_tone = 1;
 
@@ -178,10 +185,11 @@ __attribute__((used)) int *__errno()
     return &err;
 }
 
+
 int main()
 {
 
-
+    pll_con0 = JL_CLOCK->PLL_CON;
 #if(CONFIG_CPU_BR25)
 
 #if (TCFG_DEC2TWS_ENABLE ||RECORDER_MIX_EN || TCFG_DRC_ENABLE || TCFG_USER_BLE_ENABLE || TCFG_DEC_APE_ENABLE || TCFG_DEC_FLAC_ENABLE || TCFG_DEC_DTS_ENABLE || TCFG_USER_EMITTER_ENABLE)

@@ -1069,10 +1069,58 @@ void board_power_init(void)
         }
 #endif
 }
+static u16 debug_io_dir = 0;
+static u16 debug_io_die = 0;
+static u16 debug_io_dieh = 0;
+static u16 debug_io_pu = 0;
+static u16 debug_io_pd = 0;
+static const u32 gpio_regs[] = {
+  (u32) JL_PORTA,
+  (u32) JL_PORTB,
+  (u32) JL_PORTC,
+  (u32) JL_PORTD,
+};
+int debug_io_status_save(u32 gpio)
+{
+  if (gpio > IO_PORT_MAX) {
+    return -EINVAL;
+  }
+  struct gpio_reg *g;
+  u32 mask;
+  if (gpio >= IO_MAX_NUM) {
+    gpio = gpio - USB_IO_OFFSET - IO_MAX_NUM;
+    debug_io_dir = (JL_USB_IO->CON0 & BIT(gpio + 2));
+    debug_io_pd = (JL_USB_IO->CON0 & BIT(gpio + 4));
+    debug_io_pu = (JL_USB_IO->CON0 & BIT(gpio + 6));
+    debug_io_die = (JL_USB_IO->CON0 & BIT(gpio + 9));
+    debug_io_dieh = (JL_USB_IO->CON0 & BIT(gpio + 13));
+    return 0; 
+  }
+  g = (struct gpio_reg *)gpio_regs[gpio / IO_GROUP_NUM];
+  if (!g) {
+    return -EINVAL;
+  }
+  mask = BIT((gpio) % IO_GROUP_NUM);
+  debug_io_dir = (g->dir & mask);
+  debug_io_die = (g->die & mask);
+  debug_io_dieh = (g->dieh & mask);
+  debug_io_pu = (g->pu & mask);
+  debug_io_pd = (g->pd & mask);
 
+  return 0; 
+}
+void debug_io_status_post(u32 gpio)
+{  gpio_set_direction(gpio, debug_io_dir);
+   gpio_set_die(gpio, debug_io_die);
+  gpio_set_dieh(gpio, debug_io_dieh);
+  gpio_set_pull_up(gpio, debug_io_pu);
+  gpio_set_pull_down(gpio, debug_io_pd);
+}
 static void board_power_wakeup_init(void)
 {
+    debug_io_status_save(TCFG_UART0_TX_PORT);
     power_wakeup_init(&wk_param);
+    debug_io_status_post(TCFG_UART0_TX_PORT);
     key_wakeup_disable();
 #if TCFG_POWER_ON_NEED_KEY
     extern u8 power_reset_src;
