@@ -43,16 +43,8 @@ cvsd_encoder
 
 
 msbc_encoder
+opus_encoder
 
 
 
-mp3_encoder
-
-
-
-
-
-
-
-adpcm_encoder
-sbc_encoder
+speex_encoder

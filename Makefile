@@ -95,7 +95,6 @@ DEFINES := \
 	-DSUPPORT_MS_EXTENSIONS \
 	-DCONFIG_CPU_BR25 \
 	-DCONFIG_PRINT_IN_MASK \
-	-DCONFIG_RELEASE_ENABLE \
 	-DCONFIG_EQ_SUPPORT_ASYNC \
 	-DCONFIG_MIXER_CYCLIC \
 	-DCONFIG_FREE_RTOS_ENABLE \
@@ -178,6 +177,7 @@ INCLUDES := \
 	-Iapps/common/third_party_profile/common \
 	-Iapps/common/third_party_profile/jieli \
 	-Iapps/common/third_party_profile/jieli/trans_data_demo \
+	-Iapps/common/third_party_profile/jieli/le_custom_hid \
 	-Iapps/common/third_party_profile/jieli/online_db \
 	-Iapps/common/third_party_profile/jieli/JL_rcsp \
 	-Iapps/common/third_party_profile/jieli/JL_rcsp/rcsp_updata \
@@ -326,6 +326,7 @@ c_SRC_FILES := \
 	apps/common/third_party_profile/jieli/online_db/spp_online_db.c \
 	apps/common/third_party_profile/jieli/trans_data_demo/le_trans_data.c \
 	apps/common/third_party_profile/jieli/trans_data_demo/spp_trans_data.c \
+	apps/common/third_party_profile/jieli/le_custom_hid/le_custom_hid.c \
 	apps/common/third_party_profile/tuya_protocol/app/demo/tuya_ble_app_demo.c \
 	apps/common/third_party_profile/tuya_protocol/app/demo/tuya_ota.c \
 	apps/common/third_party_profile/tuya_protocol/app/demo/tuya_usertask.c \
@@ -807,7 +808,6 @@ LFLAGS := \
 	include_lib/liba/br25/SpectrumShow.a \
 	include_lib/liba/br25/gma_stack.a \
 	include_lib/liba/br25/dueros_stack.a \
-	include_lib/liba/br25/tme_stack.a \
 	include_lib/liba/br25/mma_stack.a \
 	include_lib/liba/br25/lib_voiceChager.a \
 	include_lib/liba/br25/drc.a \

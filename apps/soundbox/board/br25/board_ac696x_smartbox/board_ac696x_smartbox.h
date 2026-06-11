@@ -24,8 +24,8 @@
 //                                  app 配置                                       //
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
-#define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
+#define TCFG_APP_MUSIC_EN			        0
+#define TCFG_APP_LINEIN_EN					0
 #define TCFG_APP_FM_EN					    0
 #define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
@@ -44,7 +44,7 @@
 #define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
 #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
 #define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
-#define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
+#define TCFG_UART0_BAUDRATE  				2000000                                //串口波特率配置
 
 //*********************************************************************************//
 //                                 IIC配置                                        //
@@ -115,7 +115,7 @@
 #define     SD_CLK_DECT  	1
 #define     SD_IO_DECT 		2
 
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						0
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
@@ -134,7 +134,7 @@
 //                                 USB 配置                                        //
 //*********************************************************************************//
 #define TCFG_PC_ENABLE						TCFG_APP_PC_EN//PC模块使能
-#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U盘模块使能
+#define TCFG_UDISK_ENABLE					0//U盘模块使能
 #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
 
 #include "usb_std_class_def.h"
@@ -683,7 +683,7 @@ DAC硬件上的连接方式,可选的配置：
 //                                  系统配置                                         //
 //*********************************************************************************//
 #define TCFG_AUTO_SHUT_DOWN_TIME		    0   //没有蓝牙连接自动关机时间
-#define TCFG_SYS_LVD_EN						1   //电量检测使能
+#define TCFG_SYS_LVD_EN						0   //电量检测使能
 #define TCFG_POWER_ON_NEED_KEY				0	  //是否需要按按键开机配置
 #define TWFG_APP_POWERON_IGNORE_DEV         4000//上电忽略挂载设备，0时不忽略，非0则n毫秒忽略
 
@@ -698,8 +698,9 @@ DAC硬件上的连接方式,可选的配置：
 #define    TRANS_DATA_EN             0
 #define	   ANCS_CLIENT_EN			 0
 #define	   BLE_CLIENT_EN 			 0
-#define	   AI_APP_PROTOCOL 			 1
+#define	   AI_APP_PROTOCOL 			 0
 #define    TUYA_DEMO_EN              0
+#define    TCFG_CUSTOM_BLE_HID_EN    1
 #else
 #define    SMART_BOX_EN 			 0
 #define    TRANS_DATA_EN             0
@@ -723,7 +724,7 @@ DAC硬件上的连接方式,可选的配置：
 #define TCFG_LFN_EN					 1
 #define TCFG_BS_DEV_PATH_EN			 1
 #else
-#define CONFIG_DOUBLE_BANK_ENABLE    1
+#define CONFIG_DOUBLE_BANK_ENABLE    0
 #define OTA_TWS_SAME_TIME_ENABLE     0
 #define RCSP_UPDATE_EN               0
 #define UPDATE_MD5_ENABLE            0     //升级是否支持MD5校验
@@ -741,7 +742,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  蓝牙配置                                       //
 //*********************************************************************************//
-#define TCFG_USER_TWS_ENABLE                 1   //tws功能使能
+#define TCFG_USER_TWS_ENABLE                 0   //tws功能使能
 #if TCFG_USER_TWS_ENABLE
 #undef CONFIG_DOUBLE_BANK_ENABLE
 #define CONFIG_DOUBLE_BANK_ENABLE    0

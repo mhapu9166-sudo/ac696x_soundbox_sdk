@@ -29,12 +29,16 @@
 #define DEF_BLE_ANCS_ADV				  9
 #define DEF_BLE_DEMO_MULTI                11 //
 #define DEF_BLE_DEMO_TUYA                 12 //
+#define DEF_BLE_DEMO_HID                  13
 
 //配置选择的demo
 #if TCFG_USER_BLE_ENABLE
 
 #if (SMART_BOX_EN | RCSP_BTMATE_EN)
 #define TCFG_BLE_DEMO_SELECT          DEF_BLE_DEMO_RCSP_DEMO
+
+#elif TCFG_CUSTOM_BLE_HID_EN
+#define TCFG_BLE_DEMO_SELECT          DEF_BLE_DEMO_HID
 
 #elif TRANS_DATA_EN
 #define TCFG_BLE_DEMO_SELECT          DEF_BLE_DEMO_TRANS_DATA

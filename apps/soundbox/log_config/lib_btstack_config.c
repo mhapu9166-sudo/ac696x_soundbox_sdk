@@ -47,7 +47,11 @@ const int config_rcsp_stack_enable = 0;
 #if TRANS_MULTI_BLE_EN
 //le 配置,可以优化代码和RAM
 const int config_le_hci_connection_num = 2;//支持同时连接个数
+#if TCFG_CUSTOM_BLE_HID_EN
+const int config_le_sm_support_enable = 1; //是否支持加密配对;BLE HID 需要配对绑定
+#else
 const int config_le_sm_support_enable = 0; //是否支持加密配对
+#endif
 const int config_le_gatt_server_num = 1;   //支持server角色个数
 const int config_le_gatt_client_num = 1;   //支持client角色个数
 
@@ -55,7 +59,11 @@ const int config_le_gatt_client_num = 1;   //支持client角色个数
 
 //le 配置,可以优化代码和RAM
 const int config_le_hci_connection_num = 1;//支持同时连接个数
+#if TCFG_CUSTOM_BLE_HID_EN
+const int config_le_sm_support_enable = 1; //是否支持加密配对;BLE HID 需要配对绑定
+#else
 const int config_le_sm_support_enable = 0; //是否支持加密配对
+#endif
 const int config_le_gatt_server_num = 1;   //支持server角色个数
 const int config_le_gatt_client_num = 1;   //支持client角色个数
 #endif
