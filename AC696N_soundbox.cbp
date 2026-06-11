@@ -1007,6 +1007,7 @@
 <Unit filename="cpu/br25/clock_manager.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="cpu/br25/iic_eeprom_test.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="cpu/br25/iic_hw.c"><Option compilerVer="CC"/></Unit>
+<Unit filename="cpu/br25/iic_master_slave_demo.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="cpu/br25/iic_slave_test.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="cpu/br25/iic_soft.c"><Option compilerVer="CC"/></Unit>
 <Unit filename="cpu/br25/irflt.c"><Option compilerVer="CC"/></Unit>

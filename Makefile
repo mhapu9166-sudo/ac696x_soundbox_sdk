@@ -95,7 +95,6 @@ DEFINES := \
 	-DSUPPORT_MS_EXTENSIONS \
 	-DCONFIG_CPU_BR25 \
 	-DCONFIG_PRINT_IN_MASK \
-	-DCONFIG_RELEASE_ENABLE \
 	-DCONFIG_EQ_SUPPORT_ASYNC \
 	-DCONFIG_MIXER_CYCLIC \
 	-DCONFIG_FREE_RTOS_ENABLE \
@@ -673,6 +672,7 @@ c_SRC_FILES := \
 	cpu/br25/clock_manager.c \
 	cpu/br25/iic_eeprom_test.c \
 	cpu/br25/iic_hw.c \
+	cpu/br25/iic_master_slave_demo.c \
 	cpu/br25/iic_slave_test.c \
 	cpu/br25/iic_soft.c \
 	cpu/br25/irflt.c \

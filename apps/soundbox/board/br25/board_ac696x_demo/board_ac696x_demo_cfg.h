@@ -44,13 +44,13 @@
 #define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
 #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
 #define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
-#define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
+#define TCFG_UART0_BAUDRATE  				2000000                                //串口波特率配置
 
 //*********************************************************************************//
 //                                 IIC配置                                        //
 //*********************************************************************************//
 /*软件IIC设置*/
-#define TCHFG_SOFT_I2C_ENABLE               DISABLE_THIS_MOUDLE                     //软件IIC使能
+#define TCHFG_SOFT_I2C_ENABLE               ENABLE_THIS_MOUDLE                      //软件IIC使能
 #define TCFG_SW_I2C0_CLK_PORT               IO_PORTB_00                             //软件IIC  CLK脚选择
 #define TCFG_SW_I2C0_DAT_PORT               IO_PORTB_03                             //软件IIC  DAT脚选择
 #define TCFG_SW_I2C0_DELAY_CNT              50                                      //IIC延时参数，影响通讯时钟频率
@@ -62,7 +62,7 @@
   'C': IO_PORTB_06  IO_PORTB_07
   'D': IO_PORTA_05  IO_PORTA_06
  */
-#define TCHFG_HW_I2C_ENABLE                 DISABLE_THIS_MOUDLE                     //硬件IIC使能
+#define TCHFG_HW_I2C_ENABLE                 ENABLE_THIS_MOUDLE                      //硬件IIC使能
 #define TCFG_HW_I2C0_PORTS                  'B'
 #define TCFG_HW_I2C0_CLK                    100000                                  //硬件IIC波特率
 
@@ -121,7 +121,7 @@
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						0
 #define TCFG_SD0_PORTS						'D'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT

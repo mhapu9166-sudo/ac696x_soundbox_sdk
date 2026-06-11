@@ -579,6 +579,7 @@ const struct hw_iic_config hw_iic_cfg[] = {
         .hdrive = 0,                       //是否打开IO口强驱
         .io_filter = 1,                    //是否打开滤波器（去纹波）
         .io_pu = 1,                        //是否打开上拉电阻，如果外部电路没有焊接上拉电阻需要置1
+        .role = IIC_SLAVE,                 //IIC角色：主机IIC_MASTER / 从机IIC_SLAVE（从机必须显式设为SLAVE，否则默认0=主机，收不到数据）
     },
 };
 #endif
@@ -880,6 +881,9 @@ static void board_devices_init(void)
 #if  TCFG_APP_FM_EMITTER_EN
  	fm_emitter_manage_init(930);
 #endif
+
+    extern void iic_demo_master_slave_main(void);
+    iic_demo_master_slave_main();
 
 	return;
 }
