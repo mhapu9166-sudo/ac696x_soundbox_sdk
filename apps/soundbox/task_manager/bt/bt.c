@@ -174,7 +174,9 @@ void bredr_handle_register()
     read_remote_name_handle_register(bt_read_remote_name);
 
     ////获取歌曲信息回调
-    /* bt_music_info_handle_register(user_get_bt_music_info); */
+#if (USER_SUPPORT_PROFILE_BIP)
+    bt_music_info_handle_register(user_get_bt_music_info);
+#endif
 
     BT_BREDR_HANDLE_REG();
 }
