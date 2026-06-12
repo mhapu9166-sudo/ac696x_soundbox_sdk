@@ -74,6 +74,20 @@ static const char scan_parm[] = "-t"
 #endif
                                 ;
 
+/* arg:
+ * -t  文件类型
+ * -r  包含子目录
+ * -d  扫描文件夹
+ * -a  文件属性 r: 读， /: 非
+ * -s  排序方式， t:按时间排序， n:按文件号排序
+ */
+
+static const char user_scan_parm[] = "-t"
+#if (TCFG_DEC_MP3_ENABLE)
+                                "MP1MP2MP3"
+#endif
+                                " -sn -r -d"
+                                ;
 static volatile u8 save_mode_cnt = 0;
 static volatile u16 save_mode_timer = 0;
 //*----------------------------------------------------------------------------*/
@@ -1560,3 +1574,74 @@ void sd_active_ctl_by_coding_type(u8 en)
 
 
 
+
+// 总体逻辑，获取一级文件夹的名称，再加上根目录组成路径。使用扫盘接口对单个的一级文件夹进行扫盘，获取该一级文件夹的句柄信息(其中包括该一级文件夹中播放文件夹数目等等)
+// 得到该一级文件夹的扫盘句柄信息后，之后的下一曲、下一个文件夹播放等等，都不扫盘，就至直接用该一级文件夹的扫盘句柄去播放，即能做到二级文件夹切换和一级文件夹播放循环功能了
+
+u8 long_file_name = 0;
+char dir_path[384] = {0};
+int root_dir_num = 0;
+
+//获取存储设备根目录下的某序号一级文件夹的名称，并组成一级文件夹路径信息
+void user_get_root_path_info(int number){   //获取一级文件夹的名称，组成一级文件夹路径信息
+    y_printf("--user_get_root_path_info--[%d]--\n",number);
+    char file_name[256] = {0};
+    char tmp_dir_path[384] = "storage/udisk0/C/";      // 此处扫盘设备以U盘举例
+    
+    music_player_stop(1);
+    __this->dev = dev_manager_find_spec("udisk0", 1);
+    if (__this->dev == NULL) {
+        y_printf("-0001-  dev is null \n");
+    }else{
+        y_printf("-0001-  dev is ok \n");
+    }
+    __this->fsn = fscan(dev_manager_get_root_path(__this->dev), user_scan_parm, 1);
+    if (__this->fsn == NULL) {
+        y_printf("-0002-  fscan is null \n");
+        return;
+    }
+
+    root_dir_num = __this->fsn->file_number;
+    __this->file = fselect(__this->fsn, FSEL_BY_NUMBER , number);
+    if (__this->file == NULL) {
+        y_printf("-0003-  fselect is null \n");
+    }
+    // int len = fget_name(__this->file , file_name, sizeof(file_name));
+    // 696-170sdk，fget_name传入长度14，即可以全部以短名格式获取文件夹名或是文件名
+    int len = fget_name(__this->file , file_name, 14);
+    g_printf("file_name_len[%d], file_name:%s\n",len,file_name);
+    put_buf(file_name, sizeof(file_name));
+
+    memcpy(dir_path, file_name, sizeof(file_name));
+    long_file_name = 0;
+}
+
+
+//对上面获取到的一级文件夹路径信息进行扫盘，获取句柄文件
+void user_get_second_folder_info(int number){
+    y_printf("---user_get_folder_info--[%d]--\n",number);
+    
+    music_player_stop(1);
+    __this->dev = dev_manager_find_spec("udisk0", 1);
+
+    if (long_file_name){
+        // __this->fsn = dev_manager_scan_disk(__this->dev, tmp_dir_path, scan_parm, FCYCLE_ALL, 0);
+    }else{//短文件名-------扫盘参数中传入的  FCYCLE_ALL   即循环模式选为该一级文件夹路径的全部音频文件
+        __this->fsn = dev_manager_scan_disk(__this->dev, dir_path, scan_parm, FCYCLE_ALL, 0);
+    }
+    if (__this->fsn == NULL) {
+        printf("-0002-  fscan is null \n");
+        return;
+    }
+
+    __this->file = fselect(__this->fsn, FSEL_BY_NUMBER , number);
+    if (__this->file == NULL) {
+        printf("-0002-  fselect is null \n");
+    }
+    int err = music_player_decode_start(__this->file, 0);
+    if (err == MUSIC_PLAYER_SUCC) {
+        ///选定新设备播放成功后，需要激活当前设备
+        dev_manager_set_active(__this->dev);
+        log_i("[%s %d] ok\n", __FUNCTION__, __LINE__);
+    }
+}

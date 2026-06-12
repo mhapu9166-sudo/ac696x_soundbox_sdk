@@ -43,16 +43,4 @@ cvsd_encoder
 
 
 msbc_encoder
-
-
-
-mp3_encoder
-
-
-
-
-
-
-
-adpcm_encoder
 sbc_encoder

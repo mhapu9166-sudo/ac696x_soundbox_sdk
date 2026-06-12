@@ -116,14 +116,22 @@ void cryptanalysis_buff(CIPHER *pcipher, void *buf, u32 faddr, u32 len)
   @note   void cipher_check_decode_file(void *file)
  */
 /*----------------------------------------------------------------------------*/
+// 优化处理加密播放中文歌曲
 void cipher_check_decode_file(CIPHER *pcipher, void *file)
 {
     int rlen;
     u8 name[128];
     memset(name, 0, sizeof(name));
     rlen = fget_name(file, name, sizeof(name));
-    /* log_info("rlen:%d \n", rlen); */
-    /* put_buf(name, sizeof(name)); */
+    r_printf("fget_name_len:%d \n", rlen);
+    r_printf("strlen_name:%d \n", strlen(name));
+    put_buf(name, sizeof(name));
+
+    if ((name[0] == '\\') && (name[1] == 'U')) {
+        y_printf("filename is unicode\n");
+        goto __longname_check;
+    }
+
     u8 *ext_name = strrchr(name, '.');
     if (ext_name == NULL) {
         // 可能是83结构文件名
@@ -133,6 +141,7 @@ void cipher_check_decode_file(CIPHER *pcipher, void *file)
             goto __check_ext;
         }
     }
+__longname_check:
     while (rlen--) {
         if ((name[rlen] >= 'a') && (name[rlen] <= 'z')) {
             name[rlen] = name[rlen] - 'a' + 'A';

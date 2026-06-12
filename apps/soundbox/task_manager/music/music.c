@@ -566,8 +566,12 @@ void music_player_err_deal(int err)
    @note
 */
 /*----------------------------------------------------------------------------*/
+extern void user_get_root_path_info(int number);
+extern void user_get_second_folder_info(int number);
+extern int root_dir_num;
 static int music_key_event_opr(struct sys_event *event)
 {
+    static int dir_sw = 1;
     int ret = true;
     int err = MUSIC_PLAYER_ERR_NULL;
     u8 vol, auto_next_dev;
@@ -676,6 +680,30 @@ static int music_key_event_opr(struct sys_event *event)
         err = music_player_play_folder_next();
         break;
 
+    //获取存储设备根目录下的某序号一级文件夹的名称，并组成一级文件夹路径信息
+    case KEY_MUSIC_OPEN_ROOT_PATH:
+        y_printf("--KEY_MUSIC_OPEN_ROOT_PATH--\n");
+        g_printf("dir_sw111111111111111111111 ==%d",dir_sw);
+        user_get_root_path_info(dir_sw);
+        dir_sw++;
+        y_printf("dir_sw222222222222222222222 ==%d  root_dir_num==%d ",dir_sw,root_dir_num);
+        if(dir_sw > root_dir_num){
+            r_printf("dir_sw33333333333333333333 ==%d",dir_sw);
+            dir_sw = 1;
+        }
+        break;
+    //利用上面获取到的一级文件夹路径信息进行扫盘，获取该文件夹的扫盘句柄信息，并播放该文件夹中的第n首歌曲
+    case KEY_MUSIC_OPEN_FILE01:
+        y_printf("--KEY_MUSIC_OPEN_FILE01--\n");
+        static int num = 1;
+        user_get_second_folder_info(num);
+        num++;
+        if(num>8){
+            num = 1;
+        }
+        y_printf("num ==%d",num);
+        break;
+        
     case KEY_MUSIC_AUTO_NEXT_DEV:
     case  KEY_MUSIC_CHANGE_DEV:
         log_i("KEY_MUSIC_CHANGE_DEV\n");

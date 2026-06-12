@@ -531,6 +531,7 @@ void dev_manager_scan_disk_release(struct vfscan *fsn)
    @note
 */
 /*----------------------------------------------------------------------------*/
+extern u8 long_file_name;
 struct vfscan *dev_manager_scan_disk(struct __dev *dev, const char *path, const char *parm, u8 cycle_mode, struct __scan_callback *callback)
 {
 	if (dev_manager_check(dev) == NULL) {
@@ -556,18 +557,23 @@ struct vfscan *dev_manager_scan_disk(struct __dev *dev, const char *path, const 
 #endif
 	char *fsn_path = NULL;
 	char *tmp_path = NULL;
-	if (path) {
-		if (*path == '/') {
-			path++;
+	if (long_file_name){
+		fsn_path = path;
+		long_file_name = 0;
+	}else{
+		if (path) {
+			if (*path == '/') {
+				path++;
+			}
+			tmp_path = zalloc(strlen(dev->parm->root_path) + strlen(path) + 1);
+			if (tmp_path == NULL) {
+				return NULL;
+			}
+			sprintf(tmp_path, "%s%s", dev->parm->root_path, path);
+			fsn_path = tmp_path;
+		} else {
+			fsn_path = dev->parm->root_path;
 		}
-		tmp_path = zalloc(strlen(dev->parm->root_path) + strlen(path) + 1);
-		if (tmp_path == NULL) {
-			return NULL;
-		}
-		sprintf(tmp_path, "%s%s", dev->parm->root_path, path);
-		fsn_path = tmp_path;
-	} else {
-		fsn_path = dev->parm->root_path;
 	}
 	printf("fsn_path = %s, scan parm = %s\n", fsn_path, parm);
 	struct vfscan *fsn;
@@ -584,6 +590,9 @@ struct vfscan *dev_manager_scan_disk(struct __dev *dev, const char *path, const 
 	if(callback && callback->exit){
 		callback->exit(dev);//扫描后处理， 可以在注册的回调里还原到enter前的状态
 	}
+	// printf("fsn->file_number[%d] fsn->file_counter[%d]\n",fsn->file_number,fsn->file_counter);
+	// printf("fsn->dir_totalnumber[%d] fsn->fileTotalInDir[%d]\n",fsn->dir_totalnumber,fsn->fileTotalInDir);
+
 	if (fsn) {
 		if (fsn->file_number == 0) {
 			printf("dev nofile\n");

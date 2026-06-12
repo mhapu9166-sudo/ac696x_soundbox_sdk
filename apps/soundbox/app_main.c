@@ -54,7 +54,7 @@ void app_task_loop()
     while (1) {
         switch (app_curr_task) {
         case APP_POWERON_TASK:
-            log_info("APP_POWERON_TASK \n");
+            r_printf("--231009-demo-696n170sdk-优化长文件名文件夹扫盘问题以及播放加密的中文歌曲问题-APP_POWERON_TASK \n");
             app_poweron_task();
             break;
         case APP_POWEROFF_TASK:
