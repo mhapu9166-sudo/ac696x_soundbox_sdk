@@ -55,6 +55,5 @@ struct norflash_dev_platform_data {
 
 extern const struct device_operations norflash_dev_ops;
 extern const struct device_operations norfs_dev_ops;
-
 #endif
-
+#include "inside_norflash.h"

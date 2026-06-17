@@ -1,11 +1,13 @@
 #include "dev_manager.h"
 #include "dev_reg.h"
 #include "app_config.h"
+#include "fs.h"
 #if TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0
 #include "dev_multiplex_api.h"
 #endif
 #include "spi/nor_fs.h"
 #include "dev_update.h"
+#include "inside_norflash.h"
 
 // *INDENT-OFF*
 
@@ -42,6 +44,18 @@ static u32 __dev_manager_get_time_stamp(void)
 	return counter;
 }
 
+struct __dev_reg * __dev_manager_get(char *logo){
+	struct __dev_reg *p = NULL;
+	struct __dev_reg *n;
+	for(n=(struct __dev_reg *)dev_reg; n->logo != NULL; n++){
+		if (!strcmp(n->logo, logo)) {
+			p = n;
+			break;
+		}
+	}
+	return p;
+}
+
 int __dev_manager_add(char *logo, u8 need_mount)
 {
 	if (logo == NULL) {
@@ -71,7 +85,9 @@ int __dev_manager_add(char *logo, u8 need_mount)
 		}
 		os_mutex_pend(&__this->mutex, 0);
 		if(need_mount){
+			g_printf("mount %s %s %s\n", p->name, p->storage_path, p->fs_type);
 			dev->fmnt = mount(p->name, p->storage_path, p->fs_type, 3, NULL);
+			g_printf("mount dev->fmnt = 0x%x\n", dev->fmnt);
 		}
 		dev->parm = p;
 		dev->valid = (dev->fmnt ? 1 : 0);
@@ -1008,7 +1024,7 @@ static void dev_manager_task(void *p)
 	int res = 0;
 	int msg[8] = {0};
 	///过滤隐藏 和 .开头名名的字文件
-	hidden_file(1);
+	hidden_file(0);
 	///设备初始化，
 	devices_init();
 
@@ -1041,6 +1057,13 @@ static void dev_manager_task(void *p)
     set_rec_capacity(512*1024);//需要先设置容量,注意要小于Ini文件设置大小.
     _sdfile_rec_init();
 	dev_manager_add("rec_sdfile");
+#endif
+
+#if TCFG_FAT_FLASH_ENABLE
+	int ret=0;
+	ret=dev_manager_add(FATFS_IN_FLASH_DEV_LOGO);
+	g_printf("dev_manager_task ret=%d\n", ret);
+    dev_manager_set_valid_by_logo(FATFS_IN_FLASH_DEV_LOGO, 0);///将设备设置为无效设备
 #endif
 
 	os_sem_post(&__this->sem);

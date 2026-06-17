@@ -630,6 +630,15 @@ NORFLASH_DEV_PLATFORM_DATA_BEGIN(norflash_norfs_dev_data)
     .size           = 4*1024*1024,
 NORFLASH_DEV_PLATFORM_DATA_END()
 #endif
+#if TCFG_FAT_FLASH_ENABLE  //分区
+NORFLASH_SFC_DEV_PLATFORM_DATA_BEGIN(norflash_norfs_inside_dev_data)//init 地址映射时有效
+    .path                 = SDFILE_INSIDE_FAT_ROOT_PATH FATFS_IN_FLASH_FILE_NAME,
+    #if(defined(TCFG_FAT_INSERT_FLASH_BASE)&&TCFG_FAT_INSERT_FLASH_BASE)
+    .start_addr           = TCFG_FAT_INSERT_FLASH_BASE,
+    #endif
+    .size     = TCFG_FAT_INSERT_FLASH_SIZE,
+NORFLASH_SFC_DEV_PLATFORM_DATA_END()
+#endif
 
 #if TCFG_NOR_REC
 NORFLASH_DEV_PLATFORM_DATA_BEGIN(norflash_norfs_rec_dev_data)
@@ -727,6 +736,10 @@ REGISTER_DEVICES(device_table) = {
 #else
     { "rtc",   &rtc_dev_ops , (void *)&rtc_data},
 #endif
+#endif
+
+#if TCFG_FAT_FLASH_ENABLE
+    { FATFS_IN_FLASH_DEV_LOGO,    &inside_norflash_fat_fs_dev_ops , (void *)&norflash_norfs_inside_dev_data},
 #endif
 
 #if TCFG_NORFLASH_DEV_ENABLE
@@ -924,6 +937,17 @@ void board_init()
 #endif
 
 	dev_manager_init();
+
+	// dev_manager_add("sd0");
+// #if TCFG_FAT_FLASH_ENABLE
+// 	int ret=0;
+// 	ret=dev_manager_add("res_nor");
+// 	g_printf("dev_manager_task ret=%d\n", ret);
+//     // ret=f_format(SDFILE_INSIDE_FAT_ROOT_PATH"/"FATFS_IN_FLASH_NAME,"fat",(256*1028));
+//     g_printf("f_format ret=%d\n", ret);
+//     dev_manager_set_valid_by_logo("fat_flash", 0);///将设备设置为无效设备
+// #endif
+
 	board_devices_init();
 
 	if(get_charge_online_flag()){

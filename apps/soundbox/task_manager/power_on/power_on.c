@@ -12,6 +12,9 @@
 #include "ui/ui_api.h"
 #include "app_task.h"
 #include "key_event_deal.h"
+#include "dev_manager.h"
+#include "dev_reg.h"
+#include "inside_norflash.h"
 
 
 #define LOG_TAG_CONST       APP_IDLE
@@ -53,8 +56,80 @@ static void  lcd_ui_power_on()
 #endif
 }
 
+void format_inside_flash(void){
+    int ret=0;
+    // __dev_manager_del(FATFS_IN_FLASH_DEV_LOGO);
+    struct __dev_reg *p = __dev_manager_get(FATFS_IN_FLASH_DEV_LOGO);
+    extern struct norflash_sfc_dev_platform_data norflash_norfs_inside_dev_data;
+    struct norflash_sfc_dev_platform_data *dev = &norflash_norfs_inside_dev_data;
+    if(p&&p->storage_path&&dev){
+    	DBG("p->root_path=%s, p->fs_type=%s, dev->size=%d\n", p->root_path, p->fs_type, dev->size);
+    	ret=f_format(p->root_path, p->fs_type, dev->size);
+    	if(!ret){
+    		printf("format fat_in success\n");
+            mount(p->name, p->storage_path, p->fs_type, 3, NULL);
+            // dev_manager_set_valid_by_logo(p->logo, 1);
+    	}else{
+    		printf("format fat_in fail\n");
+    	}
+    }
+}
+
+#define USER_TEST_FILE_PATH "storage/fat_in/C/55.txt"
+// #define USER_TEST_FILE_PATH "storage/sd0/C/55.txt"
+// Flash 文件读写测试 — 必须在任务主循环中调用（栈浅），不要在回调中调用（栈深会溢出）
+void flash_test_write(void){
+    int count = 0;
+    u32 file_len = 0;
+    int ret=0;
+    char buf[128]={0};
+
+
+    // format_inside_flash();
+
+    strcpy(buf, USER_TEST_FILE_PATH);
+    syscfg_read(CFG_USER_INDEX_COUNT,&count, sizeof(count));
+    y_printf("---------%s-------count=%d\n",USER_TEST_FILE_PATH, count);
+
+    FILE *file = NULL;
+    file = fopen(USER_TEST_FILE_PATH, "w+r");
+    if (file == NULL) {
+        r_printf("fopen %s failed\n", USER_TEST_FILE_PATH);
+        return;
+    }
+    file_len = flen(file);
+    r_printf("file_len=%d\n", file_len);
+
+    memset(buf, 0, sizeof(buf));
+    sprintf(buf, "cn=%d sys=%dms", count, sys_timer_get_ms());
+
+    ret = fseek(file, file_len, SEEK_SET);
+    g_printf("fseek  ret=%d\n",ret);
+    ret = fwrite(file, buf, strlen(buf));
+    r_printf("fwrite %s success, ret=%d\n", buf, ret);
+
+
+    memset(buf, 0, sizeof(buf));
+    fseek(file, file_len, SEEK_SET);
+    ret=fread(file, buf, ret);
+    r_printf("fread %s success, ret=%d\n", buf, ret);
+
+
+    fclose(file);
+    y_printf("fclose %s done\n", buf);
+    count++;
+    syscfg_write(CFG_USER_INDEX_COUNT,&count, sizeof(count));
+    y_printf("=================count=%d\n", count);
+}
+
+void u_timer_fun(void*p){
+    app_task_put_key_msg(KEY_IN_FILE_TEST, 0);
+}
+
 static int power_on_init(void)
 {
+    sys_timer_add(NULL,u_timer_fun, 3000);
+    return 0;
     ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
 #if (TCFG_SPI_LCD_ENABLE)
     lcd_ui_power_on();//由ui决定切换的模式
@@ -120,6 +195,9 @@ static void  tone_play_end_callback(void *priv, int flag)
 
     switch (index) {
     case IDEX_TONE_POWER_ON:
+        // flash I/O 不能在回调上下文中执行（栈太深会溢出）
+        // 只设置标志，由主循环在栈最浅时调用 flash_test_write()
+        // flash_test_pending = 1;
         power_on_init();
         break;
     }

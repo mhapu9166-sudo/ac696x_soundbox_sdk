@@ -1,6 +1,6 @@
 #include "dev_reg.h"
 #include "app_config.h"
-
+#include "inside_norflash.h"
 //*----------------------------------------------------------------------------*/
 /**@brief    设备配置表
    @param	 具体配置项请看struct __dev_reg结构体描述
@@ -13,6 +13,17 @@
 
 
 const struct __dev_reg dev_reg[] = {
+#if TCFG_FAT_FLASH_ENABLE//设备操作时有效
+    //flash 虚拟fat
+    {
+        /*logo*/			FATFS_IN_FLASH_DEV_LOGO,
+        /*name*/			FATFS_IN_FLASH_DEV_NAME,
+        /*storage_path*/	"storage/fat_in",
+        /*root_path*/		"storage/fat_in/C/",
+        /*fs_type*/			FATFS_IN_FLASH_FS_TYPE,
+    },
+#endif
+
 #if SDFILE_STORAGE && TCFG_CODE_FLASH_ENABLE
     //内置flash
     {

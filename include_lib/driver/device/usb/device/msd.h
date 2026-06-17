@@ -4,7 +4,7 @@
 #include "asm/usb.h"
 #include "usb_stack.h"
 
-#define MAX_MSD_DEV                 2
+#define MAX_MSD_DEV                 4
 #define MSD_DEV_NAME_LEN            12
 
 struct msd_info {

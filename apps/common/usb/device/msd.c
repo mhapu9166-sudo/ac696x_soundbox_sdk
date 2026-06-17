@@ -5,6 +5,8 @@
 #include "usb_config.h"
 #include "device/device.h"
 #include "app_config.h"
+#include "inside_norflash.h"
+
 
 #if TCFG_DEV_MANAGER_ENABLE
 #include "dev_manager.h"
@@ -140,6 +142,10 @@ inline static u8 __get_max_msd_dev()
     ||(TCFG_SD0_ENABLE && TCFG_USB_DM_MULTIPLEX_WITH_SD_DAT0 && TCFG_DM_MULTIPLEX_WITH_SD_PORT != 0)
     //没有复用时候判断 sd开关
     //复用时候判断是否参与复用
+    cnt++;
+#endif
+
+#if TCFG_FAT_FLASH_ENABLE
     cnt++;
 #endif
 

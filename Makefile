@@ -272,6 +272,7 @@ c_SRC_FILES := \
 	apps/common/device/max30102/max30102.c \
 	apps/common/device/nandflash/nandflash.c \
 	apps/common/device/norflash/norflash.c \
+	apps/common/device/norflash/inside_norflash.c \
 	apps/common/fat_nor/cfg_private.c \
 	apps/common/fat_nor/nor_fs.c \
 	apps/common/fat_nor/phone_rec_fs.c \

@@ -117,6 +117,10 @@ int app_common_key_msg_deal(struct sys_event *event)
 #endif
 
     switch (key_event) {
+    case KEY_IN_FILE_TEST:
+        r_printf("KEY_IN_FILE_TEST\n");
+        flash_test_write();
+        break;
 #if TCFG_APP_BT_EN
 
 #if TCFG_USER_TWS_ENABLE

@@ -14,6 +14,7 @@
 #include "os/os_api.h"
 #include "device/sdmmc.h"
 #include "app_sound_box_tool.h"
+#include "inside_norflash.h"
 
 #include "app_charge.h"
 #include "asm/charge.h"
@@ -31,6 +32,10 @@
 
 #if TCFG_USB_SLAVE_MSD_ENABLE
 #include "usb/device/msd.h"
+#endif
+
+#if TCFG_FAT_FLASH_ENABLE
+#include "dev_manager.h"
 #endif
 
 #if TCFG_USB_SLAVE_CDC_ENABLE
@@ -264,6 +269,11 @@ void usb_start()
 
 #if TCFG_VIR_UDISK_ENABLE
     msd_register_disk("vir_udisk0", NULL);
+#endif
+
+#if TCFG_FAT_FLASH_ENABLE
+    dev_manager_set_valid_by_logo(FATFS_IN_FLASH_DEV_LOGO, 1);
+    msd_register_disk(FATFS_IN_FLASH_DEV_LOGO, NULL);
 #endif
 
     msd_set_wakeup_handle(usb_msd_wakeup);
