@@ -563,6 +563,10 @@ void audio_adc_set_irq_point_unit(u16 point_unit)
 
 int audio_mic_open(struct adc_mic_ch *mic, u16 sample_rate, u8 gain)
 {
+    SFR(JL_ANA->DAA_CON2, 19,  1,  1);          // VCM_EN_11v
+    JL_ANA->DAA_CON0 |= (BIT(6) | BIT(5));   //audio vbias dis audio ibias dis vcm dis
+    SFR(JL_ANA->DAA_CON0, 13,  1,  1);          // CHOPPER_CLK_EN_11v
+
     u16 irq_point_unit = MIC_ADC_IRQ_POINTS;
     if (ladc_irq_point_unit != 0) {
         irq_point_unit = ladc_irq_point_unit;
@@ -625,6 +629,10 @@ void audio_mic_start(struct adc_mic_ch *mic)
 }
 void audio_mic_close(struct adc_mic_ch *mic, struct audio_adc_output_hdl *output)
 {
+    SFR(JL_ANA->DAA_CON2, 19,  1,  0);          // VCM_EN_11v
+     JL_ANA->DAA_CON0 &= ~(BIT(6) | BIT(5));   //audio vbias dis audio ibias dis vcm dis
+    SFR(JL_ANA->DAA_CON0, 13,  1,  0);          // CHOPPER_CLK_EN_11v
+
     audio_adc_del_output_handler(&adc_hdl, output);
     if (!mic || mic->hdl != &adc_hdl) {
         log_i("\n adc_mic_ch not open \n");
