@@ -559,6 +559,29 @@ void music_player_err_deal(int err)
         app_task_put_key_msg(msg, 0);
     }
 }
+
+static u16 s_test_timer = 0;
+
+static void user_key_test(void *p)
+{
+    app_task_put_key_msg(KEY_TEST_DEMO_0, 0);
+}
+
+static void user_tone_list_play_end(void* priv, int flag)
+{
+    if (flag) {
+        return;
+    }
+
+    // 该接口是推消息处理的回调。   如果播放结束时刚好填了一个新队列，有概率导致新队列跳过一个声音。
+    if (tone_get_status() == TONE_START) {
+        r_printf("tone is playing!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+        return;
+    }
+    app_task_put_key_msg(KEY_TEST_DEMO_0, 0);
+    app_task_put_key_msg(KEY_TEST_DEMO_1, 0);
+}
+
 //*----------------------------------------------------------------------------*/
 /**@brief    music 按键消息入口
    @param    无
@@ -756,6 +779,30 @@ static int music_key_event_opr(struct sys_event *event)
     case KEY_MUSIC_PLAYER_AB_REPEAT_SWITCH:
         file_dec_ab_repeat_switch();
         break;
+    case KEY_TEST_DEMO_0: {
+        const char* tone_tab[] = {
+            [0] = "storage/fat_nor/C/w_00100.*",
+            [1] = "storage/fat_nor/C/w_00020.*",
+        };
+        static u8 i = 0;
+        tone_play_stop();
+        // tone_play_by_path(tone_tab[i++], 0);
+        (void)tone_play_with_callback_by_name(tone_tab[i++], 0, user_tone_list_play_end, 0);
+        i = i % 2;
+        if (s_test_timer == 0) {
+            s_test_timer = sys_timer_add(NULL, user_key_test, 3000);
+        }
+    } break;
+    case KEY_TEST_DEMO_1: {
+        const char* path = "/w_00170.*";
+        // char path[32];
+        // snprintf(path, sizeof(path), "/w_%05d.*", 170);
+        // printf("play_by_index: %d -> %s\n", index, path);
+        int ret = music_player_play_by_path("fat_nor", path);
+        if (ret != MUSIC_PLAYER_SUCC) {
+            printf("play err: %d", ret);
+        }
+    } break;
 
     default:
         ret = false;

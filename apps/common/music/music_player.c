@@ -16,7 +16,7 @@
 
 
 
-#define MUSIC_PLAYER_CYCLE_ALL_DEV_EN					1//FCYCLE_ALL循环模式是否使能所有设备循环
+#define MUSIC_PLAYER_CYCLE_ALL_DEV_EN					0//FCYCLE_ALL循环模式是否使能所有设备循环
 #define MUSIC_PLAYER_PLAY_FOLDER_PREV_FIRST_FILE_EN     0//切换上一个文件夹，1：播放文件夹的第一首， 0：最后一首
 
 
@@ -1028,6 +1028,9 @@ int music_player_play_auto_next(void)
 {
     ///close player first
     music_player_stop(0);
+#if 1
+    return MUSIC_PLAYER_ERR_NULL;
+#endif
     ///get dev, 检查设备是否有掉线
     if (dev_manager_online_check(__this->dev, 1) == 0) {
         return MUSIC_PLAYER_ERR_DEV_OFFLINE;

@@ -4,6 +4,19 @@ fat_sdfile_fat_ops
 
 
 sdfile_vfs_ops
+
+
+
+nor_fs_vfs_ops
+nor_sdfile_vfs_ops
+nor_rec_fs_vfs_ops
+
+
+
+
+
+
+
 sbc_decoder
 
 
@@ -37,6 +50,10 @@ mp3_decoder
 
 wma_decoder
 g729_decoder
+midi_decoder
+
+
+
 wav_decoder
 cvsd_encoder
 

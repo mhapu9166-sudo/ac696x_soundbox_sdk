@@ -179,6 +179,8 @@ static int tone_dec_list_event_handler(struct tone_dec_list_handle *dec_list, u8
 /*----------------------------------------------------------------------------*/
 struct tone_dec_handle *tone_dec_create(void)
 {
+    printf("%s", __func__);
+    mem_stats();
     struct tone_dec_handle *dec = zalloc(sizeof(struct tone_dec_handle));
     if (!dec) {
         return NULL;

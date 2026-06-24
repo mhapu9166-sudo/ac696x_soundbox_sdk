@@ -459,6 +459,7 @@ static int file_dec_start(void)
     }
 
     log_i("file_dec_start: in\n");
+    mem_stats();
 
 #if FILE_DEC_PICK_EN
     if (localtws_check_enable() == true) {

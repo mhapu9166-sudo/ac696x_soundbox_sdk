@@ -37,7 +37,7 @@ void clock_remove_set(u32 type)
 *****/
 
 ////  如果clock_fix 为0 就按照配置设置时钟，如果有值就固定频率
-#if (TCFG_MIC_EFFECT_ENABLE)
+#if (TCFG_MIC_EFFECT_ENABLE) || 1
 #define CLOCK_FIX   192
 #else
 #define CLOCK_FIX   0

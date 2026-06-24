@@ -143,20 +143,29 @@ void init_midi_info_val(MIDI_INIT_STRUCT  *midi_init_info_v, u8 *addr)
 }
 
 FILE  *midi_file = NULL;
+static int midi_file_ref = 0;//音色文件句柄引用计数
 int midi_get_cfg_addr(u8 **addr)
 {
 #ifndef CONFIG_MIDI_DEC_ADDR
     //音色文件支持在外部存储卡或者外挂flash,sdk模式使用本方式
     //获取音色文件
+    //注意: 全局 midi_file 会被 tone 解码与 music 格式探测(format_check)并发使用。
+    //原实现每次都重新 fopen 并覆盖全局句柄, 后来者(music探测)会把先打开者
+    //(tone 正在播放的 midi)句柄从全局覆盖丢失, 等 tone 结束调用 midi_uninit 时
+    //全局已被置空, 该句柄无法 fclose 而泄漏(file_pool/物理内存耗尽死机)。
+    //改为复用同一句柄 + 引用计数: 只有最后一个使用者释放时才真正 fclose,
+    //既不会覆盖丢失, 也不会误关仍在使用的句柄。
     /* FILE  *file = fopen("storage/sd0/C/MIDI.bin\0", "r"); */
-    FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r");
-    if (!file) {
-        log_e("MIDI.bin open err\n");
-        return -1;
+    if (!midi_file) {
+        midi_file = fopen(SDFILE_RES_ROOT_PATH"00_MIDI.mda\0", "r");
+        if (!midi_file) {
+            log_e("MIDI.bin open err\n");
+            return -1;
+        }
     }
-    *addr = (u8 *)file;
-    midi_file = file;
-    log_i("midi_file %x\n", midi_file);
+    midi_file_ref++;
+    *addr = (u8 *)midi_file;
+    log_i("midi_file open %x ref %d\n", midi_file, midi_file_ref);
 #else
     //音色文件仅支持在内置flash
     FILE  *file = fopen(SDFILE_RES_ROOT_PATH"MIDI.bin\0", "r");
@@ -184,9 +193,13 @@ int midi_get_cfg_addr(u8 **addr)
 int midi_uninit()
 {
 #ifndef CONFIG_MIDI_DEC_ADDR
-    if (midi_file) {
-        fclose(midi_file);
-        midi_file = NULL;
+    printf("midi_file close %x ref %d\n", midi_file, midi_file_ref);
+    //引用计数归零时才真正关闭, 避免并发使用者(tone解码/music探测)互相误关
+    if (midi_file && midi_file_ref > 0) {
+        if (--midi_file_ref == 0) {
+            fclose(midi_file);
+            midi_file = NULL;
+        }
     }
 #endif
     return 0;
