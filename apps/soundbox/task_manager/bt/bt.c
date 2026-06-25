@@ -174,7 +174,7 @@ void bredr_handle_register()
     read_remote_name_handle_register(bt_read_remote_name);
 
     ////获取歌曲信息回调
-    /* bt_music_info_handle_register(user_get_bt_music_info); */
+    bt_music_info_handle_register(user_get_bt_music_info);
 
     BT_BREDR_HANDLE_REG();
 }
@@ -473,6 +473,20 @@ void bt_function_select_init()
 #endif
 }
 
+static void bt_phone_book_req(void *p)
+{
+    static u16 s_timer = 0;
+    int msec = (int)p;
+    if (p) {
+        if (s_timer) {
+            sys_timeout_del(s_timer);
+        }
+        s_timer = sys_timeout_add(NULL, bt_phone_book_req, msec);
+    } else {
+        s_timer = 0;
+        user_send_cmd_prepare(USER_CTRL_PBAP_READ_ALL, 0, NULL);
+    }
+}
 
 /*----------------------------------------------------------------------------*/
 /**@brief    蓝牙模式协议栈对应状态处理函数
@@ -522,6 +536,9 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
     case BT_STATUS_FIRST_CONNECTED:
         log_info("BT_STATUS_CONNECTED\n");
         bt_status_connect(bt);
+#if USER_SUPPORT_PROFILE_PBAP
+        bt_phone_book_req(500);
+#endif
         break;
     case BT_STATUS_FIRST_DISCONNECT:
     case BT_STATUS_SECOND_DISCONNECT:
