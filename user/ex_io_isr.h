@@ -7,9 +7,9 @@
 
 /* 外部IO中断触发边沿 */
 enum ex_io_isr_edge {
-    EX_IO_ISR_EDGE_BOTH    = 0b00,     /* 双沿捕获 */
     EX_IO_ISR_EDGE_RISING  = 0b10,     /* 上升沿捕获 */
     EX_IO_ISR_EDGE_FALLING = 0b11,     /* 下降沿捕获 */
+    EX_IO_ISR_EDGE_BOTH,               /* 双沿捕获 */
 };
 
 typedef struct ex_io_irflt_gpio {

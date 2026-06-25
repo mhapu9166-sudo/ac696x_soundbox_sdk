@@ -57,16 +57,17 @@ void ex_io_isr(void){
     /* 复位计数器 */
     CATCH_TIME_REG->CNT = 0;
 
-    /* 关闭定时器 */
-    CATCH_TIME_REG->CON = CATCH_TIME_REG->CON & ~0b11;
-
     /*
      * 双边沿捕获：切换硬件触发边沿
      *
      * TIMER 捕获模式: CON[1:0] = 0b10 上升沿, 0b11 下降沿
      * 根据当前模式判断触发边沿，然后切换到相反模式
      */
-    if (EX_IO_ISR_EDGE_BOTH == s_edge) {        
+    if (EX_IO_ISR_EDGE_BOTH == s_edge) {
+
+        /* 关闭定时器 */
+        CATCH_TIME_REG->CON = CATCH_TIME_REG->CON & (~0b11);
+   
         if (cur_mode == EX_IO_ISR_EDGE_RISING) {         /* 当前为上升沿 → 上升沿触发 → 切到下降沿 */
             CATCH_TIME_REG->CON |=   EX_IO_ISR_EDGE_FALLING;
         } else {                         /* 当前为下降沿(0b11) → 下降沿触发 → 切到上升沿 */
@@ -161,13 +162,13 @@ void ex_io_isr_init(u32 gpio, u32 edge, ex_io_isr_handler_t handler, void *priv)
      */
     if (EX_IO_ISR_EDGE_RISING == edge) {
         DBG("EX_IO_ISR_EDGE_RISING");
-        gpio_set_pull_down(gpio, 1);
-        SFR(CATCH_TIME_REG->CON, 0, 2, 0b10);      /* 上升沿捕获 */
+        // gpio_set_pull_down(gpio, 1);
+        SFR(CATCH_TIME_REG->CON, 0, 2, EX_IO_ISR_EDGE_RISING);      /* 上升沿捕获 */
     } else {
         /* FALLING 或 BOTH: 初始化为下降沿捕获 */
         DBG("EX_IO_ISR_EDGE_FALLING or BOTH");
-        gpio_set_pull_up(gpio, 1);
-        SFR(CATCH_TIME_REG->CON, 0, 2, 0b11);      /* 下降沿捕获 */
+        // gpio_set_pull_up(gpio, 1);
+        SFR(CATCH_TIME_REG->CON, 0, 2, EX_IO_ISR_EDGE_FALLING);      /* 下降沿捕获 */
     }
 
     /* 清除pending标志 */
@@ -213,7 +214,7 @@ static void ex_io_isr_test_handler(void *priv, u32 val)
 {
     u32 gpio = (u32)priv;
     int level = gpio_read(gpio);
-    printf(">> IRQ! gpio=%d, val=%d\r\n",level, val);
+    DBG(">> IRQ! gpio=%d, val=%d\r\n",level, val);
 
 }
 
@@ -223,8 +224,8 @@ static void ex_io_isr_loop_set_io(void *arg)
     u32 gpio = (u32)arg;
     flag = !flag;
     // gpio_set_direction(gpio, 0);
-    DBG("ex_io_isr_loop_set_io: gpio=%d, flag=%d\r\n", gpio, flag);
     gpio_set_output_value(gpio, flag);
+    // DBG("ex_io_isr_loop_set_io: gpio=%d, flag=%d\r\n", gpio, flag);
     // gpio_set_pull_down(gpio, !flag);
 }
 
