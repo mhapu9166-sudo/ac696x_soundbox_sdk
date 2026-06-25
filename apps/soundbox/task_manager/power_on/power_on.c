@@ -12,7 +12,7 @@
 #include "ui/ui_api.h"
 #include "app_task.h"
 #include "key_event_deal.h"
-
+#include "ex_io_isr.h"
 
 #define LOG_TAG_CONST       APP_IDLE
 #define LOG_TAG             "[APP_IDLE]"
@@ -55,6 +55,7 @@ static void  lcd_ui_power_on()
 
 static int power_on_init(void)
 {
+    return 0;
     ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
 #if (TCFG_SPI_LCD_ENABLE)
     lcd_ui_power_on();//由ui决定切换的模式
@@ -131,6 +132,8 @@ void app_poweron_task()
     int msg[32];
 
     UI_SHOW_MENU(MENU_POWER_UP, 0, 0, NULL);
+
+    ex_io_isr_debug_init();
 
     int err =  tone_play_with_callback_by_name(tone_table[IDEX_TONE_POWER_ON], 1, tone_play_end_callback, (void *)IDEX_TONE_POWER_ON);
     /* if (err) { //提示音没有,播放失败，直接init流程 */

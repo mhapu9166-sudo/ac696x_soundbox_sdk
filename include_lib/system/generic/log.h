@@ -124,4 +124,23 @@ int log_get_time_offset();
 
 void log_flush();
 
+// -- output terminal color
+#define RedBold             "\033[31;1m" // 红色加粗
+#define RedBoldBlink        "\033[31;1;5m" // 红色加粗、闪烁
+#define GreenBold             "\033[32;1m" // 绿色加粗
+#define GreenBoldBlink        "\033[32;1;5m" // 绿色加粗、闪烁
+#define YellowBold             "\033[33;1m" // 红色加粗
+#define YellowBoldBlink        "\033[33;1;5m" // 红色加粗、闪烁
+#define BlueBold            "\033[34;1m" // 蓝色加粗
+#define BlueBoldBlink       "\033[34;1;5m" // 蓝色加粗、闪烁
+#define PurpleBold          "\033[35;1m"   // 紫色加粗
+#define PurpleBoldBlink     "\033[35;1;5m" // 紫色加粗、闪烁
+#define DGreenBold             "\033[36;1m" // 红色加粗
+#define DGreenBoldBlink        "\033[36;1;5m" // 红色加粗、闪烁
+#define WhiteBold             "\033[37;1m" // 红色加粗
+#define WhiteBoldBlink        "\033[37;1;5m" // 红色加粗、闪烁
+#define UReset               "\033[0;25m"   // 颜色复位
+#define DBG(x, ...)  printf("fun=" GreenBold "%s" UReset "Row=" GreenBold"[%d]"UReset RedBold  x UReset "\r\n",__FUNCTION__,__LINE__, ## __VA_ARGS__)
+
+
 #endif
