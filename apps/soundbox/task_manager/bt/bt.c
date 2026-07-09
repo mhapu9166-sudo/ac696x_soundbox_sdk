@@ -418,7 +418,8 @@ void bt_function_select_init()
     ////设置蓝牙加密的level
     //io_capabilities ; /*0: Display only 1: Display YesNo 2: KeyboardOnly 3: NoInputNoOutput*/
     //authentication_requirements: 0:not protect  1 :protect
-    __set_simple_pair_param(3, 0, 2);
+    // __set_simple_pair_param(1, 0, 5);
+    __set_simple_pair_param(1, 0, 1);
 
 
 #if (USER_SUPPORT_PROFILE_PBAP==1)
@@ -643,11 +644,11 @@ static int bt_hci_event_handler(struct bt_event *bt)
         bt_hci_event_inquiry(bt);
         break;
     case HCI_EVENT_IO_CAPABILITY_REQUEST:
-        log_info(" HCI_EVENT_IO_CAPABILITY_REQUEST \n");
+        log_info(" HCI_EVENT_IO_CAPABILITY_REQUEST %x\n", bt->value);
         clock_add_set(BT_CONN_CLK);
         break;
     case HCI_EVENT_USER_CONFIRMATION_REQUEST:
-        log_info(" HCI_EVENT_USER_CONFIRMATION_REQUEST \n");
+        log_info(" HCI_EVENT_USER_CONFIRMATION_REQUEST %d \n", bt->value);
         ///<可通过按键来确认是否配对 1：配对   0：取消
         bt_send_pair(1);
         clock_remove_set(BT_CONN_CLK);
