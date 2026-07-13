@@ -635,6 +635,9 @@ int audio_aec_open(u16 sample_rate, s16 enablebit, int (*out_hdl)(s16 *data, u16
     //aec_param->EnableBit = AEC_MODULE_BIT;
     //aec_param_dump(aec_param);
 
+    aec_param->ref_sr = sample_rate;
+    aec_param->output_way = 1;
+
 #if AEC_TOGGLE
     aec_open(aec_param);
 #endif

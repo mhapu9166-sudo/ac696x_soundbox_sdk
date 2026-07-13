@@ -788,6 +788,60 @@ __err1:
     return err;
 }
 
+
+struct audio_aec_ref{
+    int remain_len;
+    struct audio_stream_entry entry;    // 音频流入口
+};
+
+static struct audio_aec_ref *aec_ref_hdl = NULL;
+
+static void audio_aec_ref_data_process_len(struct audio_stream_entry *entry,  int len)
+{
+    struct audio_aec_ref *hdl = container_of(entry, struct audio_aec_ref, entry);
+}
+static int audio_aec_ref_data_handler(struct audio_stream_entry *entry, struct audio_data_frame *in, struct audio_data_frame *out)
+{
+     struct audio_aec_ref *hdl = container_of(entry, struct audio_aec_ref, entry);
+     /* 设置输出信息，这里输出和输入相同 */
+     out->data = in->data;
+     out->data_len = in->data_len;
+     if (in->data_len - in->offset > 0) {
+         /* 数据处理 */
+         putchar('9');
+         audio_aec_refbuf(in->data + in->offset / 2, in->data_len - in->offset);
+     }
+     return in->data_len;
+}
+
+void *audio_aec_ref_buf_open()
+{
+    if(aec_ref_hdl) {
+        printf("audio aec ref alread malloc\n");
+        return NULL;
+    }
+
+    struct audio_aec_ref *hdl = zalloc(sizeof(struct audio_aec_ref));
+    if(!hdl){
+        printf("audio aec ref malloc failed \n");
+    }
+
+    hdl->entry.data_process_len = audio_aec_ref_data_process_len;
+    hdl->entry.data_handler = audio_aec_ref_data_handler;
+
+    aec_ref_hdl = hdl;
+    return hdl;
+
+}
+
+void audio_aec_ref_buf_close()
+{
+    if(aec_ref_hdl) {
+        free(aec_ref_hdl);
+        aec_ref_hdl = NULL;
+    }
+}
+
 /*----------------------------------------------------------------------------*/
 /**@brief    a2dp解码资源等待
    @param    *wait: 句柄
@@ -1236,6 +1290,8 @@ static void esco_audio_res_close(void)
         bt_esco_dec->stream = NULL;
     }
 
+    audio_aec_ref_buf_close();
+
 #if TCFG_ESCO_USE_SPEC_MIX_LEN
     /*恢复mix_buf的长度*/
     audio_mixer_set_output_buf(&mixer, mix_buff, AUDIO_MIXER_LEN);
@@ -1380,6 +1436,12 @@ static int esco_dec_start()
 #endif
     }
 #endif
+
+    struct audio_aec_ref *aec_ref_entry = audio_aec_ref_buf_open();
+    if(aec_ref_entry) {
+        entries[entry_cnt++] = &aec_ref_entry->entry;
+    }
+
     if (dec->sync) {
         entries[entry_cnt++] = dec->sync->resample_entry;
     }

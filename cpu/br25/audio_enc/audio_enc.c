@@ -430,6 +430,9 @@ int esco_enc_open(u32 coding_type, u8 frame_len)
 #endif // TCFG_IIS_INPUT_EN
 
     clock_set_cur();
+    
+    extern void audio_aec_ref_start(u8 en);
+    audio_aec_ref_start(1);
 
     return 0;
 }
