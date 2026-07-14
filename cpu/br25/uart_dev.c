@@ -1,7 +1,7 @@
 /**
  * @file uart.c
  * @author JL
- * @brief 串口UART模块C文件
+ * @brief UARTC
  * @version 1.2
  * @date 2018-11-22
  */
@@ -24,10 +24,7 @@
 #define UART_OT_CLK  clk_get("lsb")
 
 
-
-static uart_bus_t uart0;
-static uart_bus_t uart1;
-static uart_bus_t uart2;
+static uart_bus_t uart_t[3];
 
 /* _WEAK_ */
 /* extern */
@@ -53,6 +50,8 @@ const u32 CONFIG_UART1_ENABLE_TX_DMA =  1;
 /* extern */
 const u32 CONFIG_UART2_ENABLE_TX_DMA =  1;
 
+u8 tx_rx_pin_die = 0;
+u8 tx_rx_pin[3] = {0xff, 0xff, 0xff};
 
 static u32 kfifo_get(KFIFO *kfifo, u8 *buffer, u32 len)
 {
@@ -73,26 +72,47 @@ static u32 kfifo_length(KFIFO *kfifo)
 {
     return kfifo->buf_in - kfifo->buf_out;
 }
+void uart_set_dma_dir(u8 ut_num, u32 dir)
+{
+    if (tx_rx_pin[ut_num] != 0xff) {
+        if (dir) {
+            if (tx_rx_pin_die & BIT(ut_num)) {
+                gpio_set_die(tx_rx_pin[ut_num], 1);
+            }
+            gpio_set_direction(tx_rx_pin[ut_num], 1);
+            ((JL_UART_TypeDef *)uart_t[ut_num].argv)->CON1 &= ~BIT(4);
+        } else {
+            ((JL_UART_TypeDef *)uart_t[ut_num].argv)->CON1 |= BIT(4);
+            if (tx_rx_pin_die & BIT(ut_num)) {
+                gpio_set_die(tx_rx_pin[ut_num], 0);
+            }
+            gpio_set_direction(tx_rx_pin[ut_num], 0);
+        }
+    }
+}
+
 /**
- * @brief ut0发送一个byte
+ * @brief ut0byte
  *
- * @param a 要发送的字节
+ * @param a 
  */
 static void UT0_putbyte(char a)
 {
+    uart_set_dma_dir(0, 0);
     if (JL_UART0->CON0 & BIT(0)) {
         JL_UART0->BUF = a;
         __asm__ volatile("csync");
         while ((JL_UART0->CON0 & BIT(15)) == 0);
         JL_UART0->CON0 |= BIT(13);
     }
+    uart_set_dma_dir(0, 1);
 }
 /**
- * @brief ut0接收一个byte
+ * @brief ut0byte
  *
- * @param buf 字节存放地址
- * @param timeout 接收超时时间，单位1ms
- * @return 返回0：接收失败；返回1：接收成功
+ * @param buf 
+ * @param timeout 1ms
+ * @return 01
  */
 static u8 UT0_getbyte(u8 *buf, u32 timeout)
 {
@@ -100,13 +120,14 @@ static u8 UT0_getbyte(u8 *buf, u32 timeout)
     timeout = ut_msecs_to_jiffies(timeout);
     if (JL_UART0->CON0 & BIT(6)) {
         //DMA_MODE
-        if (!kfifo_length(&uart0.kfifo)) {
-            UT_OSSemPend(&uart0.sem_rx, timeout);
+        if (!kfifo_length(&uart_t[0].kfifo)) {
+            UT_OSSemPend(&uart_t[0].sem_rx, timeout);
         }
-        UT_OSSemSet(&uart0.sem_rx, 0);
+        UT_OSSemSet(&uart_t[0].sem_rx, 0);
 
-        return kfifo_get(&uart0.kfifo, buf, 1);
+        return kfifo_get(&uart_t[0].kfifo, buf, 1);
     } else {
+        uart_set_dma_dir(0, 1);
         _timeout = timeout + ut_get_jiffies();
         _t_sleep = ut_msecs_to_jiffies(10) + ut_get_jiffies();
         while (!(JL_UART0->CON0 & BIT(14))) {
@@ -125,7 +146,7 @@ static u8 UT0_getbyte(u8 *buf, u32 timeout)
     return 1;
 }
 /**
- * @brief ut0中断函数
+ * @brief ut0
  */
 SET_INTERRUPT
 static void UT0_isr_fun(void)
@@ -133,43 +154,47 @@ static void UT0_isr_fun(void)
     u32 rx_len = 0;
     if ((JL_UART0->CON0 & BIT(2)) && (JL_UART0->CON0 & BIT(15))) {
         JL_UART0->CON0 |= BIT(13);
-        UT_OSSemPost(&uart0.sem_tx);
-        if (uart0.isr_cbfun) {
-            uart0.isr_cbfun(&uart0, UT_TX);
+        UT_OSSemPost(&uart_t[0].sem_tx);
+        if (uart_t[0].isr_cbfun) {
+            uart_t[0].isr_cbfun(&uart_t[0], UT_TX);
         }
+        uart_set_dma_dir(0, 1);
     }
     if ((JL_UART0->CON0 & BIT(3)) && (JL_UART0->CON0 & BIT(14))) {
-        JL_UART0->CON0 |= BIT(12);           //清RX PND
-        uart0.kfifo.buf_in += uart0.frame_length; //每满frame_length字节则产生一次中断
-        UT_OSSemPost(&uart0.sem_rx);
-        if (uart0.isr_cbfun) {
-            uart0.isr_cbfun(&uart0, UT_RX);
+        JL_UART0->CON0 |= BIT(7);                     //DMA
+        JL_UART0->CON0 |= BIT(10);                    //OTCNT PND
+        JL_UART0->CON0 |= BIT(12);                    //RX PND()
+        rx_len = JL_UART0->HRXCNT;                    //
+        uart_t[0].kfifo.buf_in += uart_t[0].frame_length; //frame_length
+        UT_OSSemPost(&uart_t[0].sem_rx);
+        if (uart_t[0].isr_cbfun) {
+            uart_t[0].isr_cbfun(&uart_t[0], UT_RX);
         }
     }
     if ((JL_UART0->CON0 & BIT(5)) && (JL_UART0->CON0 & BIT(11))) {
         //OTCNT PND
-        JL_UART0->CON0 |= BIT(7);                     //DMA模式
-        JL_UART0->CON0 |= BIT(10);                    //清OTCNT PND
-        JL_UART0->CON0 |= BIT(12);                    //清RX PND(这里的顺序不能改变，这里要清一次)
-        rx_len = JL_UART0->HRXCNT;             //读当前串口接收数据的个数
+        JL_UART0->CON0 |= BIT(7);                     //DMA
+        JL_UART0->CON0 |= BIT(10);                    //OTCNT PND
+        JL_UART0->CON0 |= BIT(12);                    //RX PND()
+        rx_len = JL_UART0->HRXCNT;             //
 
         if (rx_len) {
-            uart0.kfifo.buf_in += rx_len;
+            uart_t[0].kfifo.buf_in += rx_len;
             /* printf("%s() %d\n", __func__, __LINE__); */
-            UT_OSSemPost(&uart0.sem_rx);
-            if (uart0.isr_cbfun) {
-                uart0.isr_cbfun(&uart0, UT_RX_OT);
+            UT_OSSemPost(&uart_t[0].sem_rx);
+            if (uart_t[0].isr_cbfun) {
+                uart_t[0].isr_cbfun(&uart_t[0], UT_RX_OT);
             }
         }
     }
 }
 /**
- * @brief ut0接收字符串
+ * @brief ut0
  *
- * @param buf 字符串存放首地址
- * @param len 预接收长度
- * @param timeout 接收超时时间，单位1ms
- * @return 返回实际接收长度
+ * @param buf 
+ * @param len 
+ * @param timeout 1ms
+ * @return 
  */
 static u32 UT0_read_buf(u8 *buf, u32 len, u32 timeout)
 {
@@ -181,13 +206,14 @@ static u32 UT0_read_buf(u8 *buf, u32 len, u32 timeout)
     timeout = ut_msecs_to_jiffies(timeout);
     if (JL_UART0->CON0 & BIT(6)) {
 
-        if (!kfifo_length(&uart0.kfifo)) {
-            UT_OSSemPend(&uart0.sem_rx, timeout);
+        if (!kfifo_length(&uart_t[0].kfifo)) {
+            UT_OSSemPend(&uart_t[0].sem_rx, timeout);
         }
-        UT_OSSemSet(&uart0.sem_rx, 0);
+        UT_OSSemSet(&uart_t[0].sem_rx, 0);
 
-        return kfifo_get(&uart0.kfifo, buf, len);
+        return kfifo_get(&uart_t[0].kfifo, buf, len);
     } else {
+        uart_set_dma_dir(0, 1);
         _timeout = timeout + ut_get_jiffies();
         _t_sleep = ut_msecs_to_jiffies(10) + ut_get_jiffies();
         for (i = 0; i < len; i++) {
@@ -208,10 +234,10 @@ static u32 UT0_read_buf(u8 *buf, u32 len, u32 timeout)
     return len;
 }
 /**
- * @brief ut0发送字符串
+ * @brief ut0
  *
- * @param buf 字符串首地址
- * @param len 发送的字符串长度
+ * @param buf 
+ * @param len 
  */
 static void UT0_write_buf(const u8 *buf, u32 len)
 {
@@ -220,12 +246,13 @@ static void UT0_write_buf(const u8 *buf, u32 len)
         return;
     }
     if (CONFIG_UART0_ENABLE_TX_DMA) {
-        UT_OSSemSet(&uart0.sem_tx, 0);
+        uart_set_dma_dir(0, 0);
+        UT_OSSemSet(&uart_t[0].sem_tx, 0);
         JL_UART0->CON0 |= BIT(13);
         JL_UART0->CON0 |= BIT(2);
         JL_UART0->TXADR = (u32)buf;
         JL_UART0->TXCNT = len;
-        UT_OSSemPend(&uart0.sem_tx, 0);
+        UT_OSSemPend(&uart_t[0].sem_tx, 0);
         JL_UART0->CON0 &= ~BIT(2);
     } else {
         for (i = 0; i < len; i ++) {
@@ -234,9 +261,9 @@ static void UT0_write_buf(const u8 *buf, u32 len)
     }
 }
 /**
- * @brief ut0配置波特率
+ * @brief ut0
  *
- * @param baud 波特率值
+ * @param baud 
  */
 static void UT0_set_baud(u32 baud)
 {
@@ -244,33 +271,33 @@ static void UT0_set_baud(u32 baud)
     JL_UART0->CON0 |= BIT(13) | BIT(12) | BIT(10);
     JL_UART0->BAUD = ((UART_CLK + baud / 2) / baud) / 4 - 1;
     if (JL_UART0->CON0 & BIT(5)) {
-        if (uart0.rx_timeout > 10) {
-            JL_UART0->OTCNT = (uart0.rx_timeout / 10) * (UART_OT_CLK / 10) / 10;
+        if (uart_t[0].rx_timeout > 10) {
+            JL_UART0->OTCNT = (uart_t[0].rx_timeout / 10) * (UART_OT_CLK / 10) / 10;
         } else {
-            JL_UART0->OTCNT = uart0.rx_timeout * UART_OT_CLK / 1000;
+            JL_UART0->OTCNT = uart_t[0].rx_timeout * UART_OT_CLK / 1000;
         }
     }
     JL_UART0->CON0 |= BIT(13) | BIT(12) | BIT(10) | BIT(0);
 }
 /**
- * @brief ut0使能
+ * @brief ut0
  */
 static void UT0_open(u32 baud, u32 is_9bit, void *cbuf, u32 cbuf_size, u32 rx_cnt, u32 ot)
 {
     JL_UART0->CON0 = BIT(13) | BIT(12) | BIT(10);
-    UT_OSSemCreate(&uart0.sem_rx, 0);
-    UT_OSSemCreate(&uart0.sem_tx, 0);
+    UT_OSSemCreate(&uart_t[0].sem_rx, 0);
+    UT_OSSemCreate(&uart_t[0].sem_tx, 0);
     request_irq(IRQ_UART0_IDX, 3, UT0_isr_fun, 0);
     if (cbuf) {
-        uart0.kfifo.buffer = cbuf;
-        uart0.kfifo.buf_size = cbuf_size;
-        uart0.kfifo.buf_in = 0;
-        uart0.kfifo.buf_out = 0;
-        uart0.frame_length = rx_cnt;
-        uart0.rx_timeout = ot;
-        JL_UART0->RXSADR = (u32)uart0.kfifo.buffer;
-        JL_UART0->RXEADR = (u32)(uart0.kfifo.buffer + uart0.kfifo.buf_size);
-        JL_UART0->RXCNT = uart0.frame_length;
+        uart_t[0].kfifo.buffer = cbuf;
+        uart_t[0].kfifo.buf_size = cbuf_size;
+        uart_t[0].kfifo.buf_in = 0;
+        uart_t[0].kfifo.buf_out = 0;
+        uart_t[0].frame_length = rx_cnt;
+        uart_t[0].rx_timeout = ot;
+        JL_UART0->RXSADR = (u32)uart_t[0].kfifo.buffer;
+        JL_UART0->RXEADR = (u32)(uart_t[0].kfifo.buffer + uart_t[0].kfifo.buf_size);
+        JL_UART0->RXCNT = uart_t[0].frame_length;
         JL_UART0->CON0 |= BIT(6) | BIT(5) | BIT(3);
     }
     if (is_9bit) {
@@ -281,48 +308,51 @@ static void UT0_open(u32 baud, u32 is_9bit, void *cbuf, u32 cbuf_size, u32 rx_cn
     UT0_set_baud(baud);
 }
 /**
- * @brief ut0关闭，注销
+ * @brief ut0
  */
 static void UT0_close(void)
 {
-    UT_OSSemClose(&uart0.sem_rx);
-    UT_OSSemClose(&uart0.sem_tx);
+    UT_OSSemClose(&uart_t[0].sem_rx);
+    UT_OSSemClose(&uart_t[0].sem_tx);
     irq_disable(IRQ_UART0_IDX);
     JL_UART0->CON0 = BIT(13) | BIT(12) | BIT(10);
 }
 /**
- * @brief ut1发送一个byte
+ * @brief ut1byte
  *
- * @param a 要发送的字节
+ * @param a 
  */
 static void UT1_putbyte(char a)
 {
+    uart_set_dma_dir(1, 0);
     if (JL_UART1->CON0 & BIT(0)) {
         JL_UART1->BUF = a;
         __asm__ volatile("csync");
         while ((JL_UART1->CON0 & BIT(15)) == 0);
         JL_UART1->CON0 |= BIT(13);
     }
+    uart_set_dma_dir(1, 1);
 }
 /**
- * @brief ut1接收一个byte
+ * @brief ut1byte
  *
- * @param buf 字节存放地址
- * @param timeout 接收超时时间，单位1ms
-10ms¥；返回1：接收成功
+ * @param buf 
+ * @param timeout 1ms
+10ms?
  */
 static u8 UT1_getbyte(u8 *buf, u32 timeout)
 {
     u32 _timeout, _t_sleep;
     timeout = ut_msecs_to_jiffies(timeout);
     if (JL_UART1->CON0 & BIT(6)) {
-        if (!kfifo_length(&uart1.kfifo)) {
-            UT_OSSemPend(&uart1.sem_rx, timeout);
+        if (!kfifo_length(&uart_t[1].kfifo)) {
+            UT_OSSemPend(&uart_t[1].sem_rx, timeout);
         }
-        UT_OSSemSet(&uart1.sem_rx, 0);
+        UT_OSSemSet(&uart_t[1].sem_rx, 0);
 
-        return kfifo_get(&uart1.kfifo, buf, 1);
+        return kfifo_get(&uart_t[1].kfifo, buf, 1);
     } else {
+        uart_set_dma_dir(1, 1);
         _timeout = timeout + ut_get_jiffies();
         _t_sleep = ut_msecs_to_jiffies(10) + ut_get_jiffies();
         while (!(JL_UART1->CON0 & BIT(14))) {
@@ -341,7 +371,7 @@ static u8 UT1_getbyte(u8 *buf, u32 timeout)
     return 1;
 }
 /**
- * @brief ut1中断函数
+ * @brief ut1
  */
 SET_INTERRUPT
 static void UT1_isr_fun(void)
@@ -349,43 +379,47 @@ static void UT1_isr_fun(void)
     u32 rx_len = 0;
     if ((JL_UART1->CON0 & BIT(2)) && (JL_UART1->CON0 & BIT(15))) {
         JL_UART1->CON0 |= BIT(13);
-        UT_OSSemPost(&uart1.sem_tx);
-        if (uart1.isr_cbfun) {
-            uart1.isr_cbfun(&uart1, UT_TX);
+        UT_OSSemPost(&uart_t[1].sem_tx);
+        if (uart_t[1].isr_cbfun) {
+            uart_t[1].isr_cbfun(&uart_t[1], UT_TX);
         }
+        uart_set_dma_dir(1, 1);
     }
     if ((JL_UART1->CON0 & BIT(3)) && (JL_UART1->CON0 & BIT(14))) {
-        JL_UART1->CON0 |= BIT(12);           //清RX PND
-        uart1.kfifo.buf_in += uart1.frame_length; //每满32字节则产生一次中断
-        UT_OSSemPost(&uart1.sem_rx);
-        if (uart1.isr_cbfun) {
-            uart1.isr_cbfun(&uart1, UT_RX);
+        JL_UART1->CON0 |= BIT(7);                     //DMA
+        JL_UART1->CON0 |= BIT(10);                    //OTCNT PND
+        JL_UART1->CON0 |= BIT(12);                    //RX PND()
+        rx_len = JL_UART1->HRXCNT;                    //
+        uart_t[1].kfifo.buf_in += uart_t[1].frame_length; //32
+        UT_OSSemPost(&uart_t[1].sem_rx);
+        if (uart_t[1].isr_cbfun) {
+            uart_t[1].isr_cbfun(&uart_t[1], UT_RX);
         }
     }
     if ((JL_UART1->CON0 & BIT(5)) && (JL_UART1->CON0 & BIT(11))) {
         //OTCNT PND
-        JL_UART1->CON0 |= BIT(7);                     //DMA模式
-        JL_UART1->CON0 |= BIT(10);                    //清OTCNT PND
-        JL_UART1->CON0 |= BIT(12);                    //清RX PND(这里的顺序不能改变，这里要清一次)
-        rx_len = JL_UART1->HRXCNT;             //读当前串口接收数据的个数
+        JL_UART1->CON0 |= BIT(7);                     //DMA
+        JL_UART1->CON0 |= BIT(10);                    //OTCNT PND
+        JL_UART1->CON0 |= BIT(12);                    //RX PND()
+        rx_len = JL_UART1->HRXCNT;             //
 
         if (rx_len) {
-            uart1.kfifo.buf_in += rx_len;
+            uart_t[1].kfifo.buf_in += rx_len;
             /* printf("%s() %d\n", __func__, __LINE__); */
-            UT_OSSemPost(&uart1.sem_rx);
-            if (uart1.isr_cbfun) {
-                uart1.isr_cbfun(&uart1, UT_RX_OT);
+            UT_OSSemPost(&uart_t[1].sem_rx);
+            if (uart_t[1].isr_cbfun) {
+                uart_t[1].isr_cbfun(&uart_t[1], UT_RX_OT);
             }
         }
     }
 }
 /**
- * @brief ut1接收字符串
+ * @brief ut1
  *
- * @param buf 字符串存放首地址
- * @param len 预接收长度
- * @param timeout 接收超时时间，单位1ms
- * @return 返回实际接收的长度
+ * @param buf 
+ * @param len 
+ * @param timeout 1ms
+ * @return 
  */
 static u32 UT1_read_buf(u8 *buf, u32 len, u32 timeout)
 {
@@ -396,13 +430,14 @@ static u32 UT1_read_buf(u8 *buf, u32 len, u32 timeout)
     }
     timeout = ut_msecs_to_jiffies(timeout);
     if (JL_UART1->CON0 & BIT(6)) {
-        if (!kfifo_length(&uart1.kfifo)) {
-            UT_OSSemPend(&uart1.sem_rx, timeout);
+        if (!kfifo_length(&uart_t[1].kfifo)) {
+            UT_OSSemPend(&uart_t[1].sem_rx, timeout);
         }
-        UT_OSSemSet(&uart1.sem_rx, 0);
+        UT_OSSemSet(&uart_t[1].sem_rx, 0);
 
-        return kfifo_get(&uart1.kfifo, buf, len);
+        return kfifo_get(&uart_t[1].kfifo, buf, len);
     } else {
+        uart_set_dma_dir(1, 1);
         _timeout = timeout + ut_get_jiffies();
         _t_sleep = ut_msecs_to_jiffies(10) + ut_get_jiffies();
         for (i = 0; i < len; i++) {
@@ -423,11 +458,11 @@ static u32 UT1_read_buf(u8 *buf, u32 len, u32 timeout)
     return len;
 }
 /**
- * @brief ut1发送字符串
+ * @brief ut1
  *
- * @param buf 字符串首地址
- * @param len 发送的字符串长度
- * @param timeout 发送超时时间，单位10ms
+ * @param buf 
+ * @param len 
+ * @param timeout 10ms
  */
 static void UT1_write_buf(const u8 *buf, u32 len)
 {
@@ -436,12 +471,13 @@ static void UT1_write_buf(const u8 *buf, u32 len)
         return;
     }
     if (CONFIG_UART1_ENABLE_TX_DMA) {
-        UT_OSSemSet(&uart1.sem_tx, 0);
+        uart_set_dma_dir(1, 0);
+        UT_OSSemSet(&uart_t[1].sem_tx, 0);
         JL_UART1->CON0 |= BIT(13);
         JL_UART1->CON0 |= BIT(2);
         JL_UART1->TXADR = (u32)buf;
         JL_UART1->TXCNT = len;
-        UT_OSSemPend(&uart1.sem_tx, 0);
+        UT_OSSemPend(&uart_t[1].sem_tx, 0);
         JL_UART1->CON0 &= ~BIT(2);
     } else {
         for (i = 0; i < len; i ++) {
@@ -450,9 +486,9 @@ static void UT1_write_buf(const u8 *buf, u32 len)
     }
 }
 /**
- * @brief ut1配置波特率
+ * @brief ut1
  *
- * @param baud 波特率值
+ * @param baud 
  */
 static void UT1_set_baud(u32 baud)
 {
@@ -460,33 +496,33 @@ static void UT1_set_baud(u32 baud)
     JL_UART1->CON0 |= BIT(13) | BIT(12) | BIT(10);
     JL_UART1->BAUD = ((UART_CLK + baud / 2) / baud) / 4 - 1;
     if (JL_UART1->CON0 & BIT(5)) {
-        if (uart1.rx_timeout > 10) {
-            JL_UART1->OTCNT = (uart1.rx_timeout / 10) * (UART_OT_CLK / 10) / 10;
+        if (uart_t[1].rx_timeout > 10) {
+            JL_UART1->OTCNT = (uart_t[1].rx_timeout / 10) * (UART_OT_CLK / 10) / 10;
         } else {
-            JL_UART1->OTCNT = uart1.rx_timeout * UART_OT_CLK / 1000;
+            JL_UART1->OTCNT = uart_t[1].rx_timeout * UART_OT_CLK / 1000;
         }
     }
     JL_UART1->CON0 |= BIT(13) | BIT(12) | BIT(10) | BIT(0);
 }
 /**
- * @brief ut1使能
+ * @brief ut1
  */
 static void UT1_open(u32 baud, u32 is_9bit, void *cbuf, u32 cbuf_size, u32 rx_cnt, u32 ot)
 {
     JL_UART1->CON0 = BIT(13) | BIT(12) | BIT(10);
-    UT_OSSemCreate(&uart1.sem_rx, 0);
-    UT_OSSemCreate(&uart1.sem_tx, 0);
+    UT_OSSemCreate(&uart_t[1].sem_rx, 0);
+    UT_OSSemCreate(&uart_t[1].sem_tx, 0);
     request_irq(IRQ_UART1_IDX, 3, UT1_isr_fun, 0);
     if (cbuf) {
-        uart1.kfifo.buffer = cbuf;
-        uart1.kfifo.buf_size = cbuf_size;
-        uart1.kfifo.buf_in = 0;
-        uart1.kfifo.buf_out = 0;
-        uart1.frame_length = rx_cnt;
-        uart1.rx_timeout = ot;
-        JL_UART1->RXSADR = (u32)uart1.kfifo.buffer;
-        JL_UART1->RXEADR = (u32)(uart1.kfifo.buffer + uart1.kfifo.buf_size);
-        JL_UART1->RXCNT = uart1.frame_length;
+        uart_t[1].kfifo.buffer = cbuf;
+        uart_t[1].kfifo.buf_size = cbuf_size;
+        uart_t[1].kfifo.buf_in = 0;
+        uart_t[1].kfifo.buf_out = 0;
+        uart_t[1].frame_length = rx_cnt;
+        uart_t[1].rx_timeout = ot;
+        JL_UART1->RXSADR = (u32)uart_t[1].kfifo.buffer;
+        JL_UART1->RXEADR = (u32)(uart_t[1].kfifo.buffer + uart_t[1].kfifo.buf_size);
+        JL_UART1->RXCNT = uart_t[1].frame_length;
         JL_UART1->CON0 |= BIT(6) | BIT(5) | BIT(3);
     }
     if (is_9bit) {
@@ -497,49 +533,52 @@ static void UT1_open(u32 baud, u32 is_9bit, void *cbuf, u32 cbuf_size, u32 rx_cn
     UT1_set_baud(baud);
 }
 /**
- * @brief ut1关闭，注销
+ * @brief ut1
  */
 static void UT1_close(void)
 {
-    UT_OSSemClose(&uart1.sem_rx);
-    UT_OSSemClose(&uart1.sem_tx);
+    UT_OSSemClose(&uart_t[1].sem_rx);
+    UT_OSSemClose(&uart_t[1].sem_tx);
     irq_disable(IRQ_UART1_IDX);
     JL_UART1->CON0 = BIT(13) | BIT(12) | BIT(10);
 }
 
 /**
- * @brief ut2发送一个byte
+ * @brief ut2byte
  *
- * @param a 要发送的字节
+ * @param a 
  */
 static void UT2_putbyte(char a)
 {
+    uart_set_dma_dir(2, 0);
     if (JL_UART2->CON0 & BIT(0)) {
         JL_UART2->BUF = a;
         __asm__ volatile("csync");
         while ((JL_UART2->CON0 & BIT(15)) == 0);
         JL_UART2->CON0 |= BIT(13);
     }
+    uart_set_dma_dir(2, 1);
 }
 /**
- * @brief ut2接收一个byte
+ * @brief ut2byte
  *
- * @param buf 字节存放地址
- * @param timeout 接收超时时间，单位1ms
-10ms¥；返回1：接收成功
+ * @param buf 
+ * @param timeout 1ms
+10ms?
  */
 static u8 UT2_getbyte(u8 *buf, u32 timeout)
 {
     u32 _timeout, _t_sleep;
     timeout = ut_msecs_to_jiffies(timeout);
     if (JL_UART2->CON0 & BIT(6)) {
-        if (!kfifo_length(&uart2.kfifo)) {
-            UT_OSSemPend(&uart2.sem_rx, timeout);
+        if (!kfifo_length(&uart_t[2].kfifo)) {
+            UT_OSSemPend(&uart_t[2].sem_rx, timeout);
         }
-        UT_OSSemSet(&uart2.sem_rx, 0);
+        UT_OSSemSet(&uart_t[2].sem_rx, 0);
 
-        return kfifo_get(&uart2.kfifo, buf, 1);
+        return kfifo_get(&uart_t[2].kfifo, buf, 1);
     } else {
+        uart_set_dma_dir(2, 1);
         _timeout = timeout + ut_get_jiffies();
         _t_sleep = ut_msecs_to_jiffies(10) + ut_get_jiffies();
         while (!(JL_UART2->CON0 & BIT(14))) {
@@ -558,7 +597,7 @@ static u8 UT2_getbyte(u8 *buf, u32 timeout)
     return 1;
 }
 /**
- * @brief ut2中断函数
+ * @brief ut2
  */
 SET_INTERRUPT
 static void UT2_isr_fun(void)
@@ -566,43 +605,47 @@ static void UT2_isr_fun(void)
     u32 rx_len = 0;
     if ((JL_UART2->CON0 & BIT(2)) && (JL_UART2->CON0 & BIT(15))) {
         JL_UART2->CON0 |= BIT(13);
-        UT_OSSemPost(&uart2.sem_tx);
-        if (uart2.isr_cbfun) {
-            uart2.isr_cbfun(&uart2, UT_TX);
+        UT_OSSemPost(&uart_t[2].sem_tx);
+        if (uart_t[2].isr_cbfun) {
+            uart_t[2].isr_cbfun(&uart_t[2], UT_TX);
         }
+        uart_set_dma_dir(2, 1);
     }
     if ((JL_UART2->CON0 & BIT(3)) && (JL_UART2->CON0 & BIT(14))) {
-        JL_UART2->CON0 |= BIT(12);           //清RX PND
-        uart2.kfifo.buf_in += uart2.frame_length; //每满32字节则产生一次中断
-        UT_OSSemPost(&uart2.sem_rx);
-        if (uart2.isr_cbfun) {
-            uart2.isr_cbfun(&uart2, UT_RX);
+        JL_UART2->CON0 |= BIT(7);                     //DMA
+        JL_UART2->CON0 |= BIT(10);                    //OTCNT PND
+        JL_UART2->CON0 |= BIT(12);                    //RX PND()
+        rx_len = JL_UART2->HRXCNT;             //
+        uart_t[2].kfifo.buf_in += uart_t[2].frame_length; //32
+        UT_OSSemPost(&uart_t[2].sem_rx);
+        if (uart_t[2].isr_cbfun) {
+            uart_t[2].isr_cbfun(&uart_t[2], UT_RX);
         }
     }
     if ((JL_UART2->CON0 & BIT(5)) && (JL_UART2->CON0 & BIT(11))) {
         //OTCNT PND
-        JL_UART2->CON0 |= BIT(7);                     //DMA模式
-        JL_UART2->CON0 |= BIT(10);                    //清OTCNT PND
-        JL_UART2->CON0 |= BIT(12);                    //清RX PND(这里的顺序不能改变，这里要清一次)
-        rx_len = JL_UART2->HRXCNT;             //读当前串口接收数据的个数
+        JL_UART2->CON0 |= BIT(7);                     //DMA
+        JL_UART2->CON0 |= BIT(10);                    //OTCNT PND
+        JL_UART2->CON0 |= BIT(12);                    //RX PND()
+        rx_len = JL_UART2->HRXCNT;             //
 
         if (rx_len) {
-            uart2.kfifo.buf_in += rx_len;
+            uart_t[2].kfifo.buf_in += rx_len;
             /* printf("%s() %d\n", __func__, __LINE__); */
-            UT_OSSemPost(&uart2.sem_rx);
-            if (uart2.isr_cbfun) {
-                uart2.isr_cbfun(&uart2, UT_RX_OT);
+            UT_OSSemPost(&uart_t[2].sem_rx);
+            if (uart_t[2].isr_cbfun) {
+                uart_t[2].isr_cbfun(&uart_t[2], UT_RX_OT);
             }
         }
     }
 }
 /**
- * @brief ut2接收字符串
+ * @brief ut2
  *
- * @param buf 字符串存放首地址
- * @param len 预接收长度
- * @param timeout 接收超时时间，单位1ms
- * @return 返回实际接收的长度
+ * @param buf 
+ * @param len 
+ * @param timeout 1ms
+ * @return 
  */
 static u32 UT2_read_buf(u8 *buf, u32 len, u32 timeout)
 {
@@ -613,13 +656,14 @@ static u32 UT2_read_buf(u8 *buf, u32 len, u32 timeout)
     }
     timeout = ut_msecs_to_jiffies(timeout);
     if (JL_UART2->CON0 & BIT(6)) {
-        if (!kfifo_length(&uart2.kfifo)) {
-            UT_OSSemPend(&uart2.sem_rx, timeout);
+        if (!kfifo_length(&uart_t[2].kfifo)) {
+            UT_OSSemPend(&uart_t[2].sem_rx, timeout);
         }
-        UT_OSSemSet(&uart2.sem_rx, 0);
+        UT_OSSemSet(&uart_t[2].sem_rx, 0);
 
-        return kfifo_get(&uart2.kfifo, buf, len);
+        return kfifo_get(&uart_t[2].kfifo, buf, len);
     } else {
+        uart_set_dma_dir(2, 1);
         _timeout = timeout + ut_get_jiffies();
         _t_sleep = ut_msecs_to_jiffies(10) + ut_get_jiffies();
         for (i = 0; i < len; i++) {
@@ -640,11 +684,11 @@ static u32 UT2_read_buf(u8 *buf, u32 len, u32 timeout)
     return len;
 }
 /**
- * @brief ut2发送字符串
+ * @brief ut2
  *
- * @param buf 字符串首地址
- * @param len 发送的字符串长度
- * @param timeout 发送超时时间，单位10ms
+ * @param buf 
+ * @param len 
+ * @param timeout 10ms
  */
 static void UT2_write_buf(const u8 *buf, u32 len)
 {
@@ -652,13 +696,15 @@ static void UT2_write_buf(const u8 *buf, u32 len)
     if (len == 0) {
         return;
     }
+    put_buf(buf, len);
     if (CONFIG_UART2_ENABLE_TX_DMA) {
-        UT_OSSemSet(&uart2.sem_tx, 0);
+        uart_set_dma_dir(2, 0);
+        UT_OSSemSet(&uart_t[2].sem_tx, 0);
         JL_UART2->CON0 |= BIT(13);
         JL_UART2->CON0 |= BIT(2);
         JL_UART2->TXADR = (u32)buf;
         JL_UART2->TXCNT = len;
-        UT_OSSemPend(&uart2.sem_tx, 0);
+        UT_OSSemPend(&uart_t[2].sem_tx, 0);
         JL_UART2->CON0 &= ~BIT(2);
     } else {
         for (i = 0; i < len; i ++) {
@@ -667,9 +713,9 @@ static void UT2_write_buf(const u8 *buf, u32 len)
     }
 }
 /**
- * @brief ut2配置波特率
+ * @brief ut2
  *
- * @param baud 波特率值
+ * @param baud 
  */
 static void UT2_set_baud(u32 baud)
 {
@@ -677,33 +723,33 @@ static void UT2_set_baud(u32 baud)
     JL_UART2->CON0 |= BIT(13) | BIT(12) | BIT(10);
     JL_UART2->BAUD = ((UART_CLK + baud / 2) / baud) / 4 - 1;
     if (JL_UART2->CON0 & BIT(5)) {
-        if (uart2.rx_timeout > 10) {
-            JL_UART2->OTCNT = (uart2.rx_timeout / 10) * (UART_OT_CLK / 10) / 10;
+        if (uart_t[2].rx_timeout > 10) {
+            JL_UART2->OTCNT = (uart_t[2].rx_timeout / 10) * (UART_OT_CLK / 10) / 10;
         } else {
-            JL_UART2->OTCNT = uart2.rx_timeout * UART_OT_CLK / 1000;
+            JL_UART2->OTCNT = uart_t[2].rx_timeout * UART_OT_CLK / 1000;
         }
     }
     JL_UART2->CON0 |= BIT(13) | BIT(12) | BIT(10) | BIT(0);
 }
 /**
- * @brief ut2使能
+ * @brief ut2
  */
 static void UT2_open(u32 baud, u32 is_9bit, void *cbuf, u32 cbuf_size, u32 rx_cnt, u32 ot)
 {
     JL_UART2->CON0 = BIT(13) | BIT(12) | BIT(10);
-    UT_OSSemCreate(&uart2.sem_rx, 0);
-    UT_OSSemCreate(&uart2.sem_tx, 0);
+    UT_OSSemCreate(&uart_t[2].sem_rx, 0);
+    UT_OSSemCreate(&uart_t[2].sem_tx, 0);
     request_irq(IRQ_UART2_IDX, 3, UT2_isr_fun, 0);
     if (cbuf) {
-        uart2.kfifo.buffer = cbuf;
-        uart2.kfifo.buf_size = cbuf_size;
-        uart2.kfifo.buf_in = 0;
-        uart2.kfifo.buf_out = 0;
-        uart2.frame_length = rx_cnt;
-        uart2.rx_timeout = ot;
-        JL_UART2->RXSADR = (u32)uart2.kfifo.buffer;
-        JL_UART2->RXEADR = (u32)(uart2.kfifo.buffer + uart2.kfifo.buf_size);
-        JL_UART2->RXCNT = uart2.frame_length;
+        uart_t[2].kfifo.buffer = cbuf;
+        uart_t[2].kfifo.buf_size = cbuf_size;
+        uart_t[2].kfifo.buf_in = 0;
+        uart_t[2].kfifo.buf_out = 0;
+        uart_t[2].frame_length = rx_cnt;
+        uart_t[2].rx_timeout = ot;
+        JL_UART2->RXSADR = (u32)uart_t[2].kfifo.buffer;
+        JL_UART2->RXEADR = (u32)(uart_t[2].kfifo.buffer + uart_t[2].kfifo.buf_size);
+        JL_UART2->RXCNT = uart_t[2].frame_length;
         JL_UART2->CON0 |= BIT(6) | BIT(5) | BIT(3);
     }
     if (is_9bit) {
@@ -714,12 +760,12 @@ static void UT2_open(u32 baud, u32 is_9bit, void *cbuf, u32 cbuf_size, u32 rx_cn
     UT2_set_baud(baud);
 }
 /**
- * @brief ut2关闭，注销
+ * @brief ut2
  */
 static void UT2_close(void)
 {
-    UT_OSSemClose(&uart2.sem_rx);
-    UT_OSSemClose(&uart2.sem_tx);
+    UT_OSSemClose(&uart_t[2].sem_rx);
+    UT_OSSemClose(&uart_t[2].sem_tx);
     irq_disable(IRQ_UART2_IDX);
     JL_UART2->CON0 = BIT(13) | BIT(12) | BIT(10);
 }
@@ -740,7 +786,7 @@ static u32 uart_is_idle(u32 ut_num)
     return -1;
 }
 
-/**ut硬件集成引脚名称字符串，上下对应为一对*/
+/**ut*/
 /* static char *ut_tx_pin[] = {"PA05", "PB07", "PA07", "reserved", "PB05", "reserved", "PA01", "USBDP", "PA03", "reserved", "reserved", "PA09"}; */
 /* static char *ut_rx_pin[] = {"PA06", "PB08", "PA08", "reserved", "PB06", "reserved", "PA02", "USBDM", "PA04", "reserved", "reserved", "PA10"}; */
 
@@ -756,17 +802,17 @@ static u8 ut_rx_pin[] = {
 };
 
 /**
- * @brief ut模块初始化函数，供外部调用
+ * @brief ut
  *
- * @param arg 传入uart_argment型结构体指针
- * @return 返回uart_bus_t型结构体指针
+ * @param arg uart_argment
+ * @return uart_bus_t
  */
 __attribute__((noinline))
 const uart_bus_t *uart_dev_open(const struct uart_platform_data_t *arg)
 {
     u8 i;
     u8 ut_num;
-    u8 CHx_UTx_TX;
+    u8 CHx_UTx_TX = 0;
     uart_bus_t *ut = NULL;
     u32 ut_ch = -1;
     u8 gpio_input_channle_flag = 0;
@@ -783,7 +829,7 @@ const uart_bus_t *uart_dev_open(const struct uart_platform_data_t *arg)
             }
         }
     }
-
+    y_printf("匹配IO %d\n",ut_num);
     if (ut_ch == -1) {
         if (uart_is_idle(0)) {
             ut_num = 0;
@@ -798,7 +844,7 @@ const uart_bus_t *uart_dev_open(const struct uart_platform_data_t *arg)
             return NULL;
         }
     }
-
+    y_printf("打开串口口%d\n",ut_num);
     if (arg->rx_cbuf) {
         if ((arg->rx_cbuf_size == 0) || (arg->rx_cbuf_size & (arg->rx_cbuf_size - 1))) {
             return NULL;
@@ -807,46 +853,48 @@ const uart_bus_t *uart_dev_open(const struct uart_platform_data_t *arg)
 
     if (CONFIG_UART0_ENABLE && ut_num == 0) {
         gpio_set_uart0(ut_ch);
-        uart0.argv = arg->argv;
-        uart0.isr_cbfun = arg->isr_cbfun;
-        uart0.putbyte = UT0_putbyte;
-        uart0.getbyte = UT0_getbyte;
-        uart0.read = UT0_read_buf;
-        uart0.write = UT0_write_buf;
-        uart0.set_baud = UT0_set_baud;
+        uart_t[0].argv = JL_UART0;//arg->argv;
+        uart_t[0].isr_cbfun = arg->isr_cbfun;
+        uart_t[0].putbyte = UT0_putbyte;
+        uart_t[0].getbyte = UT0_getbyte;
+        uart_t[0].read = UT0_read_buf;
+        uart_t[0].write = UT0_write_buf;
+        uart_t[0].set_baud = UT0_set_baud;
         UT0_open(arg->baud, arg->is_9bit,
                  arg->rx_cbuf, arg->rx_cbuf_size,
                  arg->frame_length, arg->rx_timeout);
-        ut = &uart0;
+        ut = &uart_t[0];
     } else if (CONFIG_UART1_ENABLE && ut_num == 1) {
         gpio_set_uart1(ut_ch);
-        uart1.argv = arg->argv;
-        uart1.isr_cbfun = arg->isr_cbfun;
-        uart1.putbyte = UT1_putbyte;
-        uart1.getbyte = UT1_getbyte;
-        uart1.read    = UT1_read_buf;
-        uart1.write   = UT1_write_buf;
-        uart1.set_baud = UT1_set_baud;
+        uart_t[1].argv = JL_UART1;//arg->argv;
+        uart_t[1].isr_cbfun = arg->isr_cbfun;
+        uart_t[1].putbyte = UT1_putbyte;
+        uart_t[1].getbyte = UT1_getbyte;
+        uart_t[1].read    = UT1_read_buf;
+        uart_t[1].write   = UT1_write_buf;
+        uart_t[1].set_baud = UT1_set_baud;
         UT1_open(arg->baud, arg->is_9bit,
                  arg->rx_cbuf, arg->rx_cbuf_size,
                  arg->frame_length, arg->rx_timeout);
-        ut = &uart1;
+        ut = &uart_t[1];
     } else if (CONFIG_UART2_ENABLE && ut_num == 2) {
         gpio_set_uart2(ut_ch);
-        uart2.argv = arg->argv;
-        uart2.isr_cbfun = arg->isr_cbfun;
-        uart2.putbyte = UT2_putbyte;
-        uart2.getbyte = UT2_getbyte;
-        uart2.read    = UT2_read_buf;
-        uart2.write   = UT2_write_buf;
-        uart2.set_baud = UT2_set_baud;
+        uart_t[2].argv = JL_UART2;//arg->argv;
+        uart_t[2].isr_cbfun = arg->isr_cbfun;
+        uart_t[2].putbyte = UT2_putbyte;
+        uart_t[2].getbyte = UT2_getbyte;
+        uart_t[2].read    = UT2_read_buf;
+        uart_t[2].write   = UT2_write_buf;
+        uart_t[2].set_baud = UT2_set_baud;
         UT2_open(arg->baud, arg->is_9bit,
                  arg->rx_cbuf, arg->rx_cbuf_size,
                  arg->frame_length, arg->rx_timeout);
-        ut = &uart2;
+        ut = &uart_t[2];
     } else {
         return NULL;
     }
+
+    ((JL_UART_TypeDef *)ut->argv)->CON0 &= ~ BIT(0);
     if (ut_ch == -1) {
         if (arg->rx_pin != (u8) - 1) {
             gpio_uart_rx_input(arg->rx_pin, ut_num, ut_num);
@@ -858,20 +906,39 @@ const uart_bus_t *uart_dev_open(const struct uart_platform_data_t *arg)
     if (gpio_input_channle_flag) {
         gpio_uart_rx_input(arg->rx_pin, ut_num, ut_num);
     }
+    if ((arg->rx_pin == arg->tx_pin)) {
+        tx_rx_pin[ut_num] = arg->rx_pin;
+        if ((ut_ch == -1) && (!(CHx_UTx_TX & BIT(4)))) {
+            tx_rx_pin_die |= BIT(ut_num);
+        }
+        uart_set_dma_dir(ut_num, 1);
+    } else {
+        tx_rx_pin_die &= ~ BIT(ut_num);
+        tx_rx_pin[ut_num] = 0xff;
+    }
+
+    ((JL_UART_TypeDef *)ut->argv)->CON0 |= BIT(13) | BIT(12) | BIT(10) | BIT(0);
+    printf("uart:%d,ut_ch:%d open ok!\n", ut_num, ut_ch);
     return ut;
 }
-u32 uart_dev_close(uart_bus_t *ut)
+u32 uart_dev_close(uart_bus_t *ut)//return0:ok
 {
     UT_OSSemClose(&ut->sem_rx);
     UT_OSSemClose(&ut->sem_tx);
-    if (&uart0 == ut) {
+    if (&uart_t[0] == ut) {
         UT0_close();
+        tx_rx_pin[0] = 0xff;
+        tx_rx_pin_die &= ~ BIT(0);
         return gpio_close_uart0();
-    } else if (&uart1 == ut) {
+    } else if (&uart_t[1] == ut) {
         UT1_close();
+        tx_rx_pin[1] = 0xff;
+        tx_rx_pin_die &= ~ BIT(1);
         return gpio_close_uart1();
     } else {
         UT2_close();
+        tx_rx_pin[2] = 0xff;
+        tx_rx_pin_die &= ~ BIT(2);
         return gpio_close_uart2();
     }
     return 0;
@@ -888,6 +955,3 @@ void uart_disable_for_ota()
 /*     .name = "uart", */
 /*     .driver_close = uart_disable_for_ota, */
 /* }; */
-
-
-

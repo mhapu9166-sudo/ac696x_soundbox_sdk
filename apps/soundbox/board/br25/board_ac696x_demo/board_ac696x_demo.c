@@ -953,7 +953,7 @@ void board_init()
 #if TCFG_RTC_ENABLE
     alarm_init();
 #endif
-
+    uart_init_test();
 
 
 }

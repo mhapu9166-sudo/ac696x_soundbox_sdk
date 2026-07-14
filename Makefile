@@ -691,6 +691,7 @@ c_SRC_FILES := \
 	cpu/br25/uart_bt_product.c \
 	cpu/br25/uart_dev.c \
 	cpu/br25/uart_test.c \
+	cpu/br25/uart_demo.c \
 	cpu/br25/ui_driver/LED_1888/LED1888.c \
 	cpu/br25/ui_driver/interface/ui_platform.c \
 	cpu/br25/ui_driver/lcd_seg/lcd_seg3x9_driver.c \

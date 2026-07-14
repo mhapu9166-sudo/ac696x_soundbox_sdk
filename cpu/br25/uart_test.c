@@ -1,13 +1,13 @@
 #include "system/includes.h"
 #include "asm/uart_dev.h"
 
-#if 0
+#if 1
 /*
     [[  注意!!!  ]]
     * 如果当系统任务较少时使用本demo，需要将低功耗关闭（#define TCFG_LOWPOWER_LOWPOWER_SEL    0//SLEEP_EN ），否则任务被串口接收函数调用信号量pend时会导致cpu休眠，串口中断和DMA接收将遗漏数据或数据不正确
 */
 
-#define UART_DEV_USAGE_TEST_SEL         2       //uart_dev.c api接口使用方法选择
+#define UART_DEV_USAGE_TEST_SEL         1       //uart_dev.c api接口使用方法选择
 //  选择1  串口中断回调函数推送事件，由事件响应函数接收串口数据
 //  选择2  由task接收串口数据
 
@@ -56,7 +56,7 @@ static void uart_event_handler(struct sys_event *e)
                 if (uart_rxcnt % 16) {
                     putchar('\n');
                 }
-                uart_bus->write(uart_rxbuf, uart_rxcnt);
+                // uart_bus->write(uart_rxbuf, uart_rxcnt);
             }
             printf("uart out\n");
         }
@@ -77,7 +77,7 @@ static void uart_event_handler(struct sys_event *e)
                 if (uart_rxcnt % 16) {
                     putchar('\n');
                 }
-                uart_bus->write(uart_rxbuf, uart_rxcnt);
+                // uart_bus->write(uart_rxbuf, uart_rxcnt);
             }
             printf("uart out\n");
         }
@@ -121,7 +121,7 @@ static void uart_u_task(void *arg)
     }
 }
 
-static void uart_isr_hook(void *arg, u32 status)
+void uart_isr_hook(void *arg, u32 status)
 {
     const uart_bus_t *ubus = arg;
     struct sys_event e;
