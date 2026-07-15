@@ -1,7 +1,7 @@
 #include "system/includes.h"
 #include "asm/uart_dev.h"
 
-#if 1
+#if 0
 /*
     [[  注意!!!  ]]
     * 如果当系统任务较少时使用本demo，需要将低功耗关闭（#define TCFG_LOWPOWER_LOWPOWER_SEL    0//SLEEP_EN ），否则任务被串口接收函数调用信号量pend时会导致cpu休眠，串口中断和DMA接收将遗漏数据或数据不正确

@@ -16,15 +16,13 @@ u8 uart_txbuf[16] __attribute__((aligned(4)));
 uart_bus_t *uart_bus = NULL;
 
 
-extern void uart_isr_hook(void *arg, u32 status);
-// static void uart_isr_hook(void *arg, u32 status)
-// {
-// 	if (status == UT_RX) {
-// //	    app_task_put_key_msg(KEY_UART_RECEIVE, 0);
-// 	}
-//     if (status == UT_RX_OT) {
-// 	}
-// }
+static void uart_isr_hook(void *arg, u32 status)
+{
+	if (status == UT_RX) {
+	}
+    if (status == UT_RX_OT) {
+	}
+}
 static void uart_send_data(u8 *buf, u32 len)
 {
 	if(uart_bus){
