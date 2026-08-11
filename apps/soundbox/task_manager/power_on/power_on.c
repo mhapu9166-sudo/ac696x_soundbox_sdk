@@ -53,6 +53,11 @@ static void  lcd_ui_power_on()
 #endif
 }
 
+void u_p(void *v){
+    static int cn=0;
+    cn++;
+    printf("---333----- u_p %d times\r\n",cn);
+}
 static int power_on_init(void)
 {
     ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
@@ -131,6 +136,8 @@ void app_poweron_task()
     int msg[32];
 
     UI_SHOW_MENU(MENU_POWER_UP, 0, 0, NULL);
+
+    sys_timer_add(NULL,u_p, 1000);
 
     int err =  tone_play_with_callback_by_name(tone_table[IDEX_TONE_POWER_ON], 1, tone_play_end_callback, (void *)IDEX_TONE_POWER_ON);
     /* if (err) { //提示音没有,播放失败，直接init流程 */

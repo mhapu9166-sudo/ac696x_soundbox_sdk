@@ -17,6 +17,7 @@
 #include "smartbox_update.h"
 #include "JL_rcsp_protocol.h"
 #include "file_transfer.h"
+#include "smartbox_bt_manage.h"
 
 #if SMART_BOX_EN
 

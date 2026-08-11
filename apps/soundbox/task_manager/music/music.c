@@ -1051,6 +1051,11 @@ void app_music_task()
 
 }
 
+void music_task_dev_online_start(void)
+{
+
+}
+
 #endif
 
 

@@ -5,6 +5,7 @@
 #include "app_config.h"
 #include "tone_player.h"
 #include "app_task.h"
+#include "btcontroller_modules.h"
 
 #if defined(CONFIG_SD_UPDATE_ENABLE) || defined(CONFIG_USB_UPDATE_ENABLE)
 #define DEV_UPDATE_EN		1

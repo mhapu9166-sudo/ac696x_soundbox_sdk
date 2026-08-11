@@ -25,12 +25,12 @@
 //                                  app 配置                                       //
 //*********************************************************************************//
 #define TCFG_APP_BT_EN			            1
-#define TCFG_APP_MUSIC_EN			        1
-#define TCFG_APP_LINEIN_EN					1
-#define TCFG_APP_FM_EN					    1
-#define TCFG_APP_PC_EN					    1
+#define TCFG_APP_MUSIC_EN			        0
+#define TCFG_APP_LINEIN_EN					0
+#define TCFG_APP_FM_EN					    0
+#define TCFG_APP_PC_EN					    0
 #define TCFG_APP_RTC_EN					    0
-#define TCFG_APP_RECORD_EN				    1
+#define TCFG_APP_RECORD_EN				    0
 #define TCFG_APP_SPDIF_EN                   0
 //*********************************************************************************//
 //                               PCM_DEBUG调试配置                                 //
@@ -44,7 +44,7 @@
 #define TCFG_UART0_ENABLE					ENABLE_THIS_MOUDLE                     //串口打印模块使能
 #define TCFG_UART0_RX_PORT					NO_CONFIG_PORT                         //串口接收脚配置（用于打印可以选择NO_CONFIG_PORT）
 #define TCFG_UART0_TX_PORT  				IO_PORTA_05                            //串口发送脚配置
-#define TCFG_UART0_BAUDRATE  				1000000                                //串口波特率配置
+#define TCFG_UART0_BAUDRATE  				2000000                                //串口波特率配置
 
 //*********************************************************************************//
 //                                 IIC配置                                        //
@@ -97,7 +97,7 @@
 //                                  充电参数配置                                   //
 //*********************************************************************************//
 //是否支持芯片内置充电
-#define TCFG_CHARGE_ENABLE					ENABLE_THIS_MOUDLE
+#define TCFG_CHARGE_ENABLE					0//ENABLE_THIS_MOUDLE
 //是否支持开机充电
 #define TCFG_CHARGE_POWERON_ENABLE			ENABLE
 //是否支持拔出充电自动开机功能
@@ -121,7 +121,7 @@
 //A组IO: CMD:PC4    CLK:PC5    DAT0:PC3             //D组IO: CMD:PB2    CLK:PB0    DAT0:PB3
 //B组IO: CMD:PB6    CLK:PB7    DAT0:PB5             //E组IO: CMD:PA4    CLK:PC5    DAT0:DM
 //C组IO: CMD:PA4    CLK:PA2    DAT0:PA3             //F组IO: CMD:PB6    CLK:PB7    DAT0:PB4
-#define TCFG_SD0_ENABLE						ENABLE_THIS_MOUDLE
+#define TCFG_SD0_ENABLE						0//ENABLE_THIS_MOUDLE
 #define TCFG_SD0_PORTS						'D'
 #define TCFG_SD0_DAT_MODE					1//AC696x不支持4线模式
 #define TCFG_SD0_DET_MODE                   SD_CLK_DECT
@@ -156,8 +156,8 @@
 //*********************************************************************************//
 //                                 USB 配置                                        //
 //*********************************************************************************//
-#define TCFG_PC_ENABLE						TCFG_APP_PC_EN//PC模块使能
-#define TCFG_UDISK_ENABLE					ENABLE_THIS_MOUDLE//U盘模块使能
+#define TCFG_PC_ENABLE						0//TCFG_APP_PC_EN//PC模块使能
+#define TCFG_UDISK_ENABLE					0//ENABLE_THIS_MOUDLE//U盘模块使能
 #define TCFG_HOST_AUDIO_ENABLE				DISABLE_THIS_MOUDLE
 #define TCFG_HID_HOST_ENABLE				DISABLE_THIS_MOUDLE
 #define TCFG_OTG_USB_DEV_EN                 BIT(0)//USB0 = BIT(0)  USB1 = BIT(1)
@@ -250,7 +250,7 @@
 //*********************************************************************************//
 //                                 adkey 配置                                      //
 //*********************************************************************************//
-#define TCFG_ADKEY_ENABLE                   ENABLE_THIS_MOUDLE//是否使能AD按键
+#define TCFG_ADKEY_ENABLE                    0//ENABLE_THIS_MOUDLE//是否使能AD按键
 #define TCFG_ADKEY_LED_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 LED IO复用，led只能设置蓝灯显示
 #define TCFG_ADKEY_IR_IO_REUSE				DISABLE_THIS_MOUDLE	//ADKEY 和 红外IO复用
 #define TCFG_ADKEY_LED_SPI_IO_REUSE			DISABLE_THIS_MOUDLE	//ADKEY 和 LED SPI IO复用
@@ -505,9 +505,9 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  UI 配置                                        //
 //*********************************************************************************//
-#define TCFG_UI_ENABLE 						ENABLE_THIS_MOUDLE 	//UI总开关
+#define TCFG_UI_ENABLE 						0//ENABLE_THIS_MOUDLE 	//UI总开关
 #define CONFIG_UI_STYLE                     STYLE_JL_LED7
-#define TCFG_UI_LED7_ENABLE 			 	ENABLE_THIS_MOUDLE 	//UI使用LED7显示
+#define TCFG_UI_LED7_ENABLE 					0//ENABLE_THIS_MOUDLE 	//UI使用LED7显示
 // #define TCFG_UI_LCD_SEG3X9_ENABLE 		ENABLE_THIS_MOUDLE 	//UI使用LCD段码屏显示
 // #define TCFG_LCD_ST7735S_ENABLE	        ENABLE_THIS_MOUDLE
 // #define TCFG_LCD_ST7789VW_ENABLE	        ENABLE_THIS_MOUDLE
@@ -557,7 +557,7 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  EQ配置                                         //
 //*********************************************************************************//
-#define TCFG_EQ_ENABLE                      	1     //支持EQ功能,EQ总使能
+#define TCFG_EQ_ENABLE                      	0     //支持EQ功能,EQ总使能
 #if TCFG_EQ_ENABLE
 #define TCFG_BT_MUSIC_EQ_ENABLE             	1     //支持蓝牙音乐EQ
 #define TCFG_PHONE_EQ_ENABLE                	1     //支持通话近端EQ
@@ -736,7 +736,7 @@ DAC硬件上的连接方式,可选的配置：
 //                                  蓝牙配置                                       //
 //*********************************************************************************//
 #define TCFG_USER_TWS_ENABLE                0   //tws功能使能
-#define TCFG_USER_BLE_ENABLE                0   //BLE功能使能
+#define TCFG_USER_BLE_ENABLE                1   //BLE功能使能
 #define TCFG_USER_BT_CLASSIC_ENABLE         1   //经典蓝牙功能使能
 #define TCFG_BT_SUPPORT_AAC                 0   //AAC格式支持
 #define TCFG_USER_EMITTER_ENABLE            0   //(暂不支持)emitter功能使能
@@ -764,16 +764,84 @@ DAC硬件上的连接方式,可选的配置：
 #endif
 
 #define BT_INBAND_RINGTONE                  0   //是否播放手机自带来电铃声
-#define BT_PHONE_NUMBER                     1   //是否播放来电报号
-#define BT_SYNC_PHONE_RING                  1   //是否TWS同步播放来电铃声
-#define BT_SUPPORT_DISPLAY_BAT              1   //是否使能电量检测
-#define BT_SUPPORT_MUSIC_VOL_SYNC           1   //是否使能音量同步
+#define BT_PHONE_NUMBER                     0   //是否播放来电报号
+#define BT_SYNC_PHONE_RING                  0   //是否TWS同步播放来电铃声
+#define BT_SUPPORT_DISPLAY_BAT              0   //是否使能电量检测
+#define BT_SUPPORT_MUSIC_VOL_SYNC           0   //是否使能音量同步
 
 #define TCFG_BLUETOOTH_BACK_MODE			0	//不支持后台模式
 
 #if(TCFG_BLUETOOTH_BACK_MODE)
 #error "ont support background mode!!!!"
 #endif
+
+
+
+//*********************************************************************************//
+//                                  AI配置                                       //
+//*********************************************************************************//
+
+#define CONFIG_APP_BT_ENABLE // AI功能、流程总开关
+#define CONFIG_TIDY_CODE_DEBUG   //工程整理代码导致编译不过，加一下调试代码让工程编译通过
+
+
+#ifdef CONFIG_APP_BT_ENABLE
+#define    TRANS_DATA_EN             0
+#define    SMART_BOX_EN 			 1
+#define	   TUYA_DEMO_EN				 0
+#define    TRANS_MULTI_BLE_EN        0//蓝牙BLE多机使能
+#define    TUYA_MULTI_BLE_EN         0//TUYA BLE多机使能
+#define    AI_APP_PROTOCOL           0
+#else
+#define    TRANS_DATA_EN             0
+#define    SMART_BOX_EN 			 0
+#define	   TUYA_DEMO_EN				 0
+#define    TRANS_MULTI_BLE_EN        0
+#define    TUYA_MULTI_BLE_EN         0//TUYA BLE多机使能
+#define    AI_APP_PROTOCOL           0
+#endif
+
+//蓝牙BLE多连接
+#if TRANS_MULTI_BLE_EN                 //蓝牙BLE多连:1主1从,或者2主
+#define TRANS_MULTI_BLE_SLAVE_NUMS        1 //range(0~1)
+#define TRANS_MULTI_BLE_MASTER_NUMS       1 //range(0~2)
+#endif
+
+//蓝牙BLE多连接
+#if TUYA_MULTI_BLE_EN                  //TUYA BLE多连:1主1从,或者2主
+#define TRANS_MULTI_BLE_SLAVE_NUMS        1 //range(0~1)
+#define TRANS_MULTI_BLE_MASTER_NUMS       1 //range(0~2)
+#endif
+
+
+#if (SMART_BOX_EN)                       //rcsp需要打开ble
+#define CONFIG_DOUBLE_BANK_ENABLE	 1
+#define RCSP_UPDATE_EN		         1     //是否支持rcsp升级
+#define OTA_TWS_SAME_TIME_ENABLE     0     //是否支持TWS同步升级
+#define UPDATE_MD5_ENABLE            1     //升级是否支持MD5校验
+#define RCSP_FILE_OPT				 1
+#define JL_EARPHONE_APP_EN			 1
+#define TCFG_LFN_EN					 1
+#define TCFG_BS_DEV_PATH_EN			 1
+#else
+#define OTA_TWS_SAME_TIME_ENABLE     0
+#define RCSP_UPDATE_EN               1
+#define UPDATE_MD5_ENABLE            0     //升级是否支持MD5校验
+#define RCSP_FILE_OPT				 0
+#define JL_EARPHONE_APP_EN			 0
+#endif
+
+///注意：对应的第三方应用平台是否需要支持语音上报， 如果需要请使能BT_MIC_EN
+//对应的语音编码参数在mic_rec.c中定义
+#define BT_MIC_EN                       0
+
+#if RCSP_UPDATE_EN
+#define APP_UPDATE_EN                1    //需要使用APP升级的话要把该宏打开
+#else
+#define APP_UPDATE_EN                0    //客户如需要开发自己的app升级协议需要把这个宏打开,并提供升级需要的read\seek等接口,具体请参照说明文档
+#endif
+
+
 
 #if (TCFG_BLUETOOTH_BACK_MODE == 0)
 //696非后台解码库空间使用overlay
@@ -843,10 +911,10 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  music 配置                                     //
 //*********************************************************************************//
-#define TCFG_DEC_G729_ENABLE                ENABLE
+#define TCFG_DEC_G729_ENABLE                0//ENABLE
 #define TCFG_DEC_MP3_ENABLE					ENABLE
-#define TCFG_DEC_WMA_ENABLE					ENABLE
-#define TCFG_DEC_WAV_ENABLE					ENABLE
+#define TCFG_DEC_WMA_ENABLE					0//ENABLE
+#define TCFG_DEC_WAV_ENABLE					0//ENABLE
 #define TCFG_DEC_FLAC_ENABLE				DISABLE
 #define TCFG_DEC_APE_ENABLE					DISABLE
 #define TCFG_DEC_M4A_ENABLE					DISABLE
@@ -972,10 +1040,10 @@ DAC硬件上的连接方式,可选的配置：
 //*********************************************************************************//
 //                                  encoder 配置                                   //
 //*********************************************************************************//
-#define TCFG_ENC_CVSD_ENABLE                ENABLE
-#define TCFG_ENC_MSBC_ENABLE                ENABLE
-#define TCFG_ENC_MP3_ENABLE                 ENABLE
-#define TCFG_ENC_ADPCM_ENABLE               ENABLE
+#define TCFG_ENC_CVSD_ENABLE                0//ENABLE
+#define TCFG_ENC_MSBC_ENABLE                0//ENABLE
+#define TCFG_ENC_MP3_ENABLE                 0//ENABLE
+#define TCFG_ENC_ADPCM_ENABLE               0//ENABLE
 #define TCFG_ENC_SBC_ENABLE                 ENABLE
 #define TCFG_ENC_OPUS_ENABLE                DISABLE
 #define TCFG_ENC_SPEEX_ENABLE               DISABLE

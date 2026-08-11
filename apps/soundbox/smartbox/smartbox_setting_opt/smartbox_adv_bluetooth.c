@@ -7,6 +7,7 @@
 #include "btstack/avctp_user.h"
 #include "smartbox_rcsp_manage.h"
 #include "smartbox_music_info_setting.h"
+#include "smartbox_bt_manage.h"
 
 //#if (SMART_BOX_EN && RCSP_SMARTBOX_ADV_EN)
 #if (SMART_BOX_EN)

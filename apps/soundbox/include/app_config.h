@@ -397,7 +397,7 @@
 
 #if (defined(CONFIG_CPU_BR23) || defined(CONFIG_CPU_BR25))
 //升级IO保持使能
-//#define DEV_UPDATE_SUPPORT_JUMP           //目前只有br23\br25支持
+#define DEV_UPDATE_SUPPORT_JUMP           //目前只有br23\br25支持
 #endif
 
 #if (defined(CONFIG_CPU_BR23) || defined(CONFIG_CPU_BR25))

@@ -832,6 +832,16 @@ bool rtc_func_set(void *priv, u8 *data, u16 len)
     return true;
 }
 
+u16 rtc_func_get_ex(void *priv, u8 *buf, u16 buf_size, u8 mask)
+{
+    return 0;
+}
+
+bool rtc_func_set_ex(void *priv, u8 *data, u16 len)
+{
+    return true;
+}
+
 void smartbot_rtc_msg_deal(int msg)
 {
 

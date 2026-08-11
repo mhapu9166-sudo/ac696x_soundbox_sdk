@@ -36,7 +36,7 @@
 #endif
 
 // 头文件统一管理，用于区分耳机和音箱
-#if APP_PRODUCT_TYPE
+#if APP_PRODUCT_TYPE || SMART_BOX_EN
 #include "app_task.h"
 #include "smartbox_bt_manage.h"
 #include "soundbox.h"

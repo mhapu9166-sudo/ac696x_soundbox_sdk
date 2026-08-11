@@ -13,6 +13,7 @@ set /p "themd5=" < "md5.bin"
 
 copy ..\..\script.ver .
 copy ..\..\uboot.boot .
+@REM copy ..\..\ota_debug.bin .\ota.bin
 copy ..\..\ota.bin .
 copy ..\..\eq_cfg_hw.bin .
 
@@ -28,10 +29,12 @@ if exist *.PIX del *.PIX
 if exist *.TAB del *.TAB
 if exist *.res del *.res
 if exist *.sty del *.sty
+if exist *.ufw del *.ufw
 
 
 ..\..\ufw_maker.exe -fw_to_ufw jl_isd.fw
-copy jl_isd.ufw update_%themd5%.ufw
+copy jl_isd.ufw update.ufw
+@REM copy jl_isd.ufw update_%themd5%.ufw
 del jl_isd.ufw
 
 
