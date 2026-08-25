@@ -182,6 +182,7 @@ enum {
     KEY_TONE_PLAY,
 
     KEY_IN_FILE_TEST,
+    KEY_FORMAT_FLASH,
 
     KEY_NULL = 0xFFFF,
 

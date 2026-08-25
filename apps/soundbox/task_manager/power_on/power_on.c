@@ -63,8 +63,11 @@ void format_inside_flash(void){
     extern struct norflash_sfc_dev_platform_data norflash_norfs_inside_dev_data;
     struct norflash_sfc_dev_platform_data *dev = &norflash_norfs_inside_dev_data;
     if(p&&p->storage_path&&dev){
-    	DBG("p->root_path=%s, p->fs_type=%s, dev->size=%d\n", p->root_path, p->fs_type, dev->size);
-    	ret=f_format(p->root_path, p->fs_type, dev->size);
+    	DBG("p->root_path=%s, p->fs_type=%s, dev->size=%d  size=%dK\n", p->root_path, p->fs_type, dev->size, dev->size/1024);
+        
+        wdt_disable();
+    	ret=f_format(p->root_path, p->fs_type, 512);
+        wdt_enable();
     	if(!ret){
     		printf("format fat_in success\n");
             mount(p->name, p->storage_path, p->fs_type, 3, NULL);
@@ -128,8 +131,8 @@ void u_timer_fun(void*p){
 
 static int power_on_init(void)
 {
-    sys_timer_add(NULL,u_timer_fun, 3000);
-    return 0;
+    // sys_timer_add(NULL,u_timer_fun, 3000);
+    // return 0;
     ///有些需要在开机提示完成之后再初始化的东西， 可以在这里初始化
 #if (TCFG_SPI_LCD_ENABLE)
     lcd_ui_power_on();//由ui决定切换的模式

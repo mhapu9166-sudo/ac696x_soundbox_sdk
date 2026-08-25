@@ -117,6 +117,10 @@ int app_common_key_msg_deal(struct sys_event *event)
 #endif
 
     switch (key_event) {
+    case KEY_FORMAT_FLASH:
+        r_printf("KEY_FORMAT_FLASH\n");
+        format_inside_flash();
+        break;
     case KEY_IN_FILE_TEST:
         r_printf("KEY_IN_FILE_TEST\n");
         flash_test_write();
