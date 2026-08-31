@@ -173,8 +173,8 @@ void bredr_handle_register()
     ///获取远端设备蓝牙名字回调
     read_remote_name_handle_register(bt_read_remote_name);
 
-    ////获取歌曲信息回调
-    /* bt_music_info_handle_register(user_get_bt_music_info); */
+    ////获取歌曲信息回调(手机切歌时会重新上报曲目信息)
+    bt_music_info_handle_register(user_get_bt_music_info);
 
     BT_BREDR_HANDLE_REG();
 }

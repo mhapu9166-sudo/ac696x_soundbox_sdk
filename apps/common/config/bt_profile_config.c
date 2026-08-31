@@ -157,7 +157,7 @@ const u8 more_addr_reconnect_support = 0;
 #if ((RCSP_ADV_EN || SMART_BOX_EN) && JL_EARPHONE_APP_EN)
 const u8 more_avctp_cmd_support = 1;
 #else
-const u8 more_avctp_cmd_support = 0;
+const u8 more_avctp_cmd_support = 1;   //修改：普通音箱也开启AVRCP切歌/歌曲信息检测
 #endif
 #endif
 #if TCFG_USER_EMITTER_ENABLE

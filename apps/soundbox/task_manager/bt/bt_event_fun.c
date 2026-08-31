@@ -531,6 +531,15 @@ void user_get_bt_music_info(u8 type, u32 time, u8 *info, u16 len)
     //JL define 0x10-total time , 0x11 current play position
     u8  min, sec;
     //printf("type %d\n", type );
+
+    ////判断手机切换音乐：切歌时协议栈会重新上报歌曲信息，type==1 表示新的歌名
+    if (type == 1) {
+        /* 在这里添加切歌后的处理逻辑(提示音/灯效/上报等) */
+        if ((info != NULL) && (len != 0)) {
+            log_info("[BT-MUSIC] track changed: %s\n", info);
+        }
+    }
+
     if ((info != NULL) && (len != 0)) {
         log_debug(" %s \n", info);
     }
