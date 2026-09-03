@@ -5,7 +5,7 @@
 #include "circular_buf.h"
 #include "audio_iis.h"
 #include "audio_link.h"
-
+#include "asm/iis.h"
 
 #define IIS_DEBUG_ENABLE  	1
 #if IIS_DEBUG_ENABLE
@@ -347,9 +347,13 @@ void *audio_iis_output_start(ALINK_PORT port, u8 ch)
 #endif
 
         /* audio_stream_iis_src_open(); */
-
+        // ALINK_EN(0);
         audio_link_init(port);
         alink_channel_init(port, ch, ALINK_DIR_TX, audio_iis_tx_isr);
+        // extern void iis_output_to_buf(u8 ch,s16 *data, u16 len);
+        // audio_iis_input_start(TCFG_IIS_INPUT_PORT, TCFG_IIS_INPUT_DATAPORT_SEL, iis_output_to_buf); //IIS输入使用通道1
+        alink_start(port);
+        // ALINK_EN(1);
 
         iis_output_hdl->entry.data_handler = audio_stream_iis_data_handler;
         iis_output_hdl->entry.data_clear = audio_stream_iis_data_clear;
@@ -445,6 +449,8 @@ void audio_iis_input_start(ALINK_PORT port, u8 ch, void (*handle)(u8 ch, s16 *bu
         audio_link_init(port);
         alink_channel_init(port, ch, ALINK_DIR_RX, handle);
         iis_input_state = 1;
+        alink_start(port);
+        os_time_dly(5);
     }
 }
 

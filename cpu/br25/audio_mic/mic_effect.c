@@ -39,6 +39,8 @@
 
 #define  LOUDNESS_DEBUG_ENABLE 0//分贝指示器
 
+// #define MIC_EFFECT_TO_MIX
+
 // 混响不叠加播U/SD的情况下可以使能，否则可能会出现某些高码率歌曲会卡顿的问题
 #ifdef CONFIG_BOARD_AC696X_MEGAPHONE
 #define  ENABLE_BYPASS_CH_AND_EQ2      1//使能bypass ch and EQ2
@@ -131,12 +133,41 @@ struct __mic_effect {
 
     //分支1 2 3的总处理
     struct aud_reverb_process *aud_reverb;
+#ifdef MIC_EFFECT_TO_MIX
+    struct audio_mixer_ch mix_ch;
+#endif
+
 };
 
 struct __mic_stream_parm *g_mic_parm = NULL;
 static struct __mic_effect *p_effect = NULL;
 #define __this  p_effect
 #define R_ALIN(var,al)     ((((var)+(al)-1)/(al))*(al))
+
+/*----------------------------------------------------------------------------*/
+/* IIS输入时钟漂移补偿诊断: 读DAC通道cfifo状态。
+   ch_unread/ch_max   : DAC通道(子fifo)未读/最大样点数 —— host写入、DAC硬件DMA读出,
+                        真正的上位机/DAC时钟边界。ch_unread 持续下降→DAC即将播空(host偏慢)。
+   main_unread/size   : DAC主fifo未读/总样点数。任一无效返回-1。
+   用于日志观察DAC水位趋势, 判断SRC输入率(44100±)到底该升还是该降。*/
+/*----------------------------------------------------------------------------*/
+void mic_effect_get_dac_fill_info(int *ch_unread, int *ch_max, int *main_unread, int *main_size)
+{
+    if (ch_unread)    { *ch_unread = -1; }
+    if (ch_max)       { *ch_max    = -1; }
+    if (main_unread)  { *main_unread = -1; }
+    if (main_size)    { *main_size   = -1; }
+    if (p_effect && p_effect->dac) {
+        struct audio_cfifo_channel *cf = &p_effect->dac->fifo;
+        if (ch_unread) { *ch_unread = audio_cfifo_channel_unread_samples(cf); }
+        if (ch_max)    { *ch_max    = cf->max_samples; }
+        struct audio_dac_hdl *dac = p_effect->dac->dac;
+        if (dac) {
+            if (main_unread) { *main_unread = audio_cfifo_get_unread_samples(&dac->fifo); }
+            if (main_size)   { *main_size   = dac->fifo.sample_size; }
+        }
+    }
+}
 
 void *mic_tunning_eq_open(u32 sample_rate, u8 ch_num);
 void mic_tunning_eq_close(void *eq);
@@ -162,7 +193,7 @@ static int audio_reverb_process_data_handler(struct audio_stream_entry *entry,
 {
     struct aud_reverb_process *hdl = container_of(entry, struct aud_reverb_process, entry);
     /* if (in->data_len != 304) { */
-    /* printf("in->data_len %d\n", in->data_len); */
+    // printf("in->data_len %d in->channel =%d\n", in->data_len,in->channel);
     /* } */
 
     out->data_sync = in->data_sync;
@@ -449,6 +480,8 @@ static u32 mic_effect_effect_run(void *priv, void *in, void *out, u32 inlen, u32
         frame.data = (s16 *)((u8 *)in + effect->out_len);
         frame.data_len = inlen - effect->out_len;
     }
+    // putchar('n');
+    // printf("inlen=%d",inlen);
     return outlen;
 }
 
@@ -751,6 +784,7 @@ static int effect_to_dac_data_pro_handle(struct audio_stream_entry *entry,  stru
     }
 #endif
 #endif
+    // putchar('d');
     return 0;
 }
 
@@ -848,7 +882,11 @@ bool mic_effect_start(void)
         return false;
     }
     u16 irq_points = mic_parm->point_unit;
-    u8 ch_num = 1; //??
+// #if TCFG_IIS_INPUT_EN
+    // u8 ch_num = 2;
+// #else 
+    u8 ch_num = 1;
+// #endif
     effect->input_ch_num = ch_num;
 #if TCFG_MIC_DODGE_EN
     if (effect->parm.effect_config & BIT(MIC_EFFECT_CONFIG_ENERGY_DETECT)) {
@@ -876,8 +914,7 @@ bool mic_effect_start(void)
             .notch_Q = mic_eff->notchhowling_parm.parm.Q,
             .notch_gain = mic_eff->notchhowling_parm.parm.gain,
             .sample_rate = MIC_EFFECT_SAMPLERATE,
-            .channel = 1,
-
+            .channel = 2,
         };
 #if (TCFG_USER_TWS_ENABLE == 0)
         effect->notch_howling = open_howling(&howling_param, effect->parm.sample_rate, 0, 0);//陷波
@@ -985,13 +1022,18 @@ bool mic_effect_start(void)
         //effect->channel_zoom = channel_switch_open(AUDIO_CH_LR, 1024);
     }
 
+#ifdef MIC_EFFECT_TO_MIX
+    // NULL
+#else
     effect->dac = (struct audio_dac_channel *)zalloc(sizeof(struct audio_dac_channel));
+#endif
+
     if (effect->dac) {
         audio_dac_new_channel(&dac_hdl, effect->dac);
         struct audio_dac_channel_attr attr;
         audio_dac_channel_get_attr(effect->dac, &attr);
-        attr.delay_time = mic_parm->dac_delay;
-        attr.write_mode = WRITE_MODE_FORCE;
+        attr.delay_time = 24;
+        attr.write_mode = WRITE_MODE_BLOCK;
         audio_dac_channel_set_attr(effect->dac, &attr);
         effect->dac->entry.prob_handler = effect_to_dac_data_pro_handle;
         /* audio_dac_channel_set_pause(effect->dac,1); */
@@ -1001,7 +1043,7 @@ bool mic_effect_start(void)
 
 #if (RECORDER_MIX_EN)
     ///送录音数据流
-    effect->rec_hdl = stream_entry_open(effect, mic_effect_record_stream_callback, 1);
+    // effect->rec_hdl = stream_entry_open(effect, mic_effect_record_stream_callback, 1);
 #endif
 #if (TCFG_USB_MIC_DATA_FROM_MICEFFECT||TCFG_USB_MIC_DATA_FROM_DAC)
     effect->usbmic_hdl = stream_entry_open(effect, mic_effect_otherout_stream_callback, 1);
@@ -1011,7 +1053,7 @@ bool mic_effect_start(void)
     if (effect->mic_eq1 && effect->mic_eq1->out_32bit) {
         bit_wide = 1;
     }
-
+    printf("%s bit_wide=%d\n", __func__, bit_wide);
     effect->aud_reverb = aud_reverb_open(effect, bit_wide);
 
 // 数据流串联
@@ -1097,6 +1139,19 @@ bool mic_effect_start(void)
 #endif
     }
 
+#ifdef MIC_EFFECT_TO_MIX
+    {
+        extern struct audio_mixer mixer;
+        audio_mixer_ch_open(&effect->mix_ch, &mixer);
+        audio_mixer_ch_set_src(&effect->mix_ch, 1, 0);
+        audio_mixer_ch_set_no_wait(&effect->mix_ch, 1, 10); // 超时自动丢数
+        // audio_mixer_ch_open(&effect->mix_ch, &mixer);
+        // audio_mixer_ch_set_src(&effect->mix_ch, 1, 1);
+        entries[entry_cnt++] = &effect->mix_ch.entry;
+    }
+#endif
+
+
     effect->stream = audio_stream_open(effect, mic_stream_resume);
     audio_stream_add_list(effect->stream, entries, entry_cnt);
 
@@ -1110,7 +1165,7 @@ bool mic_effect_start(void)
     mic_stream_set_output(effect->mic, (void *)effect, mic_effect_effect_run);
     mic_stream_start(effect->mic);
 #if (RECORDER_MIX_EN)
-    recorder_mix_pcm_stream_open(effect->parm.sample_rate, ch_num);
+    // recorder_mix_pcm_stream_open(effect->parm.sample_rate, ch_num);
 #endif
 
     clock_set_cur();

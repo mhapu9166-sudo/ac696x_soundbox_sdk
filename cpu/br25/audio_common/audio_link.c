@@ -442,7 +442,7 @@ void audio_link_init(ALINK_PORT port)
 {
     if (alink_init_cnt == 0) {
         alink_init(&alink_param);
-        alink_start(port);
+        // alink_start(port);
     }
     alink_init_cnt++;
 }
