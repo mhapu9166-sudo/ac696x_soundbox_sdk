@@ -797,8 +797,7 @@ int audio_dec_init()
     entry_cnt++;
 #endif
 
-
-#if AUDIO_OUTPUT_INCLUDE_IIS
+#if 0 // AUDIO_OUTPUT_INCLUDE_IIS
     // iis。从倒数第二个节点分流
     audio_dig_vol_param iis_digvol_last_param = {
         .vol_start = app_var.music_volume,
@@ -897,6 +896,38 @@ __mixer_init_end:
     audio_dec_inited = 1;
 #if (TCFG_MIC_EFFECT_ENABLE && TCFG_MIC_EFFECT_START_DIR)
     mic_effect_start();
+#endif
+
+#ifdef MIC_EFFECT_TO_IIS
+    //! Null 这里不添加，改到混响那里合并
+#else
+
+#if AUDIO_OUTPUT_INCLUDE_IIS
+    extern struct audio_stream_entry *mic_entries;
+    // iis。从倒数第二个节点分流
+    audio_dig_vol_param iis_digvol_last_param = {
+        .vol_start = app_var.music_volume,
+        .vol_max = SYS_MAX_VOL,
+        .ch_total = 2,
+        .fade_en = 1,
+        .fade_points_step = 5,
+        .fade_gain_step = 10,
+        .vol_list = NULL,
+    };
+    iis_digvol_last = audio_dig_vol_open(&iis_digvol_last_param);
+    iis_digvol_last_entry = audio_dig_vol_entry_get(iis_digvol_last);
+
+    iis_last_entry = audio_iis_output_start(TCFG_IIS_OUTPUT_PORT, TCFG_IIS_OUTPUT_DATAPORT_SEL);
+    struct audio_stream_entry *iis_entries_start = mic_entries;
+    entry_cnt = 0;
+    entries[entry_cnt++] = iis_entries_start;
+    entries[entry_cnt++] = iis_digvol_last_entry;
+    entries[entry_cnt++] = iis_last_entry;
+    for (int i = 0; i < entry_cnt - 1; i++) {
+        printf("audio_stream_add_entry: %x -> %x\n", entries[i], entries[i + 1]);
+        audio_stream_add_entry(entries[i], entries[i + 1]);
+    }
+#endif
 #endif
 
 #if TCFG_AUDIO_CONFIG_TRACE

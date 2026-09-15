@@ -37,6 +37,14 @@
 
 #if defined(TCFG_MIC_EFFECT_ENABLE) && TCFG_MIC_EFFECT_ENABLE
 
+#ifdef MIC_EFFECT_TO_IIS
+#include "audio_link.h"
+#include "audio_common/audio_iis.h"
+#include "app_main.h"
+
+extern struct audio_stream_entry *iis_last_entry;
+#endif
+
 #define  LOUDNESS_DEBUG_ENABLE 0//分贝指示器
 
 // 混响不叠加播U/SD的情况下可以使能，否则可能会出现某些高码率歌曲会卡顿的问题
@@ -602,6 +610,13 @@ static void mic_effect_destroy(struct __mic_effect **hdl)
         effect->dac = NULL;
     }
 
+#ifdef MIC_EFFECT_TO_IIS
+        if(iis_last_entry) {
+            audio_stream_del_entry(iis_last_entry);
+        }
+        audio_iis_output_stop(TCFG_IIS_OUTPUT_PORT);
+#endif
+
 #if (RECORDER_MIX_EN)
     if (effect->rec_hdl) {
         stream_entry_close(&effect->rec_hdl);
@@ -805,6 +820,7 @@ void switch_mic_effect_mode(void)
 
     set_mic_reverb_mode_by_id(reverb_mode);
 }
+struct audio_stream_entry *mic_entries=NULL;
 /*----------------------------------------------------------------------------*/
 /**@brief    (mic数据流)混响打开接口
    @param
@@ -1096,6 +1112,29 @@ bool mic_effect_start(void)
         }
 #endif
     }
+
+    mic_entries=entries[entry_cnt-1];
+
+#ifdef MIC_EFFECT_TO_IIS
+    audio_dig_vol_param iis_digvol_last_param = {
+        .vol_start = app_var.music_volume,
+        .vol_max = SYS_MAX_VOL,
+        .ch_total = 2,
+        .fade_en = 1,
+        .fade_points_step = 5,
+        .fade_gain_step = 10,
+        .vol_list = NULL,
+    };
+    extern void *iis_digvol_last;
+    extern void *iis_digvol_last_entry;
+    iis_digvol_last = audio_dig_vol_open(&iis_digvol_last_param);
+    iis_digvol_last_entry = audio_dig_vol_entry_get(iis_digvol_last);
+
+    //DAC的下一个节点直接接IIS输出，DAC与IIS之间的变采样在audio_iis.c内完成
+    iis_last_entry = audio_iis_output_start(TCFG_IIS_OUTPUT_PORT, TCFG_IIS_OUTPUT_DATAPORT_SEL);
+    entries[entry_cnt++] = iis_digvol_last_entry;
+    entries[entry_cnt++] = iis_last_entry;
+#endif
 
     effect->stream = audio_stream_open(effect, mic_stream_resume);
     audio_stream_add_list(effect->stream, entries, entry_cnt);
