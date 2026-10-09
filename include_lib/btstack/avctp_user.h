@@ -291,6 +291,38 @@ typedef enum {
     USER_CTRL_CMD_RESERVE_INDEX4,
     USER_CTRL_CMD_RESUME_STACK,
     USER_CTRL_AVCTP_OPID_GET_MUSIC_INFO,
+
+    //MAP功能发送命令
+    USER_CTRL_MAP_CMD_BEGIN,
+    //MAP读取时间
+    USER_CTRL_MAP_READ_TIME,
+    //MAP读取未读短信
+    USER_CTRL_MAP_READ_INBOX,
+    //MAP读取已读短信
+    USER_CTRL_MAP_READ_OUTBOX,
+    //MAP读取已发读短信
+    USER_CTRL_MAP_READ_SENT,
+    //MAP读取删除短信
+    USER_CTRL_MAP_READ_DELETED,
+    //MAP读取草稿箱短信
+    USER_CTRL_MAP_READ_DRAFT,
+    //MAP停止读取
+    USER_CTRL_MAP_STOP_READING,
+    USER_CTRL_MAP_CMD_END,
+
+    USER_CTRL_PBAP_CONNECT,
+    USER_CTRL_PBAP_READ_LIST,
+
+    // bip连接
+    USER_CTRL_BIP_CONNECTION,
+    USER_CTRL_BIP_DISCONNECTION,
+    USER_CTRL_BIP_GET_IMAGE,
+
+    //订阅map消息
+    USER_CTRL_MAP_SET_NOTIFICATION,
+    //取消订阅
+    USER_CTRL_MAP_STOP_NOTIFCATION,
+
     USER_CTRL_LAST
 } USER_CMD_TYPE;
 
@@ -358,6 +390,7 @@ typedef enum {
     BT_STATUS_BROADCAST_STATE,/*braoadcaset中*/
 
     BT_STATUS_TRIM_OVER,        /*测试盒TRIM完成*/
+    BT_STATUS_PHONE_NANE,     /*来电话号码名*/
 } STATUS_FOR_USER;
 
 typedef enum {
@@ -396,6 +429,7 @@ typedef enum {
 #define    PBAP_CH      0x40
 #define    HFP_AG_CH    0x80
 #define    A2DP_SRC_CH  0x2000
+#define    MAP_CH       0x8000
 struct sniff_ctrl_config_t {
     u16 sniff_max_interval;
     u16 sniff_mix_interval;
@@ -454,6 +488,9 @@ extern void __set_disable_sco_flag(bool flag);
 
 /*提供接口外部设置简易配对参数*/
 extern void __set_simple_pair_param(u8 io_cap, u8 oob_data, u8 mitm);
+
+/*提供接口外部设置MAP获取消息列表的最大条数*/
+extern void __set_map_get_message_max_num(u8 num);
 
 /*有些自选接口用来实现个性化功能流程，回调函数注册，记得常来看看哟*/
 extern void get_battery_value_register(int (*handle)(void));    /*电量发送时获取电量等级的接口注册*/

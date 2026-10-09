@@ -599,6 +599,10 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
         break;
     case  BT_STATUS_RECONN_OR_CONN:
         log_info("  BT_STATUS_RECONN_OR_CONN \n");
+        #if USER_SUPPORT_PROFILE_MAP
+        void map_send_connect_cmd();
+        map_send_connect_cmd();
+        #endif
         break;
     default:
         log_info(" BT STATUS DEFAULT\n");
@@ -932,7 +936,10 @@ int bt_key_event_handler(struct sys_event *event)
     }
 
     switch (key_event) {
-
+    case KEY_USER_TEST:
+        log_info("    KEY_USER_TEST \n");
+        user_send_cmd_prepare(USER_CTRL_MAP_READ_INBOX, 0, NULL);
+        break;
     case  KEY_MUSIC_PP:
         log_info("   KEY_MUSIC_PP  \n");
         bt_key_music_pp();

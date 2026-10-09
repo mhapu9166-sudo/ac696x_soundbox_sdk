@@ -560,6 +560,7 @@ c_SRC_FILES := \
 	apps/soundbox/task_manager/bt/bt_tws.c \
 	apps/soundbox/task_manager/bt/bt_vartual_fast_connect.c \
 	apps/soundbox/task_manager/bt/vol_sync.c \
+	apps/soundbox/task_manager/bt/bt_message_access.c \
 	apps/soundbox/task_manager/fm/fm.c \
 	apps/soundbox/task_manager/fm/fm_api.c \
 	apps/soundbox/task_manager/fm/fm_rw.c \
@@ -815,6 +816,7 @@ LFLAGS := \
 	include_lib/liba/br25/VirtualBass.a \
 	apps/common/third_party_profile/tuya_protocol/sdk/lib/libtuya_lib.a \
 	include_lib/liba/br25/lib_midi_dec.a \
+	include_lib/liba/br25/lib_mxml.a \
 	include_lib/liba/br25/btstack.a \
 	include_lib/liba/br25/btctrler.a \
 	include_lib/liba/br25/media.a \
