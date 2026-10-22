@@ -179,22 +179,27 @@ u8 const eir_more_data_uuid[] = {
 /*----------------------------------------------------------------------------*/
 void phonebook_packet_handler(u8 type, const u8 *name, const u8 *number, const u8 *date)
 {
-    static u16 number_cnt = 0;
-    log_debug("NO.%d:", number_cnt);
-    number_cnt++;
-    log_debug("type:%d ", type);
-    if (type == 0xff) {
-        number_cnt = 0;
-    }
-    if (name) {
-        log_debug(" NAME:%s  ", name);
-    }
-    if (number) {
-        log_debug("number:%s  ", number);
-    }
-    if (date) {
-        log_debug("date:%s ", date);
-    }
+    printf(">>>>>phonebook_packet_handler");
+    extern void pbap_demo_vcard_handler(u8 type, const u8 *name,
+                                          const u8 *number, const char *date);
+      pbap_demo_vcard_handler(type, name, number, (const char *)date);
+
+    // static u16 number_cnt = 0;
+    // printf("NO.%d:", number_cnt);
+    // number_cnt++;
+    // printf("type:%d ", type);
+    // if (type == 0xff) {
+    //     number_cnt = 0;
+    // }
+    // if (name) {
+    //     printf(" NAME:%s  ", name);
+    // }
+    // if (number) {
+    //     printf("number:%s  ", number);
+    // }
+    // if (date) {
+    //     printf("date:%s ", date);
+    // }
     /* putchar('\n'); */
 }
 

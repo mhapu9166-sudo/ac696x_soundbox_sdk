@@ -616,6 +616,7 @@ void map_send_connect_cmd()
 //连接成功回调
 void map_connected_callback(u8 *addr)   //用于既要map完整功能又要获取时间场景
 {
+    g_printf(">>>lty map_connected_callback\n");
     if (user_map_support_message) {
        // user_send_cmd_prepare(USER_CTRL_MAP_READ_TIME, 0, NULL);
     }

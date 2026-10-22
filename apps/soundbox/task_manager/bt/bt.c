@@ -473,6 +473,10 @@ void bt_function_select_init()
 #endif
 }
 
+void user_delay_send_map_msg(void)
+{
+    app_task_put_key_msg(KEY_USER_TEST2,0);
+}
 
 /*----------------------------------------------------------------------------*/
 /**@brief    蓝牙模式协议栈对应状态处理函数
@@ -522,6 +526,17 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
     case BT_STATUS_FIRST_CONNECTED:
         log_info("BT_STATUS_CONNECTED\n");
         bt_status_connect(bt);
+
+        extern u8 *get_last_device_connect_linkkey(u16 *len);
+        u8 *test_linkkey;
+        u16 test_linkkey_len = 16;
+        test_linkkey = get_last_device_connect_linkkey(&test_linkkey_len);
+        if(test_linkkey){
+            printf("test_linkkey================\n");
+            put_buf(test_linkkey, test_linkkey_len);
+        }
+
+
         break;
     case BT_STATUS_FIRST_DISCONNECT:
     case BT_STATUS_SECOND_DISCONNECT:
@@ -602,10 +617,13 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
         #if USER_SUPPORT_PROFILE_MAP
         void map_send_connect_cmd();
         map_send_connect_cmd();
+        
+        // printf(">>>delay map_send_connect_cmd\n");
+        // sys_timeout_add(NULL, map_send_connect_cmd, 1000);
         #endif
         break;
     default:
-        log_info(" BT STATUS DEFAULT\n");
+        log_info(" BT STATUS DEFAULT\n"); 
         break;
     }
     return 0;
@@ -909,6 +927,13 @@ int bt_background_event_handler(struct sys_event *event)
 //	return "HID_USER";
 //}
 //#endif
+enum {
+    PBAP_CALL_TYPE_PHONEBOOK = 0,     /* 通讯录（pb / sim） */
+    PBAP_CALL_TYPE_DIALED    = 1,     /* 已拨 */
+    PBAP_CALL_TYPE_INCOME    = 2,     /* 已接 */
+    PBAP_CALL_TYPE_MISS      = 3,     /* 未接 */
+    PBAP_CALL_TYPE_CLOSE     = 0xff,  /* 本次传输结束 */
+};
 
 /*----------------------------------------------------------------------------*/
 /**@brief    蓝牙模式按键响应处理
@@ -936,9 +961,27 @@ int bt_key_event_handler(struct sys_event *event)
     }
 
     switch (key_event) {
+    // case KEY_USER_TEST:
+    //     log_info("    KEY_USER_TEST \n");
+    //     user_send_cmd_prepare(USER_CTRL_MAP_STOP_READING, 0, NULL);
+    //     os_time_dly(100); 
+    //     user_send_cmd_prepare(USER_CTRL_MAP_READ_INBOX, 0, NULL);
+    //     break;
+    // case KEY_USER_TEST2:
+    //     log_info("    KEY_USER_TEST2 \n");
+    //     user_send_cmd_prepare(USER_CTRL_MAP_STOP_NOTIFCATION, 0, NULL);
+    //     os_time_dly(100);   
+    //     user_send_cmd_prepare(USER_CTRL_MAP_SET_NOTIFICATION, 0, NULL);
+    //     break;
     case KEY_USER_TEST:
         log_info("    KEY_USER_TEST \n");
-        user_send_cmd_prepare(USER_CTRL_MAP_READ_INBOX, 0, NULL);
+        
+        user_send_cmd_prepare(USER_CTRL_PBAP_QUERY_ALL_SIZE, 0, NULL);
+        break;
+    case KEY_USER_TEST2:
+        log_info("    KEY_USER_TEST2 \n");
+        pbap_demo_query_size(4); 
+        // pbap_demo_read_page(PBAP_CALL_TYPE_MISS, 0, 10);
         break;
     case  KEY_MUSIC_PP:
         log_info("   KEY_MUSIC_PP  \n");

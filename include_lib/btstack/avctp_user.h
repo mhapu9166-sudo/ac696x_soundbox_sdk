@@ -323,6 +323,18 @@ typedef enum {
     //取消订阅
     USER_CTRL_MAP_STOP_NOTIFCATION,
 
+    /*查询电话本实际条目数（不下载内容）
+    param: u8 phonebook_type (PHONEBOOK_TYPE: 0=手机电话本 1=SIM 2=OCH 3=ICH 4=MCH)
+           可选第 2 字节: 1=同时清零未接来电计数(ResetNewMissedCalls)*/
+    USER_CTRL_PBAP_QUERY_SIZE,
+    /*依次查询全部电话本的条目数（无 param）
+    每查完一类上报一次 BT_STATUS_PBAP_PHONEBOOK_SIZE，value = (条目数 << 8) | 类型；
+    全部查完后上报一次，value = 0xFFFFFFFF*/
+    USER_CTRL_PBAP_QUERY_ALL_SIZE,
+    /*分页读取电话本
+    param: u8[5] = {phonebook_type, start_offset_l, start_offset_h, max_count_l, max_count_h}*/
+    USER_CTRL_PBAP_READ_PAGE,
+
     USER_CTRL_LAST
 } USER_CMD_TYPE;
 
@@ -391,6 +403,9 @@ typedef enum {
 
     BT_STATUS_TRIM_OVER,        /*测试盒TRIM完成*/
     BT_STATUS_PHONE_NANE,     /*来电话号码名*/
+    BT_STATUS_PBAP_PHONEBOOK_SIZE,  /*电话本条目数查询完成, value = (条目数 << 8) | 电话本类型*/
+    BT_STATUS_PBAP_PAGE_DONE,       /*电话本分页读取完成, value = 本页起始偏移(ListStartOffset)*/
+    BT_STATUS_PBAP_NEW_MISSED_CALLS,/*未消除未接来电数, value = (未接数 << 8) | 电话本类型*/
 } STATUS_FOR_USER;
 
 typedef enum {
@@ -490,7 +505,7 @@ extern void __set_disable_sco_flag(bool flag);
 extern void __set_simple_pair_param(u8 io_cap, u8 oob_data, u8 mitm);
 
 /*提供接口外部设置MAP获取消息列表的最大条数*/
-extern void __set_map_get_message_max_num(u8 num);
+extern void __set_map_get_message_max_num(u16 num);
 
 /*有些自选接口用来实现个性化功能流程，回调函数注册，记得常来看看哟*/
 extern void get_battery_value_register(int (*handle)(void));    /*电量发送时获取电量等级的接口注册*/

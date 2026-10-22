@@ -124,6 +124,7 @@ SDP_RECORD_HANDLER_REGISTER(pbap_sdp_record_item) = {
 #if (USER_SUPPORT_PROFILE_MAP==1)
 extern const u8 sdp_map_mce_service_data[];
 u8 map_profile_support = 1;
+u8 l2cap_support_ertm_enable = 1;
 SDP_RECORD_HANDLER_REGISTER(map_sdp_record_item) = {
     .service_record = (u8 *)sdp_map_mce_service_data,
     .service_record_handle = 0x00010009,
@@ -206,6 +207,7 @@ u8 profile_debug_enable = 0xff;
 u8 ble_debug_enable    = 0xff;
 u8 btstack_tws_debug_enable = 0xf;*/
 
+u8 profile_debug_enable = 0xff;
 #else
 const u8 btstack_emitter_support  = 1;  /*定义用于优化代码编译*/
 const u8 a2dp_mutual_support = 1;

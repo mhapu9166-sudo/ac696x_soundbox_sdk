@@ -551,6 +551,7 @@ c_SRC_FILES := \
 	apps/soundbox/task_manager/app_common.c \
 	apps/soundbox/task_manager/app_task_switch.c \
 	apps/soundbox/task_manager/bt/bt.c \
+	apps/soundbox/task_manager/bt/pbap_demo.c \
 	apps/soundbox/task_manager/bt/bt_ble.c \
 	apps/soundbox/task_manager/bt/bt_emitter.c \
 	apps/soundbox/task_manager/bt/bt_event_fun.c \
